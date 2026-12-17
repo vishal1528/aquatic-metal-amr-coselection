@@ -212,6 +212,7 @@ Finalized **prior to writing or executing `03_coselection.py` or inspecting any 
    - Mirror `balance_table.csv` into `results/balance_table.csv` and serialize explicit `region::group` counts (including `South Asia::Group_A_Polluted_Aquatic_Wastewater = 0`) into `results/phase1_summary.json` so Phase 5 figures and manuscript numbers read strictly from `results/`.
 2. **`results/plasmid_synteny_features.csv` (`02b_mobility_context.py`)**:
    - Export deduplicated ISfinder coordinates (`IS`) alongside cached GenBank relaxase (`RELAXASE`) and transposase (`TRANSPOSASE`) CDS coordinates/strands for linear synteny map rendering (`Fig 6`). No thresholds, cohort memberships, or statistical tests are modified.
+   - **Non-statistical correction (2026-12-18)**: CDS whose `gene`/`product` annotation matches both `RELAXASE_PRODUCT_RE` and `TRANSPOSASE_PRODUCT_RE` (e.g., 3 `gamma-mobile-trio` integrase/recombinase CDS on `NZ_CP055583.1`) are recorded under **both** `RELAXASE` and `TRANSPOSASE` in `results/plasmid_synteny_features.csv` rather than dropping out of `TRANSPOSASE` via `elif`, ensuring exact parity between exported `TRANSPOSASE` rows and `transposase_cds_count` (`66` for `NZ_CP055583.1`; no statistical values or `plasmid_context.csv` counts changed).
 
 
 

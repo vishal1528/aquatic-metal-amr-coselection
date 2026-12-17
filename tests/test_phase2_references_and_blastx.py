@@ -278,3 +278,42 @@ def test_resumable_diamond_batches_skip_completed(
     assert meta2["batches_executed"] == 0
     assert meta2["batches_cached"] == 2
     assert len(calls) == 2
+
+
+def test_extract_gbk_synteny_features_dual_match_records_both(tmp_path: Path) -> None:
+    """CDS matching both relaxase and transposase regexes emit both feature classes and match count."""
+    mod = importlib.import_module("02b_mobility_context")
+    seq_60 = "atgcatgcat" * 6
+    gbk_txt = f"""LOCUS       DUALTEST                 120 bp    DNA     circular BCT 01-JAN-2025
+DEFINITION  Dual-match relaxase/transposase synteny test.
+ACCESSION   DUALTEST
+VERSION     DUALTEST.1
+FEATURES             Location/Qualifiers
+     source          1..120
+     CDS             5..35
+                     /gene="gmtY"
+                     /product="gamma-mobile-trio recombinase GmtY"
+     CDS             40..70
+                     /gene="tnpA"
+                     /product="IS6 family transposase"
+     CDS             80..110
+                     /gene="mobA"
+                     /product="mobilization relaxase MobA"
+ORIGIN
+        1 {seq_60}
+       61 {seq_60}
+//
+"""
+    gbk_path = tmp_path / "DUALTEST.1.gbk"
+    gbk_path.write_text(gbk_txt, encoding="utf-8")
+    df_sel = pd.DataFrame(
+        [{"plasmid_accession": "DUALTEST.1", "length_bp": 120, "gbk_path": str(gbk_path)}]
+    )
+    counts, feat_rows = mod._extract_gbk_synteny_features(df_sel)
+    assert counts == {"DUALTEST.1": 2}
+    classes_by_label = [(r["feature_label"], r["feature_class"]) for r in feat_rows]
+    assert ("gmtY", "RELAXASE") in classes_by_label
+    assert ("gmtY", "TRANSPOSASE") in classes_by_label
+    assert ("tnpA", "TRANSPOSASE") in classes_by_label
+    assert ("mobA", "RELAXASE") in classes_by_label
+    assert sum(1 for r in feat_rows if r["feature_class"] == "TRANSPOSASE") == counts["DUALTEST.1"]

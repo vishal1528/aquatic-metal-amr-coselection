@@ -1,5 +1,5 @@
 {
-  "last_updated_utc": "2026-12-17T19:40:49Z",
+  "last_updated_utc": "2026-12-17T19:48:18Z",
   "phase1": {
     "timestamp_utc": "2026-12-17T19:40:35Z",
     "tools": {
@@ -646,7 +646,7 @@
     }
   },
   "phase2b_context": {
-    "timestamp_utc": "2026-12-17T19:40:49Z",
+    "timestamp_utc": "2026-12-17T19:48:18Z",
     "is_annotation_method": "ISfinder_DIAMOND_blastx",
     "isfinder_command_template": [
       "C:\\Users\\Acer\\AppData\\Local\\bio_tools\\diamond\\diamond.exe",
@@ -693,7 +693,7 @@
       "plasmid_context_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\plasmid_context.csv",
       "plasmid_context_sha256": "814a7989cb425c94e8659f5819ba9f2a6988a292a05dd73edad360d0bcb6f731",
       "plasmid_synteny_features_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\plasmid_synteny_features.csv",
-      "plasmid_synteny_features_sha256": "8ea9c537b7db94ca4de7b25c58eff7b6fd06ffbc46d6343ce35f17c4362420a1"
+      "plasmid_synteny_features_sha256": "31813ebec932cda2ba65a8852df507c0e45dacf87d8f13a3391bd3ff657dd963"
     }
   },
   "phase3_statistics": {

@@ -213,7 +213,12 @@ def _derive_integron_and_tn21(
 def _extract_gbk_synteny_features(
     df_selected: pd.DataFrame,
 ) -> tuple[dict[str, int], list[dict[str, Any]]]:
-    """Count transposase CDS and extract relaxase/transposase coordinates from cached GenBank records."""
+    """Count transposase CDS and extract relaxase/transposase coordinates from cached GenBank records.
+
+    A CDS matching both ``RELAXASE_PRODUCT_RE`` and ``TRANSPOSASE_PRODUCT_RE`` is recorded under
+    both feature classes in ``plasmid_synteny_features.csv`` so ``TRANSPOSASE`` counts remain
+    consistent with ``transposase_cds_count`` without silently dropping dual-matching CDS.
+    """
     counts: dict[str, int] = {}
     feat_rows: list[dict[str, Any]] = []
     for _, row in df_selected.iterrows():
@@ -250,27 +255,14 @@ def _extract_gbk_synteny_features(
                 midpoint_bp = (start_bp + end_bp) / 2.0
             strand_val = "+" if getattr(feat.location, "strand", 1) != -1 else "-"
             label = gene if gene else prod[:36]
-            if is_relax:
+            for feat_cls, matched in (("RELAXASE", is_relax), ("TRANSPOSASE", is_tnp)):
+                if not matched:
+                    continue
                 feat_rows.append(
                     {
                         "plasmid_accession": acc,
                         "plasmid_length_bp": length_bp,
-                        "feature_class": "RELAXASE",
-                        "feature_label": label,
-                        "start_bp": start_bp,
-                        "end_bp": end_bp,
-                        "midpoint_bp": round(midpoint_bp, 1),
-                        "strand": strand_val,
-                        "spans_origin": spans_origin,
-                        "source": "genbank_cds",
-                    }
-                )
-            elif is_tnp:
-                feat_rows.append(
-                    {
-                        "plasmid_accession": acc,
-                        "plasmid_length_bp": length_bp,
-                        "feature_class": "TRANSPOSASE",
+                        "feature_class": feat_cls,
                         "feature_label": label,
                         "start_bp": start_bp,
                         "end_bp": end_bp,
