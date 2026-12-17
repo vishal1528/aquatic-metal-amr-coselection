@@ -593,8 +593,8 @@ def build_phase2_report(
         ]:
             for gcls, stats_d in block.items():
                 lines.append(
-                    f"| {mode_lbl} | {gcls} | {stats_d['both_pos']} | {stats_d['a_only']} | "
-                    f"{stats_d['b_only']} | {stats_d['both_neg']} | {stats_d['agreement']} | {stats_d['kappa']} |"
+                    f"| {mode_lbl} | {gcls} | {stats_d['both_pos']} | {stats_d['b_only']} | "
+                    f"{stats_d['a_only']} | {stats_d['both_neg']} | {stats_d['agreement']} | {stats_d['kappa']} |"
                 )
         lines.append("")
 

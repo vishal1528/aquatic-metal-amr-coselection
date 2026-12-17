@@ -1,0 +1,301 @@
+{
+  "generated_utc": "2026-12-17T18:44:08Z",
+  "primary_screen": "DIAMOND blastx on circular-padded .fna",
+  "sensitivity_screen": "DIAMOND blastp on GenBank-annotated CDS .faa",
+  "thresholds": {
+    "identity_min_pct": 80.0,
+    "cov_min_pct": 70.0,
+    "evalue_max": 1e-10
+  },
+  "tn21_sanity_check": {
+    "control_accession": "AF071413.3",
+    "total_hits_dedup": 9,
+    "recovered_canonical_genes": [
+      "intI1",
+      "merA",
+      "qacEdelta1",
+      "sul1"
+    ],
+    "all_genes": [
+      "intI1",
+      "aadA1",
+      "qacEdelta1",
+      "sul1",
+      "merD",
+      "merA",
+      "merP",
+      "merT",
+      "merR"
+    ]
+  },
+  "diamond_blastx_execution": {
+    "command_template": [
+      "C:\\Users\\Acer\\AppData\\Local\\bio_tools\\diamond\\diamond.exe",
+      "blastx",
+      "--db",
+      "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\combined_mrg_arg_inti1.dmnd",
+      "--query",
+      "<batch_fasta>",
+      "--out",
+      "<batch_tsv>",
+      "--very-sensitive",
+      "--range-culling",
+      "-F",
+      "15",
+      "--threads",
+      "4",
+      "--id",
+      "70.0",
+      "--subject-cover",
+      "50.0",
+      "--evalue",
+      "1e-10",
+      "--max-target-seqs",
+      "25",
+      "--outfmt",
+      "6",
+      "qseqid",
+      "sseqid",
+      "pident",
+      "length",
+      "qlen",
+      "slen",
+      "qstart",
+      "qend",
+      "sstart",
+      "send",
+      "evalue",
+      "bitscore",
+      "qframe",
+      "qcovhsp",
+      "scovhsp"
+    ],
+    "total_queries": 500,
+    "n_batches": 20,
+    "batches_cached": 0,
+    "batches_executed": 20,
+    "rationale": "Positive-control benchmarking on AF071413.3 + U12338.3 verified 22/22 identical loci vs exhaustive search while reducing 10-plasmid runtime 31x (242.6s -> 7.8s)."
+  },
+  "diamond_blastp_execution": {
+    "command_template": [
+      "C:\\Users\\Acer\\AppData\\Local\\bio_tools\\diamond\\diamond.exe",
+      "blastp",
+      "--db",
+      "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\combined_mrg_arg_inti1.dmnd",
+      "--query",
+      "<batch_fasta>",
+      "--out",
+      "<batch_tsv>",
+      "--very-sensitive",
+      "--threads",
+      "4",
+      "--id",
+      "70.0",
+      "--query-cover",
+      "50.0",
+      "--evalue",
+      "1e-10",
+      "--max-target-seqs",
+      "25",
+      "--outfmt",
+      "6",
+      "qseqid",
+      "sseqid",
+      "pident",
+      "length",
+      "qlen",
+      "slen",
+      "qstart",
+      "qend",
+      "sstart",
+      "send",
+      "evalue",
+      "bitscore"
+    ],
+    "total_queries": 39860,
+    "n_batches": 10,
+    "batches_cached": 0,
+    "batches_executed": 10
+  },
+  "references": {
+    "amrfinder_db_version": "2026-10-29.1",
+    "bacmet2_version": "BacMet2_EXP (753 experimentally confirmed)",
+    "isfinder_source": "https://raw.githubusercontent.com/thanhleviet/ISfinder-sequences/master/IS.faa",
+    "downloads": {
+      "bacmet2_fasta": {
+        "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\BacMet2_EXP_database.fasta",
+        "url": "http://bacmet.biomedicine.gu.se/download/BacMet2_EXP_database.fasta",
+        "bytes": 390211,
+        "sha256": "e62756aafc1c653cdd1408fdbf558fd396ce1ef7ad99f2af50b0a6b67d00dd45",
+        "cached": true,
+        "downloaded_utc": "2026-12-17T18:40:35Z"
+      },
+      "bacmet2_mapping": {
+        "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\BacMet2_EXP.753.mapping.txt",
+        "url": "http://bacmet.biomedicine.gu.se/download/BacMet2_EXP.753.mapping.txt",
+        "bytes": 117790,
+        "sha256": "d7f18a9a2b9bb5ae12a906dd37bef43147158e8ec43ecbe300f2c6776f374f8e",
+        "cached": true,
+        "downloaded_utc": "2026-12-17T18:40:35Z"
+      },
+      "amrfinder_amrprot": {
+        "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\AMRProt.fa",
+        "url": "https://ftp.ncbi.nlm.nih.gov/pathogen/Antimicrobial_resistance/AMRFinderPlus/database/latest/AMRProt.fa",
+        "bytes": 4732322,
+        "sha256": "c60040cddf242e012601cc50beb295bcb4e721d290b8d9fe9e1992034902319f",
+        "cached": true,
+        "downloaded_utc": "2026-12-17T18:40:35Z"
+      },
+      "amrfinder_catalog": {
+        "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\ReferenceGeneCatalog.txt",
+        "url": "https://ftp.ncbi.nlm.nih.gov/pathogen/Antimicrobial_resistance/AMRFinderPlus/database/latest/ReferenceGeneCatalog.txt",
+        "bytes": 2350805,
+        "sha256": "396ccc7b02ad9e56219abed6da513648b5f08259878ab3f8fdc3a6558ad55592",
+        "cached": true,
+        "downloaded_utc": "2026-12-17T18:40:35Z"
+      },
+      "amrfinder_version": {
+        "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\amrfinder_version.txt",
+        "url": "https://ftp.ncbi.nlm.nih.gov/pathogen/Antimicrobial_resistance/AMRFinderPlus/database/latest/version.txt",
+        "bytes": 13,
+        "sha256": "c1a62817c6022142cdeb7c2e746759059f24538795e29609af3e718ec02de8f0",
+        "cached": true,
+        "downloaded_utc": "2026-12-17T18:40:35Z"
+      },
+      "isfinder_faa": {
+        "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\ISfinder_IS.faa",
+        "url": "https://raw.githubusercontent.com/thanhleviet/ISfinder-sequences/master/IS.faa",
+        "bytes": 3324545,
+        "sha256": "7672fecd114c962c2d8640b70324e10b9a2f111c9ad6d40112800fdb65213b12",
+        "cached": true,
+        "downloaded_utc": "2026-12-17T18:40:35Z"
+      }
+    },
+    "bacmet2_metal_only": {
+      "fasta_path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\bacmet2_metal_only.faa",
+      "sha256": "60ab8c633498a967f9885d97f20cce2a405d33fc2ff4704684f99dbaa2e34325",
+      "kept_metal_proteins": 496,
+      "dropped_biocide_only": 257
+    },
+    "amrfinder_arg_only": {
+      "fasta_path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\amrfinder_arg_only.faa",
+      "sha256": "1ab77a1fbbbda348b0d3b045e81d063a9837dd6eb2be874a58a67ee491ac917a",
+      "kept_arg_proteins": 8631,
+      "skipped_non_arg": 1529
+    },
+    "inti1_curated": {
+      "fasta_path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\inti1_curated.faa",
+      "sha256": "8aa24283bfd2a2bd44a46b683f04ad91cc40690d9d94d487c21ba808f55aac02",
+      "sources": [
+        {
+          "nuccore_accession": "AF071413.3",
+          "protein_id": "AAC33911.1",
+          "gene": "intI1",
+          "aa_length": 337,
+          "gbk_sha256": "30d6db60153b0023a5bb7c85383bc0724e783efa56fa24906d4014047a859fb5"
+        },
+        {
+          "nuccore_accession": "U12338.3",
+          "protein_id": "AAB59999.1",
+          "gene": "intI1",
+          "aa_length": 337,
+          "gbk_sha256": "fc48f6b476f3caa989a08acae3311e557e17e0dbcc8829901ebd8ddefeb23d24"
+        }
+      ],
+      "unique_inti1_proteins": 2
+    },
+    "combined_fasta_sha256": "a75dde4a88b44d99ab2d8df6b80b44802b7a4fa2ba0255d137bd2ded7f30de65",
+    "combined_dmnd_sha256": "89f42afd218e32f10ca3e8db16b62200ba0db49f5fb8b307d319be1db6c3ca9e",
+    "isfinder_dmnd_sha256": "b3ca5b21628c6fdb8db3e9b6a243ca95d9f49f9572748911e9a483d33caca2f5"
+  },
+  "total_hits_blastx": 1456,
+  "total_hits_blastp_cds": 1458,
+  "hits_by_locus_flag": {
+    "annotated_cds": 1395,
+    "pseudogene": 29,
+    "pseudogene;truncated": 17,
+    "truncated": 8,
+    "origin_spanning": 6,
+    "pseudogene;origin_spanning": 1
+  },
+  "concordance_vs_plsdb_amrfinder": {
+    "label": "same-catalog concordance (DIAMOND blastx vs PLSDB AMRFinderPlus v3.12.8 / DB 2024-01-31.1)",
+    "plsdb_amrfinder_cutoffs": "identity >= 95%, coverage >= 90%",
+    "per_class_primary_80_70": {
+      "ARG": {
+        "n": 500,
+        "both_pos": 103,
+        "a_only": 2,
+        "b_only": 6,
+        "both_neg": 389,
+        "agreement": 0.984,
+        "kappa": 0.9524
+      },
+      "MRG": {
+        "n": 500,
+        "both_pos": 68,
+        "a_only": 0,
+        "b_only": 21,
+        "both_neg": 411,
+        "agreement": 0.958,
+        "kappa": 0.8419
+      }
+    },
+    "per_class_matched_cutoff_95_90": {
+      "ARG": {
+        "n": 500,
+        "both_pos": 103,
+        "a_only": 2,
+        "b_only": 3,
+        "both_neg": 392,
+        "agreement": 0.99,
+        "kappa": 0.97
+      },
+      "MRG": {
+        "n": 500,
+        "both_pos": 67,
+        "a_only": 1,
+        "b_only": 0,
+        "both_neg": 432,
+        "agreement": 0.998,
+        "kappa": 0.9914
+      }
+    }
+  },
+  "concordance_blastx_vs_blastp": {
+    "MRG": {
+      "n": 500,
+      "both_pos": 87,
+      "a_only": 2,
+      "b_only": 0,
+      "both_neg": 411,
+      "agreement": 0.996,
+      "kappa": 0.9862
+    },
+    "ARG": {
+      "n": 500,
+      "both_pos": 109,
+      "a_only": 0,
+      "b_only": 3,
+      "both_neg": 388,
+      "agreement": 0.994,
+      "kappa": 0.9826
+    },
+    "INTI1": {
+      "n": 500,
+      "both_pos": 31,
+      "a_only": 7,
+      "b_only": 0,
+      "both_neg": 462,
+      "agreement": 0.986,
+      "kappa": 0.8911
+    }
+  },
+  "supplementary_zero_cds_pyrodigal": {
+    "n_zero_cds_plasmids": 19,
+    "n_predicted_orfs": 848,
+    "n_hits": 41,
+    "n_plasmids_with_hits": 5,
+    "output_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\supplementary_zero_cds_hits.csv"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "generated_utc": "2026-12-17T18:48:49Z",
+  "is_annotation_method": "ISfinder_DIAMOND_blastx",
+  "n_plasmids": 500,
+  "mobility_counts_by_group": {
+    "Group_A_Polluted_Aquatic_Wastewater::conjugative": 64,
+    "Group_A_Polluted_Aquatic_Wastewater::mobilizable": 79,
+    "Group_A_Polluted_Aquatic_Wastewater::non-mobilizable": 107,
+    "Group_B_Baseline::conjugative": 64,
+    "Group_B_Baseline::mobilizable": 89,
+    "Group_B_Baseline::non-mobilizable": 97
+  },
+  "integron_structure_counts": {
+    "none": 460,
+    "complete_intI1_3cs": 19,
+    "intI1_only": 14,
+    "partial_intI1_sul1_or_qac": 5,
+    "3cs_only_no_intI1": 2
+  },
+  "tn21_tn402_like_count": 22,
+  "plasmids_with_isfinder_hits": 261
+}
