@@ -31,7 +31,7 @@ data/ref/
 !results/.gitkeep
 !tests/fixtures/*.gbk
 
-# Snakemake, intermediate Phase 2 batches, & LaTeX build artifacts
+# Snakemake, intermediate Phase 2 batches, IQ-TREE intermediates, & LaTeX build artifacts
 .snakemake/
 results/tmp/
 results/phase2_run.log
@@ -39,6 +39,14 @@ results/diamond_blastx_raw_*.tsv
 results/diamond_blastp_raw_*.tsv
 results/diamond_isfinder_blastx.tsv
 results/zero_cds_pyrodigal_*
+results/*_phylogeny.bionj
+results/*_phylogeny.ckp.gz
+results/*_phylogeny.contree
+results/*_phylogeny.log
+results/*_phylogeny.mldist
+results/*_phylogeny.model.gz
+results/*_phylogeny.splits.nex
+results/*_phylogeny.treefile
 paper/*.aux
 paper/*.bbl
 paper/*.blg

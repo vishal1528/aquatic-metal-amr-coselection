@@ -1,5 +1,5 @@
 {
-  "last_updated_utc": "2026-12-17T19:20:33Z",
+  "last_updated_utc": "2026-12-17T19:31:46Z",
   "phase1": {
     "timestamp_utc": "2026-12-17T17:35:36Z",
     "tools": {
@@ -706,6 +706,59 @@
       "phase3b_h1_ladder_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\phase3b_h1_ladder.csv",
       "phase3b_matrix_robustness_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\phase3b_matrix_robustness.csv",
       "phase3b_report_md": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\phase3b_report.md"
+    }
+  },
+  "phase4_phylogeny": {
+    "timestamp_utc": "2026-12-17T19:31:46Z",
+    "tools": {
+      "mafft": "C:\\Users\\Acer\\AppData\\Local\\bio_tools\\mafft\\mafft-win\\mafft.bat",
+      "iqtree2": "C:\\Users\\Acer\\AppData\\Local\\bio_tools\\iqtree2\\iqtree-2.4.0-Windows\\bin\\iqtree2.exe",
+      "trimal": null,
+      "alignment_trimming_note": "trimAl not installed; full MAFFT --auto alignment used"
+    },
+    "merA_uniprot": {
+      "accession": "P00392",
+      "organism": "Pseudomonas aeruginosa",
+      "protein_name": "Mercuric reductase",
+      "length_aa": 561,
+      "pdb_ids": [
+        "1ZK7",
+        "1ZX9",
+        "2KT2",
+        "2KT3",
+        "4K7Z",
+        "4K8D"
+      ],
+      "fasta_sha256": "76e9c60dd107c04d75d07c2f06aa6142399d6d0fcf4e675fddf96de4d91e6438"
+    },
+    "arsC_uniprot": {
+      "accession": "P08692",
+      "organism": "Escherichia coli",
+      "protein_name": "Arsenate reductase",
+      "length_aa": 141,
+      "pdb_ids": [
+        "1I9D",
+        "1J9B",
+        "1JZW",
+        "1S3C",
+        "1S3D",
+        "1SD8",
+        "1SD9",
+        "1SJZ",
+        "1SK0",
+        "1SK1",
+        "1SK2"
+      ],
+      "fasta_sha256": "aefa1f55467971c4641bce9dba108580330faaa2490663a5c2eabc7557c15697"
+    },
+    "outputs": {
+      "phase4_phylo_summary_json": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\phase4_phylo_summary.json",
+      "phase4_phylo_summary_sha256": "16f6919a583051559c58df86a1f354ec43e7be3565a94246a1a228af9d93df4e",
+      "phase4_report_md": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\phase4_report.md",
+      "merA_phylogeny_nwk": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\merA_phylogeny.nwk",
+      "merA_sequences_motifs_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\merA_sequences_motifs.csv",
+      "arsC_phylogeny_nwk": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\arsC_phylogeny.nwk",
+      "arsC_sequences_motifs_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\arsC_sequences_motifs.csv"
     }
   }
 }

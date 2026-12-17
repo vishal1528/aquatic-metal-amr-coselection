@@ -1,0 +1,21 @@
+tip_id,tip_type,display_label,isolation_group,n_sequences,n_group_a,n_group_b,clade,plasmid_accession,mob_primary_cluster_id,host_family,country,n_unique_mob_clusters,n_tn21_like
+UNIPROT_P00392,UniProt_Reference,P00392 (Pseudomonas aeruginosa),Reference,1,0,0,Reference,,,,,,
+REF_BAC0224_merA,Outgroup,BAC0224|merA|sp|P16171|MERA_BACCE,Outgroup,1,0,0,Outgroup,,,,,,
+REF_BAC0648_merA,BacMet2_Context,BAC0648|merA|sp|P08662|MERA_SERMA,Reference,1,0,0,Reference,,,,,,
+REF_BAC0649_merA,BacMet2_Context,BAC0649|merA|tr|E3VST6|E3VST6_9FLAO,Reference,1,0,0,Reference,,,,,,
+REF_BAC0650_merA,BacMet2_Context,BAC0650|merA|tr|O08449|O08449_9PSED,Reference,1,0,0,Reference,,,,,,
+REF_BAC0651_merA,Outgroup,BAC0651|merA|sp|P0A0E5|MERA_STAAU,Outgroup,1,0,0,Outgroup,,,,,,
+REF_BAC0652_merA,BacMet2_Context,BAC0652|merA|tr|O66017|O66017_PSEST,Reference,1,0,0,Reference,,,,,,
+REF_BAC0653_merA,BacMet2_Context,BAC0653|merA|tr|Q934S5|Q934S5_THIFE,Reference,1,0,0,Reference,,,,,,
+CP014652_1__merA_1,Cohort_Representative,"CP014652.1 (Moraxellaceae, n=6: A=3/B=3)",Mixed_A_and_B,6,3,3,Clade_2,CP014652.1,AB406,Moraxellaceae,China,5.0,0.0
+CP056419_1__merA_2,Cohort_Representative,"CP056419.1 (Enterobacteriaceae, n=3: A=2/B=1)",Mixed_A_and_B,3,2,1,Clade_2,CP056419.1,AA827,Enterobacteriaceae,United Kingdom,3.0,0.0
+CP099719_1__merA_3,Cohort_Representative,"CP099719.1 (Enterobacteriaceae, n=8: A=4/B=4)",Mixed_A_and_B,8,4,4,Clade_2,CP099719.1,AA739,Enterobacteriaceae,China,6.0,1.0
+NZ_CP009975_1__merA_6,Cohort_Representative,"NZ_CP009975.1 (Pseudomonadaceae, n=1: A=0/B=1)",Group_B,1,0,1,Clade_2,NZ_CP009975.1,AF809,Pseudomonadaceae,Netherlands,1.0,0.0
+NZ_CP025619_2__merA_7,Cohort_Representative,"NZ_CP025619.2 (Moraxellaceae, n=3: A=2/B=1)",Mixed_A_and_B,3,2,1,Clade_2,NZ_CP025619.2,AC973,Moraxellaceae,Singapore,2.0,2.0
+NZ_CP029396_2__merA_10,Cohort_Representative,"NZ_CP029396.2 (Moraxellaceae, n=3: A=2/B=1)",Mixed_A_and_B,3,2,1,Clade_1,NZ_CP029396.2,AC935,Moraxellaceae,China,1.0,1.0
+NZ_CP041619_1__merA_12,Cohort_Representative,"NZ_CP041619.1 (Enterobacteriaceae, n=6: A=4/B=2)",Mixed_A_and_B,6,4,2,Clade_2,NZ_CP041619.1,AA352,Enterobacteriaceae,"Korea, Republic of",6.0,4.0
+NZ_CP047228_1__merA_13,Cohort_Representative,"NZ_CP047228.1 (Moraxellaceae, n=1: A=1/B=0)",Group_A,1,1,0,Clade_2,NZ_CP047228.1,AA806,Moraxellaceae,Australia,1.0,0.0
+NZ_CP078510_1__merA_24,Cohort_Representative,"NZ_CP078510.1 (Pseudomonadaceae, n=1: A=1/B=0)",Group_A,1,1,0,Clade_1,NZ_CP078510.1,AC414,Pseudomonadaceae,China,1.0,1.0
+NZ_CP082144_1__merA_25,Cohort_Representative,"NZ_CP082144.1 (Moraxellaceae, n=1: A=0/B=1)",Group_B,1,0,1,Clade_2,NZ_CP082144.1,AC935,Moraxellaceae,Russian Federation,1.0,0.0
+NZ_CP104451_1__merA_29,Cohort_Representative,"NZ_CP104451.1 (Enterobacteriaceae, n=1: A=1/B=0)",Group_A,1,1,0,Clade_2,NZ_CP104451.1,AA621,Enterobacteriaceae,Spain,1.0,1.0
+NZ_CP143313_1__merA_32,Cohort_Representative,"NZ_CP143313.1 (Pseudomonadaceae, n=1: A=0/B=1)",Group_B,1,0,1,Clade_2,NZ_CP143313.1,AA919,Pseudomonadaceae,Brazil,1.0,0.0

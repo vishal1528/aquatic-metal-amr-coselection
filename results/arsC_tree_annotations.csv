@@ -1,0 +1,32 @@
+tip_id,tip_type,display_label,isolation_group,n_sequences,n_group_a,n_group_b,clade,plasmid_accession,mob_primary_cluster_id,host_family,country,n_unique_mob_clusters,n_tn21_like
+UNIPROT_P08692,UniProt_Reference,P08692 (Escherichia coli),Reference,1,0,0,Reference,,,,,,
+REF_BAC0032_arsC,Outgroup,BAC0032|arsC|sp|P0A006|ARSC_STAAU,Outgroup,1,0,0,Outgroup,,,,,,
+REF_BAC0580_arsC,Outgroup,BAC0580|arsC|sp|Q01257|ARSC_STAXY,Outgroup,1,0,0,Outgroup,,,,,,
+REF_BAC0581_arsC,Outgroup,BAC0581|arsC|sp|P45947|ARSC_BACSU,Outgroup,1,0,0,Outgroup,,,,,,
+REF_BAC0582_arsC,BacMet2_Context,BAC0582|arsC|sp|P08692|ARSC1_ECOLX,Reference,1,0,0,Reference,,,,,,
+REF_BAC0583_arsC,BacMet2_Context,BAC0583|arsC|sp|P52147|ARSC2_ECOLX,Reference,1,0,0,Reference,,,,,,
+REF_BAC0584_arsC,BacMet2_Context,BAC0584|arsC|sp|O50595|ARSC_ACIMA,Reference,1,0,0,Reference,,,,,,
+REF_BAC0585_arsC,BacMet2_Context,BAC0585|arsC|sp|P74984|ARSC_YEREN,Reference,1,0,0,Reference,,,,,,
+REF_BAC0586_arsC,BacMet2_Context,BAC0586|arsC|tr|P74313|P74313_SYNY3,Reference,1,0,0,Reference,,,,,,
+CP056419_1__arsC_1,Cohort_Representative,"CP056419.1 (Enterobacteriaceae, n=3: A=2/B=1)",Mixed_A_and_B,3,2,1,Clade_2,CP056419.1,AA827,Enterobacteriaceae,United Kingdom,3.0,0.0
+CP099720_1__arsC_2,Cohort_Representative,"CP099720.1 (Enterobacteriaceae, n=3: A=1/B=2)",Mixed_A_and_B,3,1,2,Clade_3,CP099720.1,AA425,Enterobacteriaceae,China,3.0,0.0
+CP099720_1__arsC_3,Cohort_Representative,"CP099720.1 (Enterobacteriaceae, n=1: A=0/B=1)",Group_B,1,0,1,Clade_2,CP099720.1,AA425,Enterobacteriaceae,China,1.0,0.0
+NZ_CP008842_1__arsC_4,Cohort_Representative,"NZ_CP008842.1 (Enterobacteriaceae, n=7: A=5/B=2)",Mixed_A_and_B,7,5,2,Clade_2,NZ_CP008842.1,AA828,Enterobacteriaceae,"Korea, Republic of",6.0,0.0
+NZ_CP009275_1__arsC_5,Cohort_Representative,"NZ_CP009275.1 (Enterobacteriaceae, n=2: A=0/B=2)",Group_B,2,0,2,Clade_2,NZ_CP009275.1,AA442,Enterobacteriaceae,China,1.0,0.0
+NZ_CP011133_1__arsC_6,Cohort_Representative,"NZ_CP011133.1 (Enterobacteriaceae, n=1: A=1/B=0)",Group_A,1,1,0,Clade_3,NZ_CP011133.1,AB131,Enterobacteriaceae,"Korea, Republic of",1.0,0.0
+NZ_CP013986_1__arsC_7,Cohort_Representative,"NZ_CP013986.1 (Enterobacteriaceae, n=1: A=0/B=1)",Group_B,1,0,1,Clade_3,NZ_CP013986.1,AA441,Enterobacteriaceae,Singapore,1.0,0.0
+NZ_CP037863_1__arsC_8,Cohort_Representative,"NZ_CP037863.1 (Enterobacteriaceae, n=1: A=0/B=1)",Group_B,1,0,1,Clade_2,NZ_CP037863.1,AA826,Enterobacteriaceae,China,1.0,0.0
+NZ_CP041514_1__arsC_10,Cohort_Representative,"NZ_CP041514.1 (Enterobacteriaceae, n=1: A=0/B=1)",Group_B,1,0,1,Clade_2,NZ_CP041514.1,AA035,Enterobacteriaceae,"Korea, Republic of",1.0,0.0
+NZ_CP042362_1__arsC_11,Cohort_Representative,"NZ_CP042362.1 (Enterobacteriaceae, n=1: A=0/B=1)",Group_B,1,0,1,Clade_3,NZ_CP042362.1,AF289,Enterobacteriaceae,Netherlands,1.0,0.0
+NZ_CP055120_1__arsC_13,Cohort_Representative,"NZ_CP055120.1 (Enterobacteriaceae, n=3: A=3/B=0)",Group_A,3,3,0,Clade_2,NZ_CP055120.1,AA458,Enterobacteriaceae,Hong Kong,2.0,1.0
+NZ_CP056151_1__arsC_15,Cohort_Representative,"NZ_CP056151.1 (Enterobacteriaceae, n=2: A=2/B=0)",Group_A,2,2,0,Clade_3,NZ_CP056151.1,AA814,Enterobacteriaceae,United Kingdom,1.0,0.0
+NZ_CP056151_1__arsC_16,Cohort_Representative,"NZ_CP056151.1 (Enterobacteriaceae, n=1: A=1/B=0)",Group_A,1,1,0,Clade_2,NZ_CP056151.1,AA814,Enterobacteriaceae,United Kingdom,1.0,0.0
+NZ_CP056506_1__arsC_24,Cohort_Representative,"NZ_CP056506.1 (Enterobacteriaceae, n=1: A=1/B=0)",Group_A,1,1,0,Clade_2,NZ_CP056506.1,AA826,Enterobacteriaceae,United Kingdom,1.0,0.0
+NZ_CP056762_1__arsC_25,Cohort_Representative,"NZ_CP056762.1 (Enterobacteriaceae, n=1: A=1/B=0)",Group_A,1,1,0,Clade_1,NZ_CP056762.1,AA827,Enterobacteriaceae,United Kingdom,1.0,0.0
+NZ_CP084778_1__arsC_28,Cohort_Representative,"NZ_CP084778.1 (Enterobacteriaceae, n=1: A=0/B=1)",Group_B,1,0,1,Clade_2,NZ_CP084778.1,AA442,Enterobacteriaceae,China,1.0,0.0
+NZ_CP093277_1__arsC_29,Cohort_Representative,"NZ_CP093277.1 (Enterobacteriaceae, n=1: A=0/B=1)",Group_B,1,0,1,Clade_3,NZ_CP093277.1,AA828,Enterobacteriaceae,China,1.0,0.0
+NZ_CP093279_1__arsC_30,Cohort_Representative,"NZ_CP093279.1 (Enterobacteriaceae, n=1: A=0/B=1)",Group_B,1,0,1,Clade_1,NZ_CP093279.1,AB961,Enterobacteriaceae,China,1.0,0.0
+NZ_CP103421_1__arsC_31,Cohort_Representative,"NZ_CP103421.1 (Enterobacteriaceae, n=1: A=0/B=1)",Group_B,1,0,1,Clade_2,NZ_CP103421.1,AA404,Enterobacteriaceae,China,1.0,0.0
+NZ_CP107078_1__arsC_32,Cohort_Representative,"NZ_CP107078.1 (Enterobacteriaceae, n=1: A=0/B=1)",Group_B,1,0,1,Clade_3,NZ_CP107078.1,AG273,Enterobacteriaceae,China,1.0,0.0
+NZ_CP110081_1__arsC_33,Cohort_Representative,"NZ_CP110081.1 (Enterobacteriaceae, n=1: A=0/B=1)",Group_B,1,0,1,Clade_2,NZ_CP110081.1,AA752,Enterobacteriaceae,China,1.0,0.0
+NZ_CP136908_1__arsC_35,Cohort_Representative,"NZ_CP136908.1 (Enterobacteriaceae, n=1: A=0/B=1)",Group_B,1,0,1,Clade_2,NZ_CP136908.1,AA449,Enterobacteriaceae,China,1.0,0.0

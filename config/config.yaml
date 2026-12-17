@@ -216,4 +216,16 @@ phylogeny:
   min_sequences_for_tree: 8
   bootstrap_replicates: 1000
   sh_alrt_replicates: 1000
+  iqtree_threads: 4
+  collapse_aa_identity_pct: 99.5
+  clade_permutation_replicates: 10000
   merA_reference_motif: "NVGCVPSK"
+  merA_uniprot_accession: "P00392"
+  merA_outgroup_bacmet_ids:
+    - "BAC0224"
+    - "BAC0651"
+  arsC_uniprot_accession: "P08692"
+  arsC_outgroup_bacmet_ids:
+    - "BAC0032"
+    - "BAC0580"
+    - "BAC0581"

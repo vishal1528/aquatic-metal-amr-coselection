@@ -1,0 +1,491 @@
+{
+  "generated_utc": "2026-12-17T19:31:46Z",
+  "status": "ok",
+  "tools": {
+    "mafft": "C:\\Users\\Acer\\AppData\\Local\\bio_tools\\mafft\\mafft-win\\mafft.bat",
+    "iqtree2": "C:\\Users\\Acer\\AppData\\Local\\bio_tools\\iqtree2\\iqtree-2.4.0-Windows\\bin\\iqtree2.exe",
+    "trimal": null,
+    "alignment_trimming_note": "trimAl not installed; full MAFFT --auto alignment used"
+  },
+  "merA_primary": {
+    "gene": "merA",
+    "status": "ok",
+    "uniprot_reference": {
+      "accession": "P00392",
+      "organism": "Pseudomonas aeruginosa",
+      "protein_name": "Mercuric reductase",
+      "length_aa": 561,
+      "pdb_ids": [
+        "1ZK7",
+        "1ZX9",
+        "2KT2",
+        "2KT3",
+        "4K7Z",
+        "4K8D"
+      ],
+      "fasta_sha256": "76e9c60dd107c04d75d07c2f06aa6142399d6d0fcf4e675fddf96de4d91e6438"
+    },
+    "n_cohort_sequences": 35,
+    "n_unique_mob_clusters": 26,
+    "n_truncated_or_pseudogene": 1,
+    "collapse_identity_threshold_pct": 99.5,
+    "n_representative_tips": 12,
+    "n_collapsed_near_identical": 23,
+    "n_bacmet_context_refs": 7,
+    "tree": {
+      "method": "iqtree2",
+      "best_fit_model": "Q.pfam+R3",
+      "rooting": "outgroup:REF_BAC0224_merA,REF_BAC0651_merA",
+      "treefile_path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\merA_phylogeny.nwk"
+    },
+    "motif_summary": {
+      "intact_hma_cys11_cys14": 35,
+      "intact_core_redox_cys136_cys141": 35,
+      "intact_cterm_vicinal_cys558_cys559": 34,
+      "all_catalytic_cys_intact": 34
+    },
+    "clade_permutation_exploratory": {
+      "status": "ok",
+      "exploratory": true,
+      "unit_of_analysis": "unique_mob_primary_cluster_id",
+      "n_sequences_total": 35,
+      "n_unique_clusters_total": 26,
+      "n_clusters_in_permutation_test": 25,
+      "n_mixed_tie_clusters_excluded": 1,
+      "n_clades": 2,
+      "patristic_silhouette": 0.7174,
+      "observed_chi2": 1.7081,
+      "n_permutations": 10000,
+      "permutation_pvalue": 0.48365163483651635,
+      "cluster_crosstab": {
+        "Group_A_Polluted_Aquatic_Wastewater": {
+          "Clade_1": 2,
+          "Clade_2": 12
+        },
+        "Group_B_Baseline": {
+          "Clade_1": 0,
+          "Clade_2": 11
+        }
+      },
+      "tip_to_clade": {
+        "CP014652_1__merA_1": "Clade_2",
+        "CP056419_1__merA_2": "Clade_2",
+        "CP099719_1__merA_3": "Clade_2",
+        "NZ_CP009975_1__merA_6": "Clade_2",
+        "NZ_CP025619_2__merA_7": "Clade_2",
+        "NZ_CP029396_2__merA_10": "Clade_1",
+        "NZ_CP041619_1__merA_12": "Clade_2",
+        "NZ_CP047228_1__merA_13": "Clade_2",
+        "NZ_CP078510_1__merA_24": "Clade_1",
+        "NZ_CP082144_1__merA_25": "Clade_2",
+        "NZ_CP104451_1__merA_29": "Clade_2",
+        "NZ_CP143313_1__merA_32": "Clade_2"
+      },
+      "cluster_assignments": [
+        {
+          "mob_primary_cluster_id": "AA045",
+          "clade": "Clade_2",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 3
+        },
+        {
+          "mob_primary_cluster_id": "AA352",
+          "clade": "Clade_2",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AA424",
+          "clade": "Clade_2",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AA425",
+          "clade": "Clade_2",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AA458",
+          "clade": "Clade_2",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AA621",
+          "clade": "Clade_2",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AA738",
+          "clade": "Clade_2",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AA739",
+          "clade": "Clade_2",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AA806",
+          "clade": "Clade_2",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AA811",
+          "clade": "Clade_2",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AA826",
+          "clade": "Clade_2",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AA827",
+          "clade": "Clade_2",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AA828",
+          "clade": "Clade_2",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AA887",
+          "clade": "Clade_2",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AA919",
+          "clade": "Clade_2",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AB130",
+          "clade": "Clade_2",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AB192",
+          "clade": "Clade_2",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AB406",
+          "clade": "Clade_2",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AC414",
+          "clade": "Clade_1",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AC861",
+          "clade": "Clade_2",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AC935",
+          "clade": "Clade_1",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 6
+        },
+        {
+          "mob_primary_cluster_id": "AC963",
+          "clade": "Clade_2",
+          "cluster_group": "Mixed",
+          "n_sequences": 2
+        },
+        {
+          "mob_primary_cluster_id": "AC971",
+          "clade": "Clade_2",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AC973",
+          "clade": "Clade_2",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 2
+        },
+        {
+          "mob_primary_cluster_id": "AE109",
+          "clade": "Clade_2",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AF809",
+          "clade": "Clade_2",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 1
+        }
+      ]
+    },
+    "outputs": {
+      "sequences_motifs_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\merA_sequences_motifs.csv",
+      "collapsed_map_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\merA_collapsed_map.csv",
+      "tree_annotations_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\merA_tree_annotations.csv",
+      "tree_nwk": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\merA_phylogeny.nwk",
+      "tree_nwk_sha256": "149529b103bdb60439cef50a9bfc83a1a2524012998eab130525fbee665ffc2e"
+    }
+  },
+  "arsC_secondary": {
+    "gene": "arsC",
+    "status": "ok",
+    "uniprot_reference": {
+      "accession": "P08692",
+      "organism": "Escherichia coli",
+      "protein_name": "Arsenate reductase",
+      "length_aa": 141,
+      "pdb_ids": [
+        "1I9D",
+        "1J9B",
+        "1JZW",
+        "1S3C",
+        "1S3D",
+        "1SD8",
+        "1SD9",
+        "1SJZ",
+        "1SK0",
+        "1SK1",
+        "1SK2"
+      ],
+      "fasta_sha256": "aefa1f55467971c4641bce9dba108580330faaa2490663a5c2eabc7557c15697"
+    },
+    "n_cohort_sequences": 36,
+    "n_unique_mob_clusters": 23,
+    "n_truncated_or_pseudogene": 0,
+    "collapse_identity_threshold_pct": 99.5,
+    "n_representative_tips": 22,
+    "n_collapsed_near_identical": 14,
+    "n_bacmet_context_refs": 8,
+    "tree": {
+      "method": "iqtree2",
+      "best_fit_model": "JTT+R2",
+      "rooting": "outgroup:REF_BAC0032_arsC,REF_BAC0580_arsC,REF_BAC0581_arsC",
+      "treefile_path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\arsC_phylogeny.nwk"
+    },
+    "motif_summary": {
+      "intact_grx_catalytic_cys12_and_arg_triad": 36,
+      "family_counts": {
+        "Grx_GSH_type": 36
+      }
+    },
+    "clade_permutation_exploratory": {
+      "status": "ok",
+      "exploratory": true,
+      "unit_of_analysis": "unique_mob_primary_cluster_id",
+      "n_sequences_total": 36,
+      "n_unique_clusters_total": 23,
+      "n_clusters_in_permutation_test": 21,
+      "n_mixed_tie_clusters_excluded": 2,
+      "n_clades": 3,
+      "patristic_silhouette": 0.626,
+      "observed_chi2": 0.3216,
+      "n_permutations": 10000,
+      "permutation_pvalue": 0.8298170182981702,
+      "cluster_crosstab": {
+        "Group_A_Polluted_Aquatic_Wastewater": {
+          "Clade_1": 1,
+          "Clade_2": 6,
+          "Clade_3": 2
+        },
+        "Group_B_Baseline": {
+          "Clade_1": 1,
+          "Clade_2": 7,
+          "Clade_3": 4
+        }
+      },
+      "tip_to_clade": {
+        "CP056419_1__arsC_1": "Clade_2",
+        "CP099720_1__arsC_2": "Clade_3",
+        "CP099720_1__arsC_3": "Clade_2",
+        "NZ_CP008842_1__arsC_4": "Clade_2",
+        "NZ_CP009275_1__arsC_5": "Clade_2",
+        "NZ_CP011133_1__arsC_6": "Clade_3",
+        "NZ_CP013986_1__arsC_7": "Clade_3",
+        "NZ_CP037863_1__arsC_8": "Clade_2",
+        "NZ_CP041514_1__arsC_10": "Clade_2",
+        "NZ_CP042362_1__arsC_11": "Clade_3",
+        "NZ_CP055120_1__arsC_13": "Clade_2",
+        "NZ_CP056151_1__arsC_15": "Clade_3",
+        "NZ_CP056151_1__arsC_16": "Clade_2",
+        "NZ_CP056506_1__arsC_24": "Clade_2",
+        "NZ_CP056762_1__arsC_25": "Clade_1",
+        "NZ_CP084778_1__arsC_28": "Clade_2",
+        "NZ_CP093277_1__arsC_29": "Clade_3",
+        "NZ_CP093279_1__arsC_30": "Clade_1",
+        "NZ_CP103421_1__arsC_31": "Clade_2",
+        "NZ_CP107078_1__arsC_32": "Clade_3",
+        "NZ_CP110081_1__arsC_33": "Clade_2",
+        "NZ_CP136908_1__arsC_35": "Clade_2"
+      },
+      "cluster_assignments": [
+        {
+          "mob_primary_cluster_id": "AA035",
+          "clade": "Clade_2",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 2
+        },
+        {
+          "mob_primary_cluster_id": "AA045",
+          "clade": "Clade_2",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 2
+        },
+        {
+          "mob_primary_cluster_id": "AA275",
+          "clade": "Clade_2",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AA404",
+          "clade": "Clade_2",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AA424",
+          "clade": "Clade_2",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AA425",
+          "clade": "Clade_2",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 2
+        },
+        {
+          "mob_primary_cluster_id": "AA441",
+          "clade": "Clade_3",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AA442",
+          "clade": "Clade_2",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 3
+        },
+        {
+          "mob_primary_cluster_id": "AA449",
+          "clade": "Clade_2",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AA458",
+          "clade": "Clade_2",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AA752",
+          "clade": "Clade_2",
+          "cluster_group": "Mixed",
+          "n_sequences": 2
+        },
+        {
+          "mob_primary_cluster_id": "AA814",
+          "clade": "Clade_2",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 5
+        },
+        {
+          "mob_primary_cluster_id": "AA823",
+          "clade": "Clade_3",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AA826",
+          "clade": "Clade_2",
+          "cluster_group": "Mixed",
+          "n_sequences": 2
+        },
+        {
+          "mob_primary_cluster_id": "AA827",
+          "clade": "Clade_1",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 2
+        },
+        {
+          "mob_primary_cluster_id": "AA828",
+          "clade": "Clade_2",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 2
+        },
+        {
+          "mob_primary_cluster_id": "AA885",
+          "clade": "Clade_2",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AB130",
+          "clade": "Clade_2",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AB131",
+          "clade": "Clade_3",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AB961",
+          "clade": "Clade_1",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AD228",
+          "clade": "Clade_3",
+          "cluster_group": "Group_A_Polluted_Aquatic_Wastewater",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AF289",
+          "clade": "Clade_3",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 1
+        },
+        {
+          "mob_primary_cluster_id": "AG273",
+          "clade": "Clade_3",
+          "cluster_group": "Group_B_Baseline",
+          "n_sequences": 1
+        }
+      ]
+    },
+    "outputs": {
+      "sequences_motifs_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\arsC_sequences_motifs.csv",
+      "collapsed_map_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\arsC_collapsed_map.csv",
+      "tree_annotations_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\arsC_tree_annotations.csv",
+      "tree_nwk": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\arsC_phylogeny.nwk",
+      "tree_nwk_sha256": "2bce89fe26d179b9d417bc1931e2de75a0715e015487c6e97af069a84c6e4fe3"
+    }
+  }
+}
