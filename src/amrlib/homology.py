@@ -2,15 +2,21 @@
 
 from __future__ import annotations
 
+import logging
+import subprocess
+import time
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
 from sklearn.metrics import cohen_kappa_score
 
 from amrlib.stats_utils import _interval_to_arcs, circular_interval_midpoint
+
+logger = logging.getLogger(__name__)
 
 OUTFMT6_COLUMNS: list[str] = [
     "qseqid",
@@ -350,4 +356,160 @@ def compute_cohens_kappa(y_a: Sequence[bool], y_b: Sequence[bool]) -> dict[str, 
         "both_neg": both_neg,
         "agreement": round(agreement, 4),
         "kappa": round(kappa, 4),
+    }
+
+
+def _iter_fasta_records(fasta_path: Path) -> list[tuple[str, str]]:
+    """Read `(header_line, seq_block)` pairs from a FASTA file cleanly."""
+    records: list[tuple[str, str]] = []
+    cur_header: str | None = None
+    buf: list[str] = []
+    with fasta_path.open("r", encoding="utf-8") as handle:
+        for raw_line in handle:
+            line = raw_line.rstrip("\r\n")
+            if not line:
+                continue
+            if line.startswith(">"):
+                if cur_header is not None:
+                    records.append((cur_header, "\n".join(buf)))
+                cur_header = line
+                buf = []
+            else:
+                buf.append(line)
+        if cur_header is not None:
+            records.append((cur_header, "\n".join(buf)))
+    return records
+
+
+def run_diamond_resumable_batches(
+    diamond_exe: Path,
+    mode: str,
+    db_dmnd: Path,
+    query_fasta: Path,
+    final_out_tsv: Path,
+    batch_dir: Path,
+    extra_args: Sequence[str],
+    batch_size: int = 25,
+    force: bool = False,
+) -> dict[str, Any]:
+    """Run DIAMOND blastx/blastp in resumable batches under `batch_dir`, skipping `.done` batches."""
+    if mode not in {"blastx", "blastp"}:
+        raise ValueError(f"Unsupported DIAMOND mode: {mode}")
+    if batch_size <= 0:
+        raise ValueError(f"batch_size must be > 0, got {batch_size}")
+
+    batch_dir.mkdir(parents=True, exist_ok=True)
+    final_out_tsv.parent.mkdir(parents=True, exist_ok=True)
+
+    records = _iter_fasta_records(query_fasta)
+    total_queries = len(records)
+    if total_queries == 0:
+        final_out_tsv.write_text("", encoding="utf-8")
+        return {
+            "command_template": [],
+            "total_queries": 0,
+            "n_batches": 0,
+            "batches_cached": 0,
+            "batches_executed": 0,
+        }
+
+    n_batches = (total_queries + batch_size - 1) // batch_size
+    batch_tsvs: list[Path] = []
+    cached_count = 0
+    executed_count = 0
+    cmd_template = [
+        str(diamond_exe),
+        mode,
+        "--db",
+        str(db_dmnd),
+        "--query",
+        "<batch_fasta>",
+        "--out",
+        "<batch_tsv>",
+        *list(extra_args),
+    ]
+
+    for b_idx in range(n_batches):
+        start = b_idx * batch_size
+        end = min(total_queries, start + batch_size)
+        chunk = records[start:end]
+
+        b_fasta = batch_dir / f"batch_{b_idx:04d}.fasta"
+        b_tsv = batch_dir / f"batch_{b_idx:04d}.tsv"
+        b_part = batch_dir / f"batch_{b_idx:04d}.tsv.part"
+        b_done = batch_dir / f"batch_{b_idx:04d}.done"
+        batch_tsvs.append(b_tsv)
+
+        if b_done.exists() and b_tsv.exists() and not force:
+            cached_count += 1
+            logger.info(
+                "[%s] Skipping completed batch %d/%d (%d/%d queries)",
+                mode,
+                b_idx + 1,
+                n_batches,
+                end,
+                total_queries,
+            )
+            continue
+
+        with b_fasta.open("w", encoding="utf-8", newline="\n") as fh:
+            for hdr, seq in chunk:
+                fh.write(f"{hdr}\n{seq}\n")
+
+        cmd = [
+            str(diamond_exe),
+            mode,
+            "--db",
+            str(db_dmnd),
+            "--query",
+            str(b_fasta),
+            "--out",
+            str(b_part),
+            *list(extra_args),
+        ]
+        t0 = time.perf_counter()
+        proc = subprocess.run(
+            cmd,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(
+                f"DIAMOND {mode} batch {b_idx + 1}/{n_batches} failed ({proc.returncode}): {proc.stdout}"
+            )
+        b_part.replace(b_tsv)
+        b_done.write_text(f"queries={len(chunk)}\n", encoding="utf-8")
+        executed_count += 1
+        dt = time.perf_counter() - t0
+        logger.info(
+            "[%s] Completed batch %d/%d (%d/%d queries, %.2fs)",
+            mode,
+            b_idx + 1,
+            n_batches,
+            end,
+            total_queries,
+            dt,
+        )
+
+    tmp_merged = final_out_tsv.with_suffix(final_out_tsv.suffix + ".part")
+    with tmp_merged.open("w", encoding="utf-8", newline="\n") as out_h:
+        for b_tsv in batch_tsvs:
+            txt = b_tsv.read_text(encoding="utf-8")
+            if txt:
+                out_h.write(txt)
+                if not txt.endswith("\n"):
+                    out_h.write("\n")
+    tmp_merged.replace(final_out_tsv)
+
+    return {
+        "command_template": cmd_template,
+        "total_queries": total_queries,
+        "n_batches": n_batches,
+        "batches_cached": cached_count,
+        "batches_executed": executed_count,
     }

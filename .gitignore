@@ -31,8 +31,14 @@ data/ref/
 !results/.gitkeep
 !tests/fixtures/*.gbk
 
-# Snakemake & LaTeX build artifacts
+# Snakemake, intermediate Phase 2 batches, & LaTeX build artifacts
 .snakemake/
+results/tmp/
+results/phase2_run.log
+results/diamond_blastx_raw_*.tsv
+results/diamond_blastp_raw_*.tsv
+results/diamond_isfinder_blastx.tsv
+results/zero_cds_pyrodigal_*
 paper/*.aux
 paper/*.bbl
 paper/*.blg

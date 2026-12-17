@@ -128,3 +128,12 @@ The following clarifications and deviations were finalized after Phase 1 cohort 
    - **Sensitivity screen**: **DIAMOND `blastp`** on GenBank-annotated CDS proteins (`.faa`) using the identical reference databases and thresholds (`qcov >= 70%` and `scov` logged).
    - **Firth logistic regression note**: `firthlogist` on PyPI is pinned to `Python <3.11`; under `Python 3.13.2` / `Snakemake 9.27.2`, Firth-penalized logistic regression (when separation occurs) uses Jeffreys-prior penalized log-likelihood optimization via `scipy.optimize` validated against `statsmodels`.
 
+### Addendum / Deviations — 2026-12-18 (DIAMOND `blastx` Execution Protocol, Pre-Cohort-Screening)
+
+Prior to executing cohort-wide Phase 2 screening, positive-control benchmarking on `Tn21` (`AF071413.3`) and `Tn1696` (`U12338.3`) plus a 10-plasmid neutral runtime test (`1.52 Mb`) showed that exhaustive unmasked/unlimited `blastx` (`--max-target-seqs 0 --max-hsps 0`) caused severe combinatorial runtime (`242.62 s` for 10 plasmids) due to redundant beta-lactamase/sulfonamide allele expansion across entire plasmid sequences, whereas default `--max-target-seqs 25` without range-culling truncated secondary loci (dropping `qacEdelta1` and `aadA1` on `Tn21` after 25 `sul1`/`intI1`/`merA` allele alignments).
+
+- **Final DIAMOND `blastx` configuration** (logged in `results/run_metadata.json`):
+  `diamond blastx --very-sensitive --range-culling -F 15 --max-target-seqs 25` (retaining DIAMOND's default `tantan` low-complexity masking, with pre-registered cutoffs unchanged: `identity >= 80%`, `subject-cover >= 70%` [raw sweep floor `70%`/`50%`], `e-value <= 1e-10`), executed resumably in batches of `25` plasmids (`results/tmp/`).
+- **Positive-control verification**: On `AF071413.3` + `U12338.3`, this configuration recovered `22/22` loci and `14/14` unique gene symbols (`intI1`, `qacEdelta1`, `sul1`, `aadA1`, `aadA2`, `aac_3_-Ia`, `cmlA1`, `merA`, `merC`, `merD`, `merE`, `merP`, `merR`, `merT`) matching exhaustive `--max-target-seqs 0` in `1.63 s` (and `7.82 s` vs `242.62 s` on the 10-plasmid runtime benchmark, a 31x speedup).
+- **Integrity**: No cohort-level or group-level screening data were inspected when choosing these parameters.
+

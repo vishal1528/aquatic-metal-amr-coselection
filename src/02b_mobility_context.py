@@ -6,7 +6,6 @@ import argparse
 import json
 import logging
 import re
-import subprocess
 import sys
 from pathlib import Path
 from typing import Any, cast
@@ -22,7 +21,11 @@ from amrlib.config import (
     update_run_metadata,
     utc_now_iso,
 )
-from amrlib.homology import deduplicate_circular_loci, parse_diamond_blastx_circular
+from amrlib.homology import (
+    deduplicate_circular_loci,
+    parse_diamond_blastx_circular,
+    run_diamond_resumable_batches,
+)
 from amrlib.stats_utils import circular_midpoint_distance_kb
 
 logging.basicConfig(
@@ -266,61 +269,60 @@ def run_phase2b_context(config_path: Path) -> dict[str, Any]:
     is_method = "transposase_keyword_fallback"
     is_dedup = pd.DataFrame()
 
+    is_run_meta: dict[str, Any] = {}
     if diamond_exe is not None and isfinder_dmnd.exists() and padded_fna.exists():
         is_method = "ISfinder_DIAMOND_blastx"
         is_tsv = results_dir / "diamond_isfinder_blastx.tsv"
-        proc = subprocess.run(
-            [
-                str(diamond_exe),
-                "blastx",
-                "--db",
-                str(isfinder_dmnd),
-                "--query",
-                str(padded_fna),
-                "--out",
-                str(is_tsv),
-                "--very-sensitive",
-                "--masking",
-                "0",
-                "--threads",
-                str(int(cfg["screening"].get("diamond_threads", 4))),
-                "--id",
-                str(float(ctx_cfg["is_identity_min_pct"])),
-                "--subject-cover",
-                str(float(ctx_cfg["is_cov_min_pct"])),
-                "--evalue",
-                str(float(ctx_cfg["is_evalue_max"])),
-                "--max-target-seqs",
-                "0",
-                "--max-hsps",
-                "0",
-                "--outfmt",
-                "6",
-                "qseqid",
-                "sseqid",
-                "pident",
-                "length",
-                "qlen",
-                "slen",
-                "qstart",
-                "qend",
-                "sstart",
-                "send",
-                "evalue",
-                "bitscore",
-                "qframe",
-                "qcovhsp",
-                "scovhsp",
-            ],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            check=False,
+        scr_cfg = cfg["screening"]
+        sens_flag = str(scr_cfg.get("diamond_sensitivity", "--very-sensitive"))
+        fs_pen = int(scr_cfg.get("diamond_frameshift_penalty", 15))
+        max_tseqs = int(scr_cfg.get("diamond_max_target_seqs", 25))
+        batch_sz = int(scr_cfg.get("diamond_batch_size", 25))
+        is_args = [
+            sens_flag,
+            *(
+                ["--range-culling", "-F", str(fs_pen)]
+                if scr_cfg.get("diamond_range_culling", True)
+                else []
+            ),
+            "--threads",
+            str(int(scr_cfg.get("diamond_threads", 4))),
+            "--id",
+            str(float(ctx_cfg["is_identity_min_pct"])),
+            "--subject-cover",
+            str(float(ctx_cfg["is_cov_min_pct"])),
+            "--evalue",
+            str(float(ctx_cfg["is_evalue_max"])),
+            "--max-target-seqs",
+            str(max_tseqs),
+            "--outfmt",
+            "6",
+            "qseqid",
+            "sseqid",
+            "pident",
+            "length",
+            "qlen",
+            "slen",
+            "qstart",
+            "qend",
+            "sstart",
+            "send",
+            "evalue",
+            "bitscore",
+            "qframe",
+            "qcovhsp",
+            "scovhsp",
+        ]
+        is_run_meta = run_diamond_resumable_batches(
+            diamond_exe=diamond_exe,
+            mode="blastx",
+            db_dmnd=isfinder_dmnd,
+            query_fasta=padded_fna,
+            final_out_tsv=is_tsv,
+            batch_dir=results_dir / "tmp" / "isfinder_batches",
+            extra_args=is_args,
+            batch_size=batch_sz,
         )
-        if proc.returncode != 0:
-            raise RuntimeError(f"ISfinder DIAMOND blastx failed: {proc.stdout}")
 
         plasmid_lengths = dict(
             zip(df_selected["plasmid_accession"], df_selected["length_bp"], strict=True)
@@ -333,7 +335,7 @@ def run_phase2b_context(config_path: Path) -> dict[str, Any]:
             evalue_max=float(ctx_cfg["is_evalue_max"]),
         )
         is_dedup = deduplicate_circular_loci(
-            is_parsed, overlap_frac=float(cfg["screening"].get("locus_overlap_dedup_frac", 0.50))
+            is_parsed, overlap_frac=float(scr_cfg.get("locus_overlap_dedup_frac", 0.50))
         )
 
     tnp_counts = _count_gbk_transposase_cds(df_selected)
@@ -441,13 +443,220 @@ def run_phase2b_context(config_path: Path) -> dict[str, Any]:
         payload={
             "timestamp_utc": utc_now_iso(),
             "is_annotation_method": is_method,
+            "isfinder_command_template": is_run_meta.get("command_template", []),
             "outputs": {
                 "plasmid_context_csv": str(ctx_path),
                 "plasmid_context_sha256": sha256_file(ctx_path),
             },
         },
     )
+    report_md = build_phase2_report(results_dir, ctx_df, hits_df)
+    (results_dir / "phase2_report.md").write_text(report_md, encoding="utf-8")
     return summary
+
+
+def build_phase2_report(
+    results_dir: Path,
+    ctx_df: pd.DataFrame,
+    hits_df: pd.DataFrame,
+) -> str:
+    """Render concise descriptive Phase 2 report from results/ without running Phase 3 inference."""
+    screen_sum_path = results_dir / "phase2_screen_summary.json"
+    screen_sum: dict[str, Any] = (
+        json.loads(screen_sum_path.read_text(encoding="utf-8")) if screen_sum_path.exists() else {}
+    )
+    group_map = {
+        "Group_A_Polluted_Aquatic_Wastewater": "Wastewater-associated (Group A)",
+        "Group_B_Baseline": "Baseline environmental (Group B)",
+    }
+
+    lines: list[str] = [
+        "# Phase 2 Report: Resistance Gene Screening, Concordance, and Plasmid Mobility Context",
+        "",
+        f"- **Generated (UTC)**: {utc_now_iso()}",
+        f"- **Primary screen**: {screen_sum.get('primary_screen', 'DIAMOND blastx')}",
+        f"- **Sensitivity screen**: {screen_sum.get('sensitivity_screen', 'DIAMOND blastp')}",
+        f"- **Total primary blastx hits**: {len(hits_df)} (blastp CDS sensitivity: {screen_sum.get('total_hits_blastp_cds', 0)})",
+        "",
+        "## 1. Plasmid-Level Carriage by Ecological Group (Descriptive Counts Only)",
+        "",
+        "| Group | n Plasmids | >=1 MRG | >=1 ARG | >=1 intI1 | Dual (MRG + ARG) | Triple (MRG + ARG + intI1) |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    if not ctx_df.empty:
+        for grp_key, grp_df in ctx_df.groupby("isolation_group"):
+            lbl = group_map.get(str(grp_key), str(grp_key))
+            n_g = len(grp_df)
+            n_mrg = int(grp_df["has_mrg"].sum())
+            n_arg = int(grp_df["has_arg"].sum())
+            n_int = int(grp_df["has_inti1"].sum())
+            n_dual = int(grp_df["has_dual_mrg_arg"].sum())
+            n_trip = int((grp_df["has_dual_mrg_arg"] & grp_df["has_inti1"]).sum())
+            lines.append(
+                f"| {lbl} | {n_g} | {n_mrg} ({100*n_mrg/n_g:.1f}%) | {n_arg} ({100*n_arg/n_g:.1f}%) | "
+                f"{n_int} ({100*n_int/n_g:.1f}%) | {n_dual} ({100*n_dual/n_g:.1f}%) | {n_trip} ({100*n_trip/n_g:.1f}%) |"
+            )
+    lines.append("")
+
+    if not hits_df.empty:
+        lines.extend(["## 2. Hit Counts by Gene Class & Locus Flag", ""])
+        lines.append("| Gene Class | Wastewater-associated Hits | Baseline Hits | Total Hits |")
+        lines.append("|---|---:|---:|---:|")
+        for gcls in sorted(hits_df["gene_class"].unique()):
+            sub = hits_df[hits_df["gene_class"] == gcls]
+            na = int((sub["isolation_group"] == "Group_A_Polluted_Aquatic_Wastewater").sum())
+            nb = int((sub["isolation_group"] == "Group_B_Baseline").sum())
+            lines.append(f"| {gcls} | {na} | {nb} | {len(sub)} |")
+        lines.append("")
+
+        lines.extend(["### Locus Annotation Flags", "", "| Locus Flag | Count |", "|---|---:|"])
+        for flag, cnt in hits_df["locus_flag"].value_counts().items():
+            lines.append(f"| {flag} | {int(cnt)} |")
+        lines.append("")
+
+        lines.extend(
+            [
+                "### Top Resistance Classes (Metal / Drug Class) by Group",
+                "",
+                "| Gene Class | Metal / Drug Class | Wastewater-associated | Baseline | Total |",
+                "|---|---|---:|---:|---:|",
+            ]
+        )
+        cls_tab = (
+            hits_df.assign(
+                grp_short=hits_df["isolation_group"].map(
+                    lambda x: "Group_A" if x == "Group_A_Polluted_Aquatic_Wastewater" else "Group_B"
+                )
+            )
+            .groupby(["gene_class", "metal_or_drug_class", "grp_short"])
+            .size()
+            .unstack(fill_value=0)
+        )
+        for col in ("Group_A", "Group_B"):
+            if col not in cls_tab.columns:
+                cls_tab[col] = 0
+        cls_tab["Total"] = cls_tab["Group_A"] + cls_tab["Group_B"]
+        for (gc, mdc), row in cls_tab.sort_values("Total", ascending=False).head(30).iterrows():
+            lines.append(
+                f"| {gc} | {mdc} | {int(row['Group_A'])} | {int(row['Group_B'])} | {int(row['Total'])} |"
+            )
+        lines.append("")
+
+        lines.extend(
+            [
+                "### Top 25 Gene Symbols by Group",
+                "",
+                "| Gene Class | Gene Symbol | Wastewater-associated | Baseline | Total |",
+                "|---|---|---:|---:|---:|",
+            ]
+        )
+        sym_tab = (
+            hits_df.assign(
+                grp_short=hits_df["isolation_group"].map(
+                    lambda x: "Group_A" if x == "Group_A_Polluted_Aquatic_Wastewater" else "Group_B"
+                )
+            )
+            .groupby(["gene_class", "gene_symbol", "grp_short"])
+            .size()
+            .unstack(fill_value=0)
+        )
+        for col in ("Group_A", "Group_B"):
+            if col not in sym_tab.columns:
+                sym_tab[col] = 0
+        sym_tab["Total"] = sym_tab["Group_A"] + sym_tab["Group_B"]
+        for (gc, sym), row in sym_tab.sort_values("Total", ascending=False).head(25).iterrows():
+            lines.append(
+                f"| {gc} | {sym} | {int(row['Group_A'])} | {int(row['Group_B'])} | {int(row['Total'])} |"
+            )
+        lines.append("")
+
+    # Concordance block
+    conc = screen_sum.get("concordance_vs_plsdb_amrfinder", {})
+    if conc:
+        lines.extend(
+            [
+                "## 3. Concordance with PLSDB amr.tsv (Same-Catalog Concordance)",
+                "",
+                f"- **Note**: {conc.get('label', 'same-catalog concordance')}",
+                f"- **PLSDB AMRFinderPlus cutoffs**: {conc.get('plsdb_amrfinder_cutoffs', '')}",
+                "",
+                "| Comparison | Class | Both+ | Ours Only | PLSDB Only | Both- | Agreement | Cohen's kappa |",
+                "|---|---|---:|---:|---:|---:|---:|---:|",
+            ]
+        )
+        for mode_lbl, block in [
+            ("Primary (80%/70%) vs PLSDB (95%/90%)", conc.get("per_class_primary_80_70", {})),
+            (
+                "Matched cutoff (95%/90%) vs PLSDB (95%/90%)",
+                conc.get("per_class_matched_cutoff_95_90", {}),
+            ),
+        ]:
+            for gcls, stats_d in block.items():
+                lines.append(
+                    f"| {mode_lbl} | {gcls} | {stats_d['both_pos']} | {stats_d['a_only']} | "
+                    f"{stats_d['b_only']} | {stats_d['both_neg']} | {stats_d['agreement']} | {stats_d['kappa']} |"
+                )
+        lines.append("")
+
+    bx_bp = screen_sum.get("concordance_blastx_vs_blastp", {})
+    if bx_bp:
+        lines.extend(
+            [
+                "### Primary circular blastx vs. Annotated CDS blastp Sensitivity",
+                "",
+                "| Class | Both+ | blastx Only | blastp Only | Both- | Agreement | Cohen's kappa |",
+                "|---|---:|---:|---:|---:|---:|---:|",
+            ]
+        )
+        for gcls, stats_d in bx_bp.items():
+            lines.append(
+                f"| {gcls} | {stats_d['both_pos']} | {stats_d['a_only']} | "
+                f"{stats_d['b_only']} | {stats_d['both_neg']} | {stats_d['agreement']} | {stats_d['kappa']} |"
+            )
+        lines.append("")
+
+    # Mobility & Integron context summary
+    if not ctx_df.empty:
+        lines.extend(["## 4. Plasmid Mobility & Class 1 Integron Context", ""])
+        lines.append("| Predicted Mobility | Wastewater-associated | Baseline |")
+        lines.append("|---|---:|---:|")
+        mob_tab = pd.crosstab(ctx_df["predicted_mobility"], ctx_df["isolation_group"])
+        for mob, row in mob_tab.iterrows():
+            na = int(row.get("Group_A_Polluted_Aquatic_Wastewater", 0))
+            nb = int(row.get("Group_B_Baseline", 0))
+            lines.append(f"| {mob} | {na} | {nb} |")
+        lines.append("")
+
+        lines.append("| Class 1 Integron Structure | Wastewater-associated | Baseline |")
+        lines.append("|---|---:|---:|")
+        int_tab = pd.crosstab(ctx_df["integron_class1_structure"], ctx_df["isolation_group"])
+        for st, row in int_tab.iterrows():
+            na = int(row.get("Group_A_Polluted_Aquatic_Wastewater", 0))
+            nb = int(row.get("Group_B_Baseline", 0))
+            lines.append(f"| {st} | {na} | {nb} |")
+        lines.append("")
+        lines.append(
+            f"- **Tn21/Tn402-like backbones**: {int(ctx_df['tn21_tn402_like_backbone'].sum())} / {len(ctx_df)} plasmids"
+        )
+        lines.append(
+            f"- **Plasmids with ISfinder hits (>=80% id, >=50% scov)**: {int((ctx_df['is_element_count_isfinder'] > 0).sum())} / {len(ctx_df)}"
+        )
+        lines.append("")
+
+    supp = screen_sum.get("supplementary_zero_cds_pyrodigal", {})
+    if supp:
+        lines.extend(
+            [
+                "## 5. Supplementary Pyrodigal Check on Excluded 0-CDS Records (Kept OUT of Main Cohort)",
+                "",
+                f"- **Excluded 0-CDS plasmids checked**: {supp.get('n_zero_cds_plasmids', 0)}",
+                f"- **Pyrodigal predicted ORFs**: {supp.get('n_predicted_orfs', 0)}",
+                f"- **Resistance hits (`annotation_source='predicted'`)**: {supp.get('n_hits', 0)} across {supp.get('n_plasmids_with_hits', 0)} plasmids",
+                "",
+            ]
+        )
+
+    return "\n".join(lines)
 
 
 def main() -> None:

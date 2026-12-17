@@ -141,6 +141,11 @@ screening:
   sensitivity_identities_pct: [70.0, 80.0, 90.0]
   sensitivity_qcovs_pct: [50.0, 70.0, 90.0]
   diamond_threads: 4
+  diamond_sensitivity: "--very-sensitive"
+  diamond_range_culling: true
+  diamond_frameshift_penalty: 15
+  diamond_max_target_seqs: 25
+  diamond_batch_size: 25
   references:
     bacmet2_fasta_url: "http://bacmet.biomedicine.gu.se/download/BacMet2_EXP_database.fasta"
     bacmet2_mapping_url: "http://bacmet.biomedicine.gu.se/download/BacMet2_EXP.753.mapping.txt"

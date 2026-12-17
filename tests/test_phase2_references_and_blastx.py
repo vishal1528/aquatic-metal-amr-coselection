@@ -15,6 +15,7 @@ from amrlib.homology import (
     compute_cohens_kappa,
     deduplicate_circular_loci,
     parse_diamond_blastx_circular,
+    run_diamond_resumable_batches,
 )
 from amrlib.references import (
     build_amrfinder_arg_fasta,
@@ -222,3 +223,58 @@ ORIGIN
     monkeypatch.setattr(subprocess, "run", _fake_run)
     dmnd = make_diamond_db(Path("diamond.exe"), out_fa, tmp_path / "testdb")
     assert dmnd.exists()
+
+
+def test_resumable_diamond_batches_skip_completed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """run_diamond_resumable_batches runs missing batches and skips `.done` cached batches."""
+    import subprocess as sp
+
+    query = tmp_path / "queries.fasta"
+    query.write_text(">Q1\nATGC\n>Q2\nGGGG\n>Q3\nCCCC\n", encoding="utf-8")
+    out_tsv = tmp_path / "merged.tsv"
+    batch_dir = tmp_path / "batches"
+
+    calls: list[list[str]] = []
+
+    def _fake_subproc(cmd: list[str], **kwargs: object) -> sp.CompletedProcess[str]:
+        calls.append(cmd)
+        out_idx = cmd.index("--out") + 1
+        out_part = Path(cmd[out_idx])
+        q_idx = cmd.index("--query") + 1
+        q_name = Path(cmd[q_idx]).stem
+        out_part.write_text(f"{q_name}\tHIT1\t99.0\n", encoding="utf-8")
+        return sp.CompletedProcess(cmd, 0, stdout="")
+
+    monkeypatch.setattr(sp, "run", _fake_subproc)
+    meta1 = run_diamond_resumable_batches(
+        diamond_exe=Path("diamond.exe"),
+        mode="blastx",
+        db_dmnd=tmp_path / "db.dmnd",
+        query_fasta=query,
+        final_out_tsv=out_tsv,
+        batch_dir=batch_dir,
+        extra_args=["--very-sensitive"],
+        batch_size=2,
+    )
+    assert meta1["n_batches"] == 2
+    assert meta1["batches_executed"] == 2
+    assert meta1["batches_cached"] == 0
+    assert len(calls) == 2
+    assert len(out_tsv.read_text(encoding="utf-8").splitlines()) == 2
+
+    # Second call should skip both batches via `.done` sentinels
+    meta2 = run_diamond_resumable_batches(
+        diamond_exe=Path("diamond.exe"),
+        mode="blastx",
+        db_dmnd=tmp_path / "db.dmnd",
+        query_fasta=query,
+        final_out_tsv=out_tsv,
+        batch_dir=batch_dir,
+        extra_args=["--very-sensitive"],
+        batch_size=2,
+    )
+    assert meta2["batches_executed"] == 0
+    assert meta2["batches_cached"] == 2
+    assert len(calls) == 2
