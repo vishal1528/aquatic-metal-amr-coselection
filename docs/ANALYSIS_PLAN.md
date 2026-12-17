@@ -104,4 +104,27 @@ Pre-specified grid (`results/sensitivity.csv`):
 
 ## 6. Deviations from Pre-Registered Plan
 
-*(None recorded prior to Phase 3 execution. Any subsequent amendment must be appended here with justification and timestamp.)*
+### Addendum / Deviations — 2026-12-17 (Pre-Screening, Prior to Phase 2 Execution)
+
+The following clarifications and deviations were finalized after Phase 1 cohort curation (`n = 500`, `250` Group A / `250` Group B) and **prior to executing `02_screen_genes.py` or viewing any resistance-gene screening results**:
+
+1. **Taxonomic Fallback & Zero-Count Families (`Aeromonadaceae`, `Vibrionaceae`)**:
+   - Primary families (`Enterobacteriaceae`, `Pseudomonadaceae`, `Aeromonadaceae`) yielded `149` achievable post-dereplication matched pairs per group (`< min_group_n_before_fallback = 150`), triggering pre-specified inclusion of fallback families (`Moraxellaceae`, `Vibrionaceae`).
+   - *Funnel drop trace*: `Aeromonadaceae` (`492` raw → `488` active plasmid → `475` circular/complete → `180` source+country → `40` Group A / `0` Group B) and `Vibrionaceae` (`637` raw → `637` active plasmid → `605` circular/complete → `282` source+country → `0` Group A / `26` Group B) both dropped to `n = 0` at **Step 7 (covariate-matched sampling)** because neither family had both Group A and Group B representatives in matching `(host_family, size_bin)` strata (`cap = min(n_A, n_B) = 0`). Final matched families are `Enterobacteriaceae` (`n = 226`), `Moraxellaceae` (`n = 214`), and `Pseudomonadaceae` (`n = 60`).
+2. **Isolation Ontology Refinement (`v1.0.0 → v1.1.0`)**:
+   - Refined solely from manual audit of `data/metadata/isolation_audit.csv` and `data/metadata/excluded_ambiguous.csv` prior to any gene screening:
+     - Removed generic `cell_culture` / `^culture$` exclusion patterns because NCBI BioSample `samp_mat_type="culture"` co-occurred on genuine environmental wastewater, river, permafrost, and seawater bacterial isolates (`>700` environmental records rescued while keeping true lab strains excluded via `laboratory`, `lab strain`, `type strain`, `transconjugant`, `ATCC/NCTC/DSMZ`, `EQA test`).
+     - Fixed `\briver\b` boundary so `"river/lake"` and `"aquatic,freshwater,river"` tags classify into Group A rather than falling into Group B `freshwater`; removed bare `surface water` from Group A so open marine North Sea samples classify into Group B.
+     - Added explicit exclusions for hospital indoor surfaces (`washroom sink`, `bedside rail`, `sink drain`), contaminated terrestrial soil, diseased plants, and transitional `"upstream of wastewater"` water.
+3. **Ecological Terminology Update ("Wastewater-associated")**:
+   - Because `220/250` (`88.0%`) of Group A plasmids originate from wastewater/WWTP/sewage/sludge sources (`30/250`, `12.0%` river/aquatic sediment), Group A is referred to as **"wastewater-associated"** across all study text, figures, HTML reports, and manuscript sections (rather than implying general polluted freshwater).
+4. **Phase 3 Covariates, Per-Country Cap, & Cluster-Robust Sensitivity**:
+   - All Phase 3 regression and stratified models adjust for / stratify by **`host_family`, `size_bin`, `year_bin`, and `region`**.
+   - Sensitivity analyses will additionally include: (i) a **per-country cap** sensitivity (downsampling over-represented countries such as China/UK to mitigate geographic imbalance), and (ii) **cluster-robust / GEE standard errors** clustering plasmids at Mash distance `~0.05` / MOB-suite `primary_cluster_id` (PTU proxy).
+5. **H2 Interaction Test Scope & Power**:
+   - The `ARG × group` interaction test for **H2** is designated as **exploratory** (sample sizes powered primarily for main effects: 80% power at `n = 250` vs `250` detects `OR >= 1.66–2.08` for main proportions, whereas interaction OR detection requires substantially larger samples); exact achieved interaction power will be reported in Phase 3.
+6. **Primary Screen vs. Annotated-CDS Sensitivity Screen**:
+   - **Primary resistance-gene screen**: **DIAMOND `blastx`** against circularized `.fna` plasmid nucleotide sequences (appending a `5,000 bp` origin-overlap tail and mapping hits modulo `L`) so gene detection is annotation-independent and captures unannotated ORFs, pseudogenes, and truncated or origin-spanning loci. Gene coverage threshold (`>= 70%`) is evaluated on aligned reference-protein coverage (`scovhsp >= 70%`) alongside `identity >= 80%` and `e-value <= 1e-10`.
+   - **Sensitivity screen**: **DIAMOND `blastp`** on GenBank-annotated CDS proteins (`.faa`) using the identical reference databases and thresholds (`qcov >= 70%` and `scov` logged).
+   - **Firth logistic regression note**: `firthlogist` on PyPI is pinned to `Python <3.11`; under `Python 3.13.2` / `Snakemake 9.27.2`, Firth-penalized logistic regression (when separation occurs) uses Jeffreys-prior penalized log-likelihood optimization via `scipy.optimize` validated against `statsmodels`.
+
