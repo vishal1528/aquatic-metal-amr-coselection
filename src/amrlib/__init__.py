@@ -4,8 +4,10 @@ __all__ = [
     "config",
     "derep",
     "genbank",
+    "homology",
     "matching",
     "metadata",
+    "references",
     "stats_utils",
 ]
 

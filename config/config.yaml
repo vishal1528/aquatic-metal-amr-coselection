@@ -32,6 +32,8 @@ tools:
     - "%LOCALAPPDATA%/bio_tools/mmseqs2/mmseqs/bin"
     - "%LOCALAPPDATA%/bio_tools/blast/bin"
     - "%LOCALAPPDATA%/bio_tools/diamond"
+    - "%LOCALAPPDATA%/Programs/MiKTeX/miktex/bin/x64"
+    - "C:/Program Files/MiKTeX/miktex/bin/x64"
 
 plsdb:
   release_version: "2024_05_31_v2"
@@ -67,6 +69,9 @@ plsdb:
     plasmidfinder:
       filename: plasmidfinder.csv
       url: "https://ndownloader.figshare.com/files/51520805"
+    amr_tsv:
+      filename: amr.tsv
+      url: "https://ndownloader.figshare.com/files/49859748"
     ecopaths:
       filename: ecopaths.csv
       url: "https://ndownloader.figshare.com/files/49859736"
@@ -130,8 +135,28 @@ screening:
   identity_min_pct: 80.0
   qcov_min_pct: 70.0
   evalue_max: 1.0e-10
+  truncated_cov_threshold_pct: 90.0
+  circular_wrap_pad_bp: 5000
+  locus_overlap_dedup_frac: 0.50
   sensitivity_identities_pct: [70.0, 80.0, 90.0]
   sensitivity_qcovs_pct: [50.0, 70.0, 90.0]
+  diamond_threads: 4
+  references:
+    bacmet2_fasta_url: "http://bacmet.biomedicine.gu.se/download/BacMet2_EXP_database.fasta"
+    bacmet2_mapping_url: "http://bacmet.biomedicine.gu.se/download/BacMet2_EXP.753.mapping.txt"
+    amrfinder_base_url: "https://ftp.ncbi.nlm.nih.gov/pathogen/Antimicrobial_resistance/AMRFinderPlus/database/latest"
+    isfinder_faa_url: "https://raw.githubusercontent.com/thanhleviet/ISfinder-sequences/master/IS.faa"
+    curated_inti1_accessions:
+      - "AF071413.3"
+      - "U12338.3"
+
+context:
+  integron_max_span_kb: 20.0
+  integron_3cs_max_gap_kb: 2.0
+  tn21_mer_max_dist_kb: 25.0
+  is_identity_min_pct: 80.0
+  is_cov_min_pct: 50.0
+  is_evalue_max: 1.0e-10
 
 statistics:
   alpha: 0.05

@@ -158,21 +158,24 @@ def _run_version_cmd(executable: Path, args: list[str]) -> tuple[bool, str | Non
         if any(
             tok in ln.lower()
             for tok in (
-                "version",
-                "v7.",
+                "miktex",
+                "pdftex",
                 "git ",
-                "blast",
-                "diamond",
+                "diamond version",
                 "iq-tree",
+                "v7.",
+                "blast",
                 "snakemake",
                 "sourmash",
                 "mash",
                 "amrfinder",
-                "pdflatex",
                 "trimal",
                 "fasttree",
             )
         ):
+            return proc.returncode == 0, ln
+    for ln in candidates:
+        if "version" in ln.lower():
             return proc.returncode == 0, ln
     return proc.returncode == 0, (candidates[-1] if candidates else None)
 
@@ -238,6 +241,7 @@ def collect_tool_versions(config: dict[str, Any] | None = None) -> dict[str, Any
         cli_info[name] = {
             "available": ok or (ver_str is not None),
             "path": str(exe),
+            "sha256": sha256_file(exe),
             "version": ver_str,
             "role": role,
         }

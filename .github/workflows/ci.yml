@@ -24,7 +24,7 @@ jobs:
           black --check src tests
       - name: Typecheck with mypy
         run: |
-          mypy src/amrlib src/01_fetch_plasmids.py
+          mypy src/amrlib src/01_fetch_plasmids.py src/02_screen_genes.py src/02b_mobility_context.py
       - name: Run pytest suite with coverage
         run: |
           pytest -v -m "not network" --cov=src/amrlib --cov-report=term-missing
