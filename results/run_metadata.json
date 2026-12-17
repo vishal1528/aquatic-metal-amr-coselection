@@ -1,5 +1,5 @@
 {
-  "last_updated_utc": "2026-12-17T18:58:01Z",
+  "last_updated_utc": "2026-12-17T19:09:13Z",
   "phase1": {
     "timestamp_utc": "2026-12-17T17:35:36Z",
     "tools": {
@@ -676,6 +676,26 @@
     "outputs": {
       "plasmid_context_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\plasmid_context.csv",
       "plasmid_context_sha256": "814a7989cb425c94e8659f5819ba9f2a6988a292a05dd73edad360d0bcb6f731"
+    }
+  },
+  "phase3_statistics": {
+    "timestamp_utc": "2026-12-17T19:09:13Z",
+    "rscript_path": "C:\\Program Files\\R\\R-4.6.2\\bin\\x64\\rscript.exe",
+    "firth_primary_engine": "r_logistf_validated_against_python",
+    "firth_r_validation": {
+      "logistf_version": "1.26.1",
+      "max_abs_coef_diff": 1.2031219069896792e-06,
+      "max_abs_pvalue_plr_diff": 1.7305046284832315e-12,
+      "max_abs_ci_or_diff": 1.6379860561244186e-06
+    },
+    "outputs": {
+      "coselection_stats_json": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\coselection_stats.json",
+      "coselection_stats_sha256": "2b4bc648d9e9abd600ac753af217d1f10b40c83dd514561fddcc6cbc69c7cec4",
+      "sensitivity_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\sensitivity.csv",
+      "sensitivity_sha256": "699b7c911c073ca0092ab0ed8cf2172626872ca428c0234959a4cafac35cef1d",
+      "metal_arg_matrix_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\metal_arg_matrix.csv",
+      "h4_dual_carrier_distances_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\h4_dual_carrier_distances.csv",
+      "phase3_report_md": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\phase3_report.md"
     }
   }
 }

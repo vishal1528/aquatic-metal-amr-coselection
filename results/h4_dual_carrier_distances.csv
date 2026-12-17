@@ -1,0 +1,32 @@
+plasmid_accession,isolation_group,host_family,country,length_bp,mob_primary_cluster_id,tn21_tn402_like_backbone,has_inti1,n_mrg_genes,n_arg_genes,n_mrg_loci_5kb,n_arg_loci_5kb,min_midpoint_dist_kb,min_edge_dist_kb,within_10kb_midpoint,within_10kb_edge,closest_mrg_locus,closest_arg_locus
+NZ_CP055110.1,Group_A_Polluted_Aquatic_Wastewater,Enterobacteriaceae,Hong Kong,177080,AA176,False,True,1,18,1,4,57.6675,51.209,False,False,sitC,"bleO,oqxA,oqxB,tet_A_"
+NZ_CP055120.1,Group_A_Polluted_Aquatic_Wastewater,Enterobacteriaceae,Hong Kong,173773,AA458,True,True,25,10,3,3,10.449,3.223,False,True,"merA,merD,merP,merR,merT","aadA2,aph_3__-Ia,dfrA12,mph_A_,mrx_A_,sul1"
+NZ_CP055168.1,Group_A_Polluted_Aquatic_Wastewater,Enterobacteriaceae,Hong Kong,125110,AA179,False,True,1,6,1,3,37.816,35.52,False,False,sitC,"aph_3__-Ia,dfrA14"
+NZ_CP056401.1,Group_A_Polluted_Aquatic_Wastewater,Enterobacteriaceae,United Kingdom,119726,AA752,False,False,5,1,1,1,49.1515,46.763,False,False,"arsA,arsB,arsC,arsD,arsR",dfrA50
+NZ_CP056517.1,Group_A_Polluted_Aquatic_Wastewater,Enterobacteriaceae,United Kingdom,183652,AB130,False,False,1,1,1,1,91.4185,90.588,False,False,glpF,blaSHV-12
+NZ_CP058653.1,Group_A_Polluted_Aquatic_Wastewater,Enterobacteriaceae,China,154098,AA173,False,True,1,4,1,3,19.388,18.542,False,False,sitC,blaTEM-135
+NZ_CP067300.1,Group_A_Polluted_Aquatic_Wastewater,Enterobacteriaceae,Switzerland,157401,AA176,True,True,1,11,1,4,29.7085,25.153,False,False,sitC,"aph_3___-Ib,aph_6_-Id,mph_A_,mrx_A_,sul2,tet_A_"
+NZ_CP104451.1,Group_A_Polluted_Aquatic_Wastewater,Enterobacteriaceae,Spain,148888,AA621,True,True,5,3,1,2,7.0935,4.112,True,True,"merA,merD,merP,merR,merT","aac_3_-Ib/aac_6__-Ib__,sul1"
+NZ_CP054988.1,Group_A_Polluted_Aquatic_Wastewater,Enterobacteriaceae,Hong Kong,68256,AB192,True,True,5,10,1,3,8.1085,1.994,True,True,"merA,merD,merP,merR,merT",qnrS9
+NZ_CP058832.1,Group_A_Polluted_Aquatic_Wastewater,Enterobacteriaceae,Hong Kong,86483,AD307,False,True,6,13,2,4,10.8105,6.551,False,True,"silB,silC,silF,silR,silS","floR,tet_A_"
+NZ_CP058841.1,Group_A_Polluted_Aquatic_Wastewater,Enterobacteriaceae,Hong Kong,76454,AA811,False,False,10,9,2,2,9.4725,0.881,True,True,"merA,merP,merR,merT","aac_3_-IId,aadA1,aadA2,cmlA5,dfrA12,mef_B_,sul3"
+NZ_CP055064.1,Group_A_Polluted_Aquatic_Wastewater,Enterobacteriaceae,Hong Kong,315105,AA738,True,True,25,16,5,7,4.043,1.773,True,True,"merA,merD,merP,merR,merT",sul2
+NZ_CP058165.1,Group_A_Polluted_Aquatic_Wastewater,Enterobacteriaceae,United Kingdom,206287,AA752,False,False,1,5,1,4,1.2855,0.675,True,True,merD,blaTEM-1
+NZ_CP152489.1,Group_A_Polluted_Aquatic_Wastewater,Enterobacteriaceae,"Korea, Republic of",236280,AA738,False,True,6,13,2,6,12.0925,11.047,False,False,terW,mcr-1.1
+NZ_CP028560.1,Group_A_Polluted_Aquatic_Wastewater,Moraxellaceae,China,190170,AC861,False,False,6,8,1,5,20.952,17.767,False,False,"merA,merD,merE,merP,merR,merT","mph_E_,msr_E_"
+NZ_CP029396.2,Group_A_Polluted_Aquatic_Wastewater,Moraxellaceae,China,355358,AC935,True,True,11,12,2,8,19.557,16.628,False,False,"merA,merC,merD,merE,merP,merR,merT",cmlB1
+NZ_CP032285.1,Group_A_Polluted_Aquatic_Wastewater,Moraxellaceae,China,372328,AC935,True,True,7,12,1,8,19.557,16.628,False,False,"merA,merC,merD,merE,merP,merR,merT",cmlB1
+NZ_CP147683.1,Group_A_Polluted_Aquatic_Wastewater,Moraxellaceae,China,318784,AC935,False,False,7,3,1,1,38.1755,30.367,False,False,"merA,merB,merD,merE,merG,merP,merR","aph_3__-Ia,aph_3___-Ib,aph_6_-Id"
+NZ_CP007510.1,Group_A_Polluted_Aquatic_Wastewater,Pseudomonadaceae,Spain,107733,AD688,False,False,1,3,1,1,3.4665,0.211,True,True,tbtR,"tbtA,tbtB,tbtM"
+NZ_CP078510.1,Group_A_Polluted_Aquatic_Wastewater,Pseudomonadaceae,China,261166,AC414,True,True,7,2,2,1,8.34,6.648,True,True,chrA,"aadA1,sul1"
+NZ_CP097490.1,Group_A_Polluted_Aquatic_Wastewater,Pseudomonadaceae,China,301296,AC907,False,True,1,1,1,1,34.7605,33.742,False,False,ruvB,sul1
+CP099720.1,Group_B_Baseline,Enterobacteriaceae,China,180989,AA425,False,False,31,1,5,1,17.9745,6.873,False,True,"pcoA,pcoB,pcoC,pcoE,silA,silB,silC,silF,silP,silR,silS",mcr-10.1
+NZ_CP063951.1,Group_B_Baseline,Enterobacteriaceae,China,146145,AA887,True,True,9,6,3,4,3.9345,2.172,True,True,"merA,merD,merP",bleO
+NZ_CP141902.1,Group_B_Baseline,Enterobacteriaceae,China,180516,AA319,False,False,15,2,3,2,2.989,1.819,True,True,"merP,merR,merT",tet_A_
+NZ_CP041619.1,Group_B_Baseline,Enterobacteriaceae,"Korea, Republic of",90682,AA352,False,False,5,4,1,1,8.252,3.094,True,True,"merA,merD,merP,merR,merT","aph_3___-Ib,aph_6_-Id,blaTEM-1,sul2"
+CP099719.1,Group_B_Baseline,Enterobacteriaceae,China,324671,AA739,True,True,13,9,3,3,13.442,6.546,False,True,"merA,merC,merD,merE,merP,merR,merT","aac_3_-IId,aph_3__-Ia,blaTEM-1,mph_A_,mrx_A_"
+NZ_CP045844.1,Group_B_Baseline,Enterobacteriaceae,China,245785,AA738,False,True,6,13,2,4,34.6515,31.778,False,False,"terB,terC,terD,terE,terZ",tet_A_
+NZ_CP067067.1,Group_B_Baseline,Enterobacteriaceae,China,328379,AA738,True,True,17,19,3,7,31.8545,20.44,False,False,"pcoA,pcoB,pcoC,pcoE,silA,silB,silC,silF,silP,silR,silS","floR,sul2"
+NZ_CP110516.1,Group_B_Baseline,Enterobacteriaceae,Thailand,223870,AA738,True,True,6,6,2,4,12.0925,11.047,False,False,terW,mcr-1.1
+NZ_CP129956.1,Group_B_Baseline,Enterobacteriaceae,"Korea, Republic of",210967,AA424,False,True,30,6,7,2,5.2615,1.186,True,True,"pcoE,pcoS,rcnR/yohL","mcr-9.1,qseB,qseC"
+NZ_CP082144.1,Group_B_Baseline,Moraxellaceae,Russian Federation,287861,AC935,False,False,11,1,2,1,85.29,82.9,False,False,"merA,merB,merG,merP",tet_H_
