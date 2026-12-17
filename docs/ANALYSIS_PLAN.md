@@ -176,4 +176,33 @@ Finalized **prior to writing or executing `03_coselection.py` or inspecting any 
    - Concordance vs. PLSDB `amr.tsv` for **ARGs** is **same-catalog concordance** (AMRFinderPlus reference proteins DB `2026-10-29.1` vs. PLSDB AMRFinderPlus `v3.12.8` / DB `2024-01-31.1`, noting the DB version mismatch).
    - Concordance vs. PLSDB `amr.tsv` for **MRGs** is **cross-catalog concordance** (BacMet2 experimentally confirmed metal proteins vs. PLSDB AMRFinderPlus `--plus` metal calls / DB `2024-01-31.1`, noting both catalog and DB version mismatch).
 
+---
+
+### Addendum 3 — 2026-12-18 (Phase 3b: EXPLORATORY / RESULTS-INFORMED Post-Phase-3 Checks)
+
+> [!IMPORTANT]
+> All Phase 3b analyses below are **explicitly post-hoc, exploratory, and results-informed**, designed after inspecting Phase 3 confirmatory outputs (`36ff04d`) to dissect the observed confounding of H1 by plasmid length/host family, test H3b (`intI1`) and matrix robustness outside `Tn21`/integrons, and quantify ecological group carriage differences. Hypotheses, models, and thresholds below are fixed prior to running `03b_exploratory.py` and will be reported in full regardless of significance or direction (including null and opposite-direction effects).
+
+1. **H1 Firth Adjustment Ladder (OR per doubling of plasmid length)**:
+   - Nested Firth/Jeffreys regression sequence for `has_mrg ~ has_arg_primary`:
+     1. `crude` (`has_arg_primary` only)
+     2. `+host_family`
+     3. `+log2_length_c` (`log2(length_bp) - mean(log2(length_bp))`; reported OR corresponds to **per doubling** of plasmid length)
+     4. `+host_family + log2_length_c`
+     5. `full_model` (`+ group_is_A + year_bin + region_collapsed + predicted_mobility`)
+   - Exact model EPV reported per step; ultra-small p-values formatted as `< 2.2e-16` instead of `0.0`.
+2. **H3b (`intI1`) Robustness & Component Decomposition**:
+   - (i) **Exclude `Tn21/Tn402`-like backbones** (`tn21_tn402_like_backbone == False`): Fisher exact test + multivariable Firth (`+ log2_length_c + host_family + region_collapsed + year_bin`).
+   - (ii) **Full multivariable Firth adjustment on full cohort** (`n = 500`): `has_dual_non_integron ~ has_inti1 + log2_length_c + host_family + region_collapsed + year_bin`.
+   - (iii) **`<= 10 kb` proximity exclusion**: remove from `non_integron_ARG` any ARG whose circular midpoint lies within `<= 10.0 kb` of an `intI1` locus on that plasmid (`has_dual_non_integron_gt10kb`), re-testing via Fisher exact and multivariable Firth.
+   - (iv) **Component decomposition**: separately evaluate `has_inti1` vs. `has_mrg` alone and `has_inti1` vs. `has_arg_non_integron` alone (both crude Fisher and adjusted Firth).
+3. **Metal-Class × Drug-Class Matrix Robustness Variants (BH-adjusted per variant)**:
+   - Evaluate pair survival among the **15 originally BH-significant primary pairs** under three variants (retaining the `>= 5` carriers per class eligibility filter and `min_expected >= 1.0`):
+     - (i) **Fisher excluding `Tn21/Tn402`-like plasmids** (`n = 478`), BH within variant.
+     - (ii) **Per-pair Firth regression adjusted for `log2_length_c + host_family`** (`metal_pos ~ arg_pos + log2_length_c + host_family`, `n = 500`), BH within variant.
+     - (iii) **Non-integron ARG only** (`is_non_integron_arg == True`, excluding `sul1`, `qac*`, and ARGs inside called class 1 integrons), evaluated both via crude Fisher and length+family Firth, BH within each sub-variant.
+4. **Descriptive Group Effects (Group A Wastewater vs. Group B Baseline, Exploratory)**:
+   - Compare `Group_A_Polluted_Aquatic_Wastewater` vs. `Group_B_Baseline` on `has_arg_primary` and `has_inti1` via crude Fisher exact and Firth regression adjusted for `host_family + log2_length_c + region_collapsed + year_bin`.
+
+
 
