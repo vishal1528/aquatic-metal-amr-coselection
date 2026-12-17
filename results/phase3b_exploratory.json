@@ -1,0 +1,1589 @@
+{
+  "generated_utc": "2026-12-17T19:20:33Z",
+  "status": "ok",
+  "label": "EXPLORATORY / RESULTS-INFORMED (Addendum 3, post-Phase 3)",
+  "n_plasmids": 500,
+  "h1_adjustment_ladder": {
+    "table": [
+      {
+        "step": "1_crude_arg",
+        "n": 500,
+        "n_events": 89,
+        "df_predictors": 1,
+        "epv": 89.0,
+        "arg_aor": 2.3241,
+        "arg_ci_low": 1.4017,
+        "arg_ci_high": 3.8106,
+        "arg_pvalue": 0.00123995176090341,
+        "arg_pvalue_display": "0.00124",
+        "len_doubling_aor": NaN,
+        "len_doubling_ci_low": NaN,
+        "len_doubling_ci_high": NaN,
+        "len_doubling_pvalue": NaN,
+        "len_doubling_pvalue_display": "NA",
+        "mcfadden_pseudo_r2": 0.02187,
+        "aic": 462.107
+      },
+      {
+        "step": "2_plus_host_family",
+        "n": 500,
+        "n_events": 89,
+        "df_predictors": 3,
+        "epv": 29.667,
+        "arg_aor": 1.878,
+        "arg_ci_low": 1.0981,
+        "arg_ci_high": 3.1778,
+        "arg_pvalue": 0.0216916212541644,
+        "arg_pvalue_display": "0.02169",
+        "len_doubling_aor": NaN,
+        "len_doubling_ci_low": NaN,
+        "len_doubling_ci_high": NaN,
+        "len_doubling_pvalue": NaN,
+        "len_doubling_pvalue_display": "NA",
+        "mcfadden_pseudo_r2": 0.12398,
+        "aic": 418.284
+      },
+      {
+        "step": "3_plus_log2_length_doubling",
+        "n": 500,
+        "n_events": 89,
+        "df_predictors": 2,
+        "epv": 44.5,
+        "arg_aor": 1.5029,
+        "arg_ci_low": 0.8008,
+        "arg_ci_high": 2.8075,
+        "arg_pvalue": 0.203228091887923,
+        "arg_pvalue_display": "0.2032",
+        "len_doubling_aor": 4.4332,
+        "len_doubling_ci_low": 3.1625,
+        "len_doubling_ci_high": 6.5819,
+        "len_doubling_pvalue": 0.0,
+        "len_doubling_pvalue_display": "< 2.2e-16",
+        "mcfadden_pseudo_r2": 0.41035,
+        "aic": 282.163
+      },
+      {
+        "step": "4_plus_host_family_and_log2_length",
+        "n": 500,
+        "n_events": 89,
+        "df_predictors": 4,
+        "epv": 22.25,
+        "arg_aor": 1.1289,
+        "arg_ci_low": 0.5803,
+        "arg_ci_high": 2.1806,
+        "arg_pvalue": 0.718879383918342,
+        "arg_pvalue_display": "0.7189",
+        "len_doubling_aor": 5.6865,
+        "len_doubling_ci_low": 3.777,
+        "len_doubling_ci_high": 9.1823,
+        "len_doubling_pvalue": 0.0,
+        "len_doubling_pvalue_display": "< 2.2e-16",
+        "mcfadden_pseudo_r2": 0.47787,
+        "aic": 254.538
+      },
+      {
+        "step": "5_full_multivariable",
+        "n": 500,
+        "n_events": 89,
+        "df_predictors": 12,
+        "epv": 7.417,
+        "arg_aor": 0.9715,
+        "arg_ci_low": 0.4733,
+        "arg_ci_high": 1.9749,
+        "arg_pvalue": 0.936469255431173,
+        "arg_pvalue_display": "0.9365",
+        "len_doubling_aor": 5.8221,
+        "len_doubling_ci_low": 3.7709,
+        "len_doubling_ci_high": 9.7987,
+        "len_doubling_pvalue": 0.0,
+        "len_doubling_pvalue_display": "< 2.2e-16",
+        "mcfadden_pseudo_r2": 0.5202,
+        "aic": 250.712
+      }
+    ],
+    "models": [
+      {
+        "step": "1_crude_arg",
+        "status": "ok",
+        "engine": "r_logistf",
+        "n": 500,
+        "n_events": 89,
+        "df_predictors": 1,
+        "epv": 89.0,
+        "mcfadden_pseudo_r2": 0.02187,
+        "aic": 462.107,
+        "max_vif": 1.0,
+        "r_logistf_validation": {
+          "logistf_version": "1.26.1",
+          "max_abs_coef_diff": 4.838351941316432e-12
+        },
+        "terms": {
+          "(Intercept)": {
+            "coef": -1.74361012533047,
+            "se": 0.141716455315628,
+            "odds_ratio": 0.174887892376682,
+            "ci_low_or": 0.1312126298647824,
+            "ci_high_or": 0.22892116520053815,
+            "pvalue_plr": 0.0,
+            "pvalue_display": "< 2.2e-16"
+          },
+          "has_arg_primary": {
+            "coef": 0.843319734802762,
+            "se": 0.254426431005194,
+            "odds_ratio": 2.324069478908197,
+            "ci_low_or": 1.4017123834941163,
+            "ci_high_or": 3.8105573932087413,
+            "pvalue_plr": 0.00123995176090341,
+            "pvalue_display": "0.00124"
+          }
+        }
+      },
+      {
+        "step": "2_plus_host_family",
+        "status": "ok",
+        "engine": "r_logistf",
+        "n": 500,
+        "n_events": 89,
+        "df_predictors": 3,
+        "epv": 29.667,
+        "mcfadden_pseudo_r2": 0.12398,
+        "aic": 418.284,
+        "max_vif": 1.136,
+        "r_logistf_validation": {
+          "logistf_version": "1.26.1",
+          "max_abs_coef_diff": 2.0002258960261088e-08
+        },
+        "terms": {
+          "(Intercept)": {
+            "coef": -0.990935278839393,
+            "se": 0.170035512979812,
+            "odds_ratio": 0.37122932567277284,
+            "ci_low_or": 0.2637326393801648,
+            "ci_high_or": 0.514745572152364,
+            "pvalue_plr": 8.73714989246821e-10,
+            "pvalue_display": "8.737e-10"
+          },
+          "has_arg_primary": {
+            "coef": 0.630188697817733,
+            "se": 0.269499542659747,
+            "odds_ratio": 1.87796491371322,
+            "ci_low_or": 1.0980916716510234,
+            "ci_high_or": 3.1777686624938424,
+            "pvalue_plr": 0.0216916212541644,
+            "pvalue_display": "0.02169"
+          },
+          "host_family[Moraxellaceae]": {
+            "coef": -1.92502567069017,
+            "se": 0.325537424891734,
+            "odds_ratio": 0.1458720121729343,
+            "ci_low_or": 0.07375717763047729,
+            "ci_high_or": 0.26759367641963666,
+            "pvalue_plr": 1.19193543923757e-11,
+            "pvalue_display": "1.192e-11"
+          },
+          "host_family[Pseudomonadaceae]": {
+            "coef": -1.04898101424357,
+            "se": 0.419121110929169,
+            "odds_ratio": 0.35029451243063736,
+            "ci_low_or": 0.14290664149347262,
+            "ci_high_or": 0.7563698168938283,
+            "pvalue_plr": 0.00637838563527326,
+            "pvalue_display": "0.006378"
+          }
+        }
+      },
+      {
+        "step": "3_plus_log2_length_doubling",
+        "status": "ok",
+        "engine": "r_logistf",
+        "n": 500,
+        "n_events": 89,
+        "df_predictors": 2,
+        "epv": 44.5,
+        "mcfadden_pseudo_r2": 0.41035,
+        "aic": 282.163,
+        "max_vif": 1.058,
+        "r_logistf_validation": {
+          "logistf_version": "1.26.1",
+          "max_abs_coef_diff": 4.0690390612496685e-08
+        },
+        "terms": {
+          "(Intercept)": {
+            "coef": -3.63611325118458,
+            "se": 0.39299652911317,
+            "odds_ratio": 0.02635457878432519,
+            "ci_low_or": 0.011322928701653018,
+            "ci_high_or": 0.054063864784747714,
+            "pvalue_plr": 0.0,
+            "pvalue_display": "< 2.2e-16"
+          },
+          "has_arg_primary": {
+            "coef": 0.407418781687356,
+            "se": 0.317759652623733,
+            "odds_ratio": 1.502933374864254,
+            "ci_low_or": 0.8007677559357946,
+            "ci_high_or": 2.8074761869784104,
+            "pvalue_plr": 0.203228091887923,
+            "pvalue_display": "0.2032"
+          },
+          "log2_length_c": {
+            "coef": 1.48912976468759,
+            "se": 0.18406340788367,
+            "odds_ratio": 4.433235881438521,
+            "ci_low_or": 3.162490011114845,
+            "ci_high_or": 6.5818714038594734,
+            "pvalue_plr": 0.0,
+            "pvalue_display": "< 2.2e-16"
+          }
+        }
+      },
+      {
+        "step": "4_plus_host_family_and_log2_length",
+        "status": "ok",
+        "engine": "r_logistf",
+        "n": 500,
+        "n_events": 89,
+        "df_predictors": 4,
+        "epv": 22.25,
+        "mcfadden_pseudo_r2": 0.47787,
+        "aic": 254.538,
+        "max_vif": 1.299,
+        "r_logistf_validation": {
+          "logistf_version": "1.26.1",
+          "max_abs_coef_diff": 7.500087129130861e-08
+        },
+        "terms": {
+          "(Intercept)": {
+            "coef": -3.49839249588912,
+            "se": 0.451859342890776,
+            "odds_ratio": 0.0302459648772905,
+            "ci_low_or": 0.011467631027439333,
+            "ci_high_or": 0.07005260264551465,
+            "pvalue_plr": 0.0,
+            "pvalue_display": "< 2.2e-16"
+          },
+          "has_arg_primary": {
+            "coef": 0.121272603009962,
+            "se": 0.334296332522601,
+            "odds_ratio": 1.1289326208547978,
+            "ci_low_or": 0.5803351086824782,
+            "ci_high_or": 2.1806249490489003,
+            "pvalue_plr": 0.718879383918342,
+            "pvalue_display": "0.7189"
+          },
+          "log2_length_c": {
+            "coef": 1.73808803945594,
+            "se": 0.221143455630106,
+            "odds_ratio": 5.6864607337929804,
+            "ci_low_or": 3.776961228808425,
+            "ci_high_or": 9.182261235661244,
+            "pvalue_plr": 0.0,
+            "pvalue_display": "< 2.2e-16"
+          },
+          "host_family[Moraxellaceae]": {
+            "coef": -1.15027558339306,
+            "se": 0.428228972216416,
+            "odds_ratio": 0.31654952156635646,
+            "ci_low_or": 0.1302702367391585,
+            "ci_high_or": 0.7193119804174181,
+            "pvalue_plr": 0.00550577430862709,
+            "pvalue_display": "0.005506"
+          },
+          "host_family[Pseudomonadaceae]": {
+            "coef": -2.78415556750655,
+            "se": 0.62542406400796,
+            "odds_ratio": 0.061781237094188396,
+            "ci_low_or": 0.015921535687469773,
+            "ci_high_or": 0.197677964024083,
+            "pvalue_plr": 2.0781871845621e-07,
+            "pvalue_display": "2.078e-07"
+          }
+        }
+      },
+      {
+        "step": "5_full_multivariable",
+        "status": "ok",
+        "engine": "r_logistf",
+        "n": 500,
+        "n_events": 89,
+        "df_predictors": 12,
+        "epv": 7.417,
+        "mcfadden_pseudo_r2": 0.5202,
+        "aic": 250.712,
+        "max_vif": 2.285,
+        "r_logistf_validation": {
+          "logistf_version": "1.26.1",
+          "max_abs_coef_diff": 9.965868636996333e-07
+        },
+        "terms": {
+          "(Intercept)": {
+            "coef": -4.2305508510948,
+            "se": 0.711611263240262,
+            "odds_ratio": 0.014544376555611577,
+            "ci_low_or": 0.003018101802633198,
+            "ci_high_or": 0.05575823655978904,
+            "pvalue_plr": 2.009614696874e-12,
+            "pvalue_display": "2.01e-12"
+          },
+          "has_arg_primary": {
+            "coef": -0.0289200728491866,
+            "se": 0.356725125192896,
+            "odds_ratio": 0.9714941101198195,
+            "ci_low_or": 0.47334634204118786,
+            "ci_high_or": 1.974891238830305,
+            "pvalue_plr": 0.936469255431173,
+            "pvalue_display": "0.9365"
+          },
+          "group_is_A": {
+            "coef": 0.262694078946733,
+            "se": 0.351020715620862,
+            "odds_ratio": 1.3004288295362223,
+            "ci_low_or": 0.6458014070090391,
+            "ci_high_or": 2.6494638232291257,
+            "pvalue_plr": 0.462716026621586,
+            "pvalue_display": "0.4627"
+          },
+          "log2_length_c": {
+            "coef": 1.76166930880283,
+            "se": 0.231165041321584,
+            "odds_ratio": 5.822148250264533,
+            "ci_low_or": 3.7708991127998934,
+            "ci_high_or": 9.798661690865261,
+            "pvalue_plr": 0.0,
+            "pvalue_display": "< 2.2e-16"
+          },
+          "host_family[Moraxellaceae]": {
+            "coef": -1.76709818198048,
+            "se": 0.544562633365419,
+            "odds_ratio": 0.17082798200442212,
+            "ci_low_or": 0.05256431977753095,
+            "ci_high_or": 0.4880873201591313,
+            "pvalue_plr": 0.000677830875282504,
+            "pvalue_display": "0.0006778"
+          },
+          "host_family[Pseudomonadaceae]": {
+            "coef": -2.86000247628197,
+            "se": 0.649922385166756,
+            "odds_ratio": 0.057268618452044444,
+            "ci_low_or": 0.013481873319348525,
+            "ci_high_or": 0.19738061988568045,
+            "pvalue_plr": 5.45315163913429e-07,
+            "pvalue_display": "5.453e-07"
+          },
+          "year_bin[2011-2015]": {
+            "coef": -0.843390600812783,
+            "se": 0.656786840448376,
+            "odds_ratio": 0.4302492440848467,
+            "ci_low_or": 0.10489365865332331,
+            "ci_high_or": 1.5536105318453315,
+            "pvalue_plr": 0.202975434161851,
+            "pvalue_display": "0.203"
+          },
+          "year_bin[<=2010]": {
+            "coef": 0.996881861698355,
+            "se": 0.747933649782236,
+            "odds_ratio": 2.709819050687629,
+            "ci_low_or": 0.5773951278763072,
+            "ci_high_or": 12.976430767501327,
+            "pvalue_plr": 0.204933116649781,
+            "pvalue_display": "0.2049"
+          },
+          "year_bin[>=2021]": {
+            "coef": -0.565395888832729,
+            "se": 0.368315404926283,
+            "odds_ratio": 0.5681351838555595,
+            "ci_low_or": 0.26833323656375696,
+            "ci_high_or": 1.1741191803623767,
+            "pvalue_plr": 0.127614817902302,
+            "pvalue_display": "0.1276"
+          },
+          "region_collapsed[East Asia]": {
+            "coef": 0.947406182667809,
+            "se": 0.549525898646594,
+            "odds_ratio": 2.579011491452824,
+            "ci_low_or": 0.8878456858575567,
+            "ci_high_or": 8.420194553018424,
+            "pvalue_plr": 0.0828139678212851,
+            "pvalue_display": "0.08281"
+          },
+          "region_collapsed[Europe]": {
+            "coef": 0.252435330374992,
+            "se": 0.594008214102584,
+            "odds_ratio": 1.2871562535509462,
+            "ci_low_or": 0.398691894683676,
+            "ci_high_or": 4.50861281502775,
+            "pvalue_plr": 0.6782642338307,
+            "pvalue_display": "0.6783"
+          },
+          "predicted_mobility[conjugative]": {
+            "coef": 0.16705407315148,
+            "se": 0.385290613157935,
+            "odds_ratio": 1.1818181682134619,
+            "ci_low_or": 0.5468724415849516,
+            "ci_high_or": 2.5720526007311384,
+            "pvalue_plr": 0.670781057485382,
+            "pvalue_display": "0.6708"
+          },
+          "predicted_mobility[mobilizable]": {
+            "coef": 1.17423287133941,
+            "se": 0.489875684549913,
+            "odds_ratio": 3.2356598241365737,
+            "ci_low_or": 1.2236893112644007,
+            "ci_high_or": 8.955737505629044,
+            "pvalue_plr": 0.0177121134335891,
+            "pvalue_display": "0.01771"
+          }
+        }
+      }
+    ]
+  },
+  "h3b_robustness_and_decomposition": {
+    "b_i_excl_tn21": {
+      "fisher": {
+        "label": "H3b excluding Tn21/Tn402-like (n=478)",
+        "status": "ok",
+        "n": 478,
+        "a": 7,
+        "b": 9,
+        "c": 11,
+        "d": 451,
+        "odds_ratio_exact": 31.00045865888721,
+        "ci_low_exact": 8.268237119051486,
+        "ci_high_exact": 115.40771329692868,
+        "pvalue": 2.7897954564324076e-07,
+        "haldane_anscombe_applied": false,
+        "odds_ratio_display": 31.00045865888721,
+        "ci_low_display": 8.268237119051486,
+        "ci_high_display": 115.40771329692868,
+        "pvalue_display": "2.79e-07"
+      },
+      "firth_adjusted": {
+        "status": "ok",
+        "engine": "r_logistf",
+        "n": 478,
+        "n_events": 18,
+        "df_predictors": 9,
+        "epv": 2.0,
+        "mcfadden_pseudo_r2": 0.40336,
+        "aic": 111.511,
+        "max_vif": 2.096,
+        "r_logistf_validation": {
+          "logistf_version": "1.26.1",
+          "max_abs_coef_diff": 1.7010038178000286e-06
+        },
+        "terms": {
+          "(Intercept)": {
+            "coef": -5.70919943143493,
+            "se": 1.3634750174551,
+            "odds_ratio": 0.003315325628251576,
+            "ci_low_or": 2.253213967914462e-05,
+            "ci_high_or": 0.037730687128694,
+            "pvalue_plr": 1.9294721376184e-10,
+            "pvalue_display": "1.929e-10"
+          },
+          "has_inti1": {
+            "coef": 2.59617915622927,
+            "se": 0.677939671414087,
+            "odds_ratio": 13.412393347878316,
+            "ci_low_or": 3.418432463715687,
+            "ci_high_or": 57.411847662260115,
+            "pvalue_plr": 0.000227448384522377,
+            "pvalue_display": "0.0002274"
+          },
+          "log2_length_c": {
+            "coef": 1.07869105031753,
+            "se": 0.268010617509687,
+            "odds_ratio": 2.940827635234156,
+            "ci_low_or": 1.7282814863025229,
+            "ci_high_or": 5.912378897141877,
+            "pvalue_plr": 2.23911134400456e-06,
+            "pvalue_display": "2.239e-06"
+          },
+          "host_family[Moraxellaceae]": {
+            "coef": 0.308877387672105,
+            "se": 0.661117027162587,
+            "odds_ratio": 1.361895375103493,
+            "ci_low_or": 0.29387897869675944,
+            "ci_high_or": 5.503525744651337,
+            "pvalue_plr": 0.67337469489499,
+            "pvalue_display": "0.6734"
+          },
+          "host_family[Pseudomonadaceae]": {
+            "coef": -1.80975898234944,
+            "se": 0.91441357837678,
+            "odds_ratio": 0.1636935850919367,
+            "ci_low_or": 0.01464419601296733,
+            "ci_high_or": 0.9147732631067921,
+            "pvalue_plr": 0.0380794088949263,
+            "pvalue_display": "0.03808"
+          },
+          "region_collapsed[East Asia]": {
+            "coef": 1.37971578033284,
+            "se": 1.26787577195454,
+            "odds_ratio": 3.973772042809883,
+            "ci_low_or": 0.4054483665699862,
+            "ci_high_or": 546.1010993154307,
+            "pvalue_plr": 0.28367795889537,
+            "pvalue_display": "0.2837"
+          },
+          "region_collapsed[Europe]": {
+            "coef": 1.08984629458659,
+            "se": 1.32592446774123,
+            "odds_ratio": 2.973816945669487,
+            "ci_low_or": 0.2515789508855541,
+            "ci_high_or": 428.44277533625944,
+            "pvalue_plr": 0.442336396717256,
+            "pvalue_display": "0.4423"
+          },
+          "year_bin[2011-2015]": {
+            "coef": -1.18660902074053,
+            "se": 1.38865207922258,
+            "odds_ratio": 0.30525462312281365,
+            "ci_low_or": 0.0022407689325914574,
+            "ci_high_or": 3.118300742079996,
+            "pvalue_plr": 0.371398177887489,
+            "pvalue_display": "0.3714"
+          },
+          "year_bin[<=2010]": {
+            "coef": 0.356695991613257,
+            "se": 0.920488531535827,
+            "odds_ratio": 1.4286014969943264,
+            "ci_low_or": 0.13209743680903782,
+            "ci_high_or": 8.917501063558278,
+            "pvalue_plr": 0.730381767298192,
+            "pvalue_display": "0.7304"
+          },
+          "year_bin[>=2021]": {
+            "coef": -0.809912108931246,
+            "se": 0.655641959404065,
+            "odds_ratio": 0.44489716699210435,
+            "ci_low_or": 0.09471070004776161,
+            "ci_high_or": 1.5857730344306944,
+            "pvalue_plr": 0.222595380454847,
+            "pvalue_display": "0.2226"
+          }
+        }
+      }
+    },
+    "b_ii_full_firth_adjusted": {
+      "fisher": {
+        "label": "H3b full cohort Firth-adjusted (n=500)",
+        "status": "ok",
+        "n": 500,
+        "a": 18,
+        "b": 20,
+        "c": 11,
+        "d": 451,
+        "odds_ratio_exact": 36.08746876573792,
+        "ci_low_exact": 14.095786751110957,
+        "ci_high_exact": 97.30046162526666,
+        "pvalue": 1.7022892097566006e-15,
+        "haldane_anscombe_applied": false,
+        "odds_ratio_display": 36.08746876573792,
+        "ci_low_display": 14.095786751110957,
+        "ci_high_display": 97.30046162526666,
+        "pvalue_display": "1.702e-15"
+      },
+      "firth_adjusted": {
+        "status": "ok",
+        "engine": "r_logistf",
+        "n": 500,
+        "n_events": 29,
+        "df_predictors": 9,
+        "epv": 3.222,
+        "mcfadden_pseudo_r2": 0.51187,
+        "aic": 128.09,
+        "max_vif": 2.152,
+        "r_logistf_validation": {
+          "logistf_version": "1.26.1",
+          "max_abs_coef_diff": 2.3548124818972838e-06
+        },
+        "terms": {
+          "(Intercept)": {
+            "coef": -5.1225885655179,
+            "se": 1.0711849430097,
+            "odds_ratio": 0.005960573572624079,
+            "ci_low_or": 0.0003643625091596881,
+            "ci_high_or": 0.04511539955906529,
+            "pvalue_plr": 2.26752727705559e-10,
+            "pvalue_display": "2.268e-10"
+          },
+          "has_inti1": {
+            "coef": 2.60948815778971,
+            "se": 0.521089167454884,
+            "odds_ratio": 13.59209206463751,
+            "ci_low_or": 4.8768661625330925,
+            "ci_high_or": 42.10431759115201,
+            "pvalue_plr": 3.50367526547046e-07,
+            "pvalue_display": "3.504e-07"
+          },
+          "log2_length_c": {
+            "coef": 1.33895281375642,
+            "se": 0.293738617549177,
+            "odds_ratio": 3.815046348792844,
+            "ci_low_or": 2.1381068583149228,
+            "ci_high_or": 7.7507473058196625,
+            "pvalue_plr": 1.26398327360278e-08,
+            "pvalue_display": "1.264e-08"
+          },
+          "host_family[Moraxellaceae]": {
+            "coef": -0.00181205060903548,
+            "se": 0.645934565572159,
+            "odds_ratio": 0.9981895901634654,
+            "ci_low_or": 0.22956022580521768,
+            "ci_high_or": 3.753733181570888,
+            "pvalue_plr": 0.997924506688273,
+            "pvalue_display": "0.9979"
+          },
+          "host_family[Pseudomonadaceae]": {
+            "coef": -2.30778916103702,
+            "se": 0.925976456472714,
+            "odds_ratio": 0.09948094496599429,
+            "ci_low_or": 0.008907674516380675,
+            "ci_high_or": 0.5510738845387051,
+            "pvalue_plr": 0.00595907592172984,
+            "pvalue_display": "0.005959"
+          },
+          "region_collapsed[East Asia]": {
+            "coef": 0.509743660561803,
+            "se": 0.879683203598148,
+            "odds_ratio": 1.66486436984493,
+            "ci_low_or": 0.2970879870917613,
+            "ci_high_or": 17.86301989607543,
+            "pvalue_plr": 0.590691027187063,
+            "pvalue_display": "0.5907"
+          },
+          "region_collapsed[Europe]": {
+            "coef": -0.275363170143711,
+            "se": 0.944871032574246,
+            "odds_ratio": 0.759296319392708,
+            "ci_low_or": 0.11383252101269767,
+            "ci_high_or": 8.664175682482947,
+            "pvalue_plr": 0.79571146001351,
+            "pvalue_display": "0.7957"
+          },
+          "year_bin[2011-2015]": {
+            "coef": -1.62828311203367,
+            "se": 1.39401992441135,
+            "odds_ratio": 0.19626625219153257,
+            "ci_low_or": 0.0014671282914425945,
+            "ci_high_or": 1.884246111960044,
+            "pvalue_plr": 0.186345466995672,
+            "pvalue_display": "0.1863"
+          },
+          "year_bin[<=2010]": {
+            "coef": 0.0255875116834256,
+            "se": 0.932125822913735,
+            "odds_ratio": 1.025917682125588,
+            "ci_low_or": 0.09557762512798335,
+            "ci_high_or": 6.191612609086831,
+            "pvalue_plr": 0.979602974301515,
+            "pvalue_display": "0.9796"
+          },
+          "year_bin[>=2021]": {
+            "coef": -1.2950418232921,
+            "se": 0.615550263509124,
+            "odds_ratio": 0.27388640926060615,
+            "ci_low_or": 0.06704604155476404,
+            "ci_high_or": 0.8913126292487807,
+            "pvalue_plr": 0.0303974572510434,
+            "pvalue_display": "0.0304"
+          }
+        }
+      }
+    },
+    "b_iii_excl_args_within_10kb_of_inti1": {
+      "fisher": {
+        "label": "H3b excluding ARGs <=10 kb from intI1 (n=500)",
+        "status": "ok",
+        "n": 500,
+        "a": 18,
+        "b": 20,
+        "c": 11,
+        "d": 451,
+        "odds_ratio_exact": 36.08746876573792,
+        "ci_low_exact": 14.095786751110957,
+        "ci_high_exact": 97.30046162526666,
+        "pvalue": 1.7022892097566006e-15,
+        "haldane_anscombe_applied": false,
+        "odds_ratio_display": 36.08746876573792,
+        "ci_low_display": 14.095786751110957,
+        "ci_high_display": 97.30046162526666,
+        "pvalue_display": "1.702e-15"
+      },
+      "firth_adjusted": {
+        "status": "ok",
+        "engine": "r_logistf",
+        "n": 500,
+        "n_events": 29,
+        "df_predictors": 9,
+        "epv": 3.222,
+        "mcfadden_pseudo_r2": 0.51187,
+        "aic": 128.09,
+        "max_vif": 2.152,
+        "r_logistf_validation": {
+          "logistf_version": "1.26.1",
+          "max_abs_coef_diff": 2.3548124818972838e-06
+        },
+        "terms": {
+          "(Intercept)": {
+            "coef": -5.1225885655179,
+            "se": 1.0711849430097,
+            "odds_ratio": 0.005960573572624079,
+            "ci_low_or": 0.0003643625091596881,
+            "ci_high_or": 0.04511539955906529,
+            "pvalue_plr": 2.26752727705559e-10,
+            "pvalue_display": "2.268e-10"
+          },
+          "has_inti1": {
+            "coef": 2.60948815778971,
+            "se": 0.521089167454884,
+            "odds_ratio": 13.59209206463751,
+            "ci_low_or": 4.8768661625330925,
+            "ci_high_or": 42.10431759115201,
+            "pvalue_plr": 3.50367526547046e-07,
+            "pvalue_display": "3.504e-07"
+          },
+          "log2_length_c": {
+            "coef": 1.33895281375642,
+            "se": 0.293738617549177,
+            "odds_ratio": 3.815046348792844,
+            "ci_low_or": 2.1381068583149228,
+            "ci_high_or": 7.7507473058196625,
+            "pvalue_plr": 1.26398327360278e-08,
+            "pvalue_display": "1.264e-08"
+          },
+          "host_family[Moraxellaceae]": {
+            "coef": -0.00181205060903548,
+            "se": 0.645934565572159,
+            "odds_ratio": 0.9981895901634654,
+            "ci_low_or": 0.22956022580521768,
+            "ci_high_or": 3.753733181570888,
+            "pvalue_plr": 0.997924506688273,
+            "pvalue_display": "0.9979"
+          },
+          "host_family[Pseudomonadaceae]": {
+            "coef": -2.30778916103702,
+            "se": 0.925976456472714,
+            "odds_ratio": 0.09948094496599429,
+            "ci_low_or": 0.008907674516380675,
+            "ci_high_or": 0.5510738845387051,
+            "pvalue_plr": 0.00595907592172984,
+            "pvalue_display": "0.005959"
+          },
+          "region_collapsed[East Asia]": {
+            "coef": 0.509743660561803,
+            "se": 0.879683203598148,
+            "odds_ratio": 1.66486436984493,
+            "ci_low_or": 0.2970879870917613,
+            "ci_high_or": 17.86301989607543,
+            "pvalue_plr": 0.590691027187063,
+            "pvalue_display": "0.5907"
+          },
+          "region_collapsed[Europe]": {
+            "coef": -0.275363170143711,
+            "se": 0.944871032574246,
+            "odds_ratio": 0.759296319392708,
+            "ci_low_or": 0.11383252101269767,
+            "ci_high_or": 8.664175682482947,
+            "pvalue_plr": 0.79571146001351,
+            "pvalue_display": "0.7957"
+          },
+          "year_bin[2011-2015]": {
+            "coef": -1.62828311203367,
+            "se": 1.39401992441135,
+            "odds_ratio": 0.19626625219153257,
+            "ci_low_or": 0.0014671282914425945,
+            "ci_high_or": 1.884246111960044,
+            "pvalue_plr": 0.186345466995672,
+            "pvalue_display": "0.1863"
+          },
+          "year_bin[<=2010]": {
+            "coef": 0.0255875116834256,
+            "se": 0.932125822913735,
+            "odds_ratio": 1.025917682125588,
+            "ci_low_or": 0.09557762512798335,
+            "ci_high_or": 6.191612609086831,
+            "pvalue_plr": 0.979602974301515,
+            "pvalue_display": "0.9796"
+          },
+          "year_bin[>=2021]": {
+            "coef": -1.2950418232921,
+            "se": 0.615550263509124,
+            "odds_ratio": 0.27388640926060615,
+            "ci_low_or": 0.06704604155476404,
+            "ci_high_or": 0.8913126292487807,
+            "pvalue_plr": 0.0303974572510434,
+            "pvalue_display": "0.0304"
+          }
+        }
+      }
+    },
+    "b_iv_decomp_inti1_vs_mrg_alone": {
+      "fisher": {
+        "label": "Decomposition: intI1 vs MRG carriage alone (n=500)",
+        "status": "ok",
+        "n": 500,
+        "a": 20,
+        "b": 18,
+        "c": 69,
+        "d": 393,
+        "odds_ratio_exact": 6.2935993941225,
+        "ci_low_exact": 2.9941305258250446,
+        "ci_high_exact": 13.336971576226247,
+        "pvalue": 3.391452584542437e-07,
+        "haldane_anscombe_applied": false,
+        "odds_ratio_display": 6.2935993941225,
+        "ci_low_display": 2.9941305258250446,
+        "ci_high_display": 13.336971576226247,
+        "pvalue_display": "3.391e-07"
+      },
+      "firth_adjusted": {
+        "status": "ok",
+        "engine": "r_logistf",
+        "n": 500,
+        "n_events": 89,
+        "df_predictors": 9,
+        "epv": 9.889,
+        "mcfadden_pseudo_r2": 0.50613,
+        "aic": 251.302,
+        "max_vif": 2.152,
+        "r_logistf_validation": {
+          "logistf_version": "1.26.1",
+          "max_abs_coef_diff": 3.1991509275020036e-07
+        },
+        "terms": {
+          "(Intercept)": {
+            "coef": -3.99474237225545,
+            "se": 0.663292273800127,
+            "odds_ratio": 0.01841218929054142,
+            "ci_low_or": 0.004317447763584663,
+            "ci_high_or": 0.06387032093516996,
+            "pvalue_plr": 4.72732963885392e-13,
+            "pvalue_display": "4.727e-13"
+          },
+          "has_inti1": {
+            "coef": 0.19177707298389,
+            "se": 0.427091859143623,
+            "odds_ratio": 1.2114004329776724,
+            "ci_low_or": 0.5153026260165552,
+            "ci_high_or": 2.830805939690513,
+            "pvalue_plr": 0.657677242102739,
+            "pvalue_display": "0.6577"
+          },
+          "log2_length_c": {
+            "coef": 1.72562875076166,
+            "se": 0.226226109207803,
+            "odds_ratio": 5.616051016189966,
+            "ci_low_or": 3.67838926957385,
+            "ci_high_or": 9.246511429863558,
+            "pvalue_plr": 0.0,
+            "pvalue_display": "< 2.2e-16"
+          },
+          "host_family[Moraxellaceae]": {
+            "coef": -1.15117538762627,
+            "se": 0.444498430958827,
+            "odds_ratio": 0.31626481707519283,
+            "ci_low_or": 0.12457818049146493,
+            "ci_high_or": 0.748457189894743,
+            "pvalue_plr": 0.0082319635511825,
+            "pvalue_display": "0.008232"
+          },
+          "host_family[Pseudomonadaceae]": {
+            "coef": -2.84548637103141,
+            "se": 0.63624040314493,
+            "odds_ratio": 0.05810599879145983,
+            "ci_low_or": 0.014281039767041662,
+            "ci_high_or": 0.19319434627051074,
+            "pvalue_plr": 2.76249112807214e-07,
+            "pvalue_display": "2.762e-07"
+          },
+          "region_collapsed[East Asia]": {
+            "coef": 1.10844265863157,
+            "se": 0.540530894116467,
+            "odds_ratio": 3.0296365403050958,
+            "ci_low_or": 1.074486426677247,
+            "ci_high_or": 9.683346807117516,
+            "pvalue_plr": 0.0356037730206781,
+            "pvalue_display": "0.0356"
+          },
+          "region_collapsed[Europe]": {
+            "coef": 0.466292941459408,
+            "se": 0.57116171012397,
+            "odds_ratio": 1.5940739012927263,
+            "ci_low_or": 0.5245046310905344,
+            "ci_high_or": 5.339544144176475,
+            "pvalue_plr": 0.418590105375036,
+            "pvalue_display": "0.4186"
+          },
+          "year_bin[2011-2015]": {
+            "coef": -0.901869741916449,
+            "se": 0.660117875618261,
+            "odds_ratio": 0.4058101896336272,
+            "ci_low_or": 0.10107380766118011,
+            "ci_high_or": 1.4835369664682239,
+            "pvalue_plr": 0.175860730090309,
+            "pvalue_display": "0.1759"
+          },
+          "year_bin[<=2010]": {
+            "coef": 0.873830022789467,
+            "se": 0.727187581088686,
+            "odds_ratio": 2.396070305748358,
+            "ci_low_or": 0.5417690901945266,
+            "ci_high_or": 11.075075493714905,
+            "pvalue_plr": 0.249885023577521,
+            "pvalue_display": "0.2499"
+          },
+          "year_bin[>=2021]": {
+            "coef": -0.606132410234699,
+            "se": 0.363970396451131,
+            "odds_ratio": 0.5454563963680221,
+            "ci_low_or": 0.26052248675537737,
+            "ci_high_or": 1.1116354259507806,
+            "pvalue_plr": 0.095742522354923,
+            "pvalue_display": "0.09574"
+          }
+        }
+      }
+    },
+    "b_iv_decomp_inti1_vs_non_integron_arg_alone": {
+      "fisher": {
+        "label": "Decomposition: intI1 vs non-integron ARG carriage alone (n=500)",
+        "status": "ok",
+        "n": 500,
+        "a": 35,
+        "b": 3,
+        "c": 70,
+        "d": 392,
+        "odds_ratio_exact": 64.53294665934249,
+        "ci_low_exact": 19.5367878688798,
+        "ci_high_exact": 336.8231585922791,
+        "pvalue": 5.499010550631178e-23,
+        "haldane_anscombe_applied": false,
+        "odds_ratio_display": 64.53294665934249,
+        "ci_low_display": 19.5367878688798,
+        "ci_high_display": 336.8231585922791,
+        "pvalue_display": "< 2.2e-16"
+      },
+      "firth_adjusted": {
+        "status": "ok",
+        "engine": "r_logistf",
+        "n": 500,
+        "n_events": 105,
+        "df_predictors": 9,
+        "epv": 11.667,
+        "mcfadden_pseudo_r2": 0.27854,
+        "aic": 390.798,
+        "max_vif": 2.152,
+        "r_logistf_validation": {
+          "logistf_version": "1.26.1",
+          "max_abs_coef_diff": 8.853141313380775e-07
+        },
+        "terms": {
+          "(Intercept)": {
+            "coef": -2.12491627625528,
+            "se": 0.455934812589669,
+            "odds_ratio": 0.11944296806067022,
+            "ci_low_or": 0.04462952333018854,
+            "ci_high_or": 0.28123499992316753,
+            "pvalue_plr": 1.33252866962863e-07,
+            "pvalue_display": "1.333e-07"
+          },
+          "has_inti1": {
+            "coef": 4.1717107176147,
+            "se": 0.720721503710574,
+            "odds_ratio": 64.82625672194642,
+            "ci_low_or": 18.401339665088337,
+            "ci_high_or": 370.44482403834985,
+            "pvalue_plr": 0.0,
+            "pvalue_display": "< 2.2e-16"
+          },
+          "log2_length_c": {
+            "coef": 0.211074887770836,
+            "se": 0.0706953348045586,
+            "odds_ratio": 1.2350048383577334,
+            "ci_low_or": 1.0758744999766598,
+            "ci_high_or": 1.4275449308386687,
+            "pvalue_plr": 0.00245538404245904,
+            "pvalue_display": "0.002455"
+          },
+          "host_family[Moraxellaceae]": {
+            "coef": 0.340880149860032,
+            "se": 0.297956343100548,
+            "odds_ratio": 1.4061846993294722,
+            "ci_low_or": 0.7808006516492006,
+            "ci_high_or": 2.563114939174089,
+            "pvalue_plr": 0.2571528553218,
+            "pvalue_display": "0.2572"
+          },
+          "host_family[Pseudomonadaceae]": {
+            "coef": -2.35334285909056,
+            "se": 0.762961847147202,
+            "odds_ratio": 0.09505088881263166,
+            "ci_low_or": 0.014622614054077849,
+            "ci_high_or": 0.36913951264268513,
+            "pvalue_plr": 0.000147670025480107,
+            "pvalue_display": "0.0001477"
+          },
+          "region_collapsed[East Asia]": {
+            "coef": 0.808127559247664,
+            "se": 0.429658801973693,
+            "odds_ratio": 2.243702850317673,
+            "ci_low_or": 0.9924210513782604,
+            "ci_high_or": 5.673501625513883,
+            "pvalue_plr": 0.0522876576089459,
+            "pvalue_display": "0.05229"
+          },
+          "region_collapsed[Europe]": {
+            "coef": 0.769900728957547,
+            "se": 0.477522251717838,
+            "odds_ratio": 2.1595518621790624,
+            "ci_low_or": 0.8584300417418552,
+            "ci_high_or": 5.9575847722659,
+            "pvalue_plr": 0.103944321320419,
+            "pvalue_display": "0.1039"
+          },
+          "year_bin[2011-2015]": {
+            "coef": -0.117194406634094,
+            "se": 0.481408694473341,
+            "odds_ratio": 0.8894122687096437,
+            "ci_low_or": 0.31806100815556787,
+            "ci_high_or": 2.2120341133447723,
+            "pvalue_plr": 0.808746088947138,
+            "pvalue_display": "0.8087"
+          },
+          "year_bin[<=2010]": {
+            "coef": -1.51071728207838,
+            "se": 0.866475209260447,
+            "odds_ratio": 0.2207515800060504,
+            "ci_low_or": 0.02331708668364811,
+            "ci_high_or": 0.9644797660773423,
+            "pvalue_plr": 0.0438583987921214,
+            "pvalue_display": "0.04386"
+          },
+          "year_bin[>=2021]": {
+            "coef": -0.612652591088731,
+            "se": 0.319951328638074,
+            "odds_ratio": 0.5419114912854706,
+            "ci_low_or": 0.2796833950523971,
+            "ci_high_or": 1.0059143381039117,
+            "pvalue_plr": 0.0522810927101017,
+            "pvalue_display": "0.05228"
+          }
+        }
+      }
+    },
+    "gt10kb_non_integron_arg_plasmid_count": 101,
+    "gt10kb_dual_plasmid_count": 29
+  },
+  "matrix_robustness": {
+    "original_15_bh_pairs": [
+      "Cu/Ag::BLEOMYCIN",
+      "Cu/Ag::PHENICOL",
+      "Cu/Ag::TRIMETHOPRIM",
+      "Hg::AMINOGLYCOSIDE",
+      "Hg::MACROLIDE",
+      "Hg::PHENICOL",
+      "Hg::SULFONAMIDE",
+      "Hg::TETRACYCLINE",
+      "Hg::TRIMETHOPRIM",
+      "Te::AMINOGLYCOSIDE",
+      "Te::MACROLIDE",
+      "Te::SULFONAMIDE",
+      "Te::TETRACYCLINE",
+      "Te::TRIMETHOPRIM",
+      "other::SULFONAMIDE"
+    ],
+    "variants": {
+      "v1_fisher_excl_tn21": {
+        "variant": "v1_fisher_excl_tn21",
+        "n_plasmids": 478,
+        "m_eligible": 22,
+        "n_bh_significant_total": 0,
+        "orig_15_eligible_count": 6,
+        "orig_15_surviving_count": 0,
+        "orig_15_surviving_bh": [],
+        "orig_15_lost_or_ineligible": [
+          "Cu/Ag::BLEOMYCIN",
+          "Cu/Ag::PHENICOL",
+          "Cu/Ag::TRIMETHOPRIM",
+          "Hg::AMINOGLYCOSIDE",
+          "Hg::MACROLIDE",
+          "Hg::PHENICOL",
+          "Hg::SULFONAMIDE",
+          "Hg::TETRACYCLINE",
+          "Hg::TRIMETHOPRIM",
+          "Te::AMINOGLYCOSIDE",
+          "Te::MACROLIDE",
+          "Te::SULFONAMIDE",
+          "Te::TETRACYCLINE",
+          "Te::TRIMETHOPRIM",
+          "other::SULFONAMIDE"
+        ]
+      },
+      "v2_firth_adj_length_family": {
+        "variant": "v2_firth_adj_length_family",
+        "n_plasmids": 500,
+        "m_eligible": 42,
+        "n_bh_significant_total": 10,
+        "orig_15_eligible_count": 15,
+        "orig_15_surviving_count": 2,
+        "orig_15_surviving_bh": [
+          "Hg::AMINOGLYCOSIDE",
+          "Hg::SULFONAMIDE"
+        ],
+        "orig_15_lost_or_ineligible": [
+          "Cu/Ag::BLEOMYCIN",
+          "Cu/Ag::PHENICOL",
+          "Cu/Ag::TRIMETHOPRIM",
+          "Hg::MACROLIDE",
+          "Hg::PHENICOL",
+          "Hg::TETRACYCLINE",
+          "Hg::TRIMETHOPRIM",
+          "Te::AMINOGLYCOSIDE",
+          "Te::MACROLIDE",
+          "Te::SULFONAMIDE",
+          "Te::TETRACYCLINE",
+          "Te::TRIMETHOPRIM",
+          "other::SULFONAMIDE"
+        ]
+      },
+      "v3a_fisher_non_integron_arg": {
+        "variant": "v3a_fisher_non_integron_arg",
+        "n_plasmids": 500,
+        "m_eligible": 37,
+        "n_bh_significant_total": 8,
+        "orig_15_eligible_count": 13,
+        "orig_15_surviving_count": 8,
+        "orig_15_surviving_bh": [
+          "Cu/Ag::PHENICOL",
+          "Cu/Ag::TRIMETHOPRIM",
+          "Hg::AMINOGLYCOSIDE",
+          "Hg::MACROLIDE",
+          "Hg::PHENICOL",
+          "Hg::SULFONAMIDE",
+          "Hg::TRIMETHOPRIM",
+          "Te::TETRACYCLINE"
+        ],
+        "orig_15_lost_or_ineligible": [
+          "Cu/Ag::BLEOMYCIN",
+          "Hg::TETRACYCLINE",
+          "Te::AMINOGLYCOSIDE",
+          "Te::MACROLIDE",
+          "Te::SULFONAMIDE",
+          "Te::TRIMETHOPRIM",
+          "other::SULFONAMIDE"
+        ]
+      },
+      "v3b_firth_non_integron_arg_adj_length_family": {
+        "variant": "v3b_firth_non_integron_arg_adj_length_family",
+        "n_plasmids": 500,
+        "m_eligible": 37,
+        "n_bh_significant_total": 2,
+        "orig_15_eligible_count": 13,
+        "orig_15_surviving_count": 0,
+        "orig_15_surviving_bh": [],
+        "orig_15_lost_or_ineligible": [
+          "Cu/Ag::BLEOMYCIN",
+          "Cu/Ag::PHENICOL",
+          "Cu/Ag::TRIMETHOPRIM",
+          "Hg::AMINOGLYCOSIDE",
+          "Hg::MACROLIDE",
+          "Hg::PHENICOL",
+          "Hg::SULFONAMIDE",
+          "Hg::TETRACYCLINE",
+          "Hg::TRIMETHOPRIM",
+          "Te::AMINOGLYCOSIDE",
+          "Te::MACROLIDE",
+          "Te::SULFONAMIDE",
+          "Te::TETRACYCLINE",
+          "Te::TRIMETHOPRIM",
+          "other::SULFONAMIDE"
+        ]
+      }
+    }
+  },
+  "descriptive_group_effects_exploratory": {
+    "has_arg_primary": {
+      "fisher_crude": {
+        "label": "Primary ARG carriage (Group A vs Group B)",
+        "status": "ok",
+        "n": 500,
+        "a": 77,
+        "b": 173,
+        "c": 31,
+        "d": 219,
+        "odds_ratio_exact": 3.137139725031402,
+        "ci_low_exact": 1.941119386294048,
+        "ci_high_exact": 5.166419900352976,
+        "pvalue": 7.484230290834936e-07,
+        "haldane_anscombe_applied": false,
+        "odds_ratio_display": 3.137139725031402,
+        "ci_low_display": 1.941119386294048,
+        "ci_high_display": 5.166419900352976,
+        "pvalue_display": "7.484e-07"
+      },
+      "firth_adjusted": {
+        "status": "ok",
+        "engine": "r_logistf",
+        "n": 500,
+        "n_events": 108,
+        "df_predictors": 9,
+        "epv": 12.0,
+        "mcfadden_pseudo_r2": 0.14849,
+        "aic": 464.318,
+        "max_vif": 2.256,
+        "r_logistf_validation": {
+          "logistf_version": "1.26.1",
+          "max_abs_coef_diff": 2.1108578662776267e-08
+        },
+        "terms": {
+          "(Intercept)": {
+            "coef": -2.08902026278289,
+            "se": 0.425054651286218,
+            "odds_ratio": 0.12380837608979835,
+            "ci_low_or": 0.05039165962782916,
+            "ci_high_or": 0.2762907658355277,
+            "pvalue_plr": 4.88533246079115e-08,
+            "pvalue_display": "4.885e-08"
+          },
+          "group_is_A": {
+            "coef": 1.03351184767062,
+            "se": 0.263370125331815,
+            "odds_ratio": 2.8109200443397837,
+            "ci_low_or": 1.6831482015103638,
+            "ci_high_or": 4.789491268885388,
+            "pvalue_plr": 6.34581164334902e-05,
+            "pvalue_display": "6.346e-05"
+          },
+          "log2_length_c": {
+            "coef": 0.339810503709761,
+            "se": 0.0667579980965843,
+            "odds_ratio": 1.4046813834306304,
+            "ci_low_or": 1.2353314968537632,
+            "ci_high_or": 1.611807488475488,
+            "pvalue_plr": 5.8435002059376e-08,
+            "pvalue_display": "5.844e-08"
+          },
+          "host_family[Moraxellaceae]": {
+            "coef": -0.153132672460073,
+            "se": 0.279744570051009,
+            "odds_ratio": 0.8580158791821971,
+            "ci_low_or": 0.49125632992564106,
+            "ci_high_or": 1.4928249816426569,
+            "pvalue_plr": 0.587829098424937,
+            "pvalue_display": "0.5878"
+          },
+          "host_family[Pseudomonadaceae]": {
+            "coef": -1.40442583947301,
+            "se": 0.458776193484055,
+            "odds_ratio": 0.24550797698299692,
+            "ci_low_or": 0.09040479903826722,
+            "ci_high_or": 0.5763924563405743,
+            "pvalue_plr": 0.000799190337059552,
+            "pvalue_display": "0.0007992"
+          },
+          "region_collapsed[East Asia]": {
+            "coef": 0.579092573133104,
+            "se": 0.394281716903206,
+            "odds_ratio": 1.784418466603357,
+            "ci_low_or": 0.8413876618952983,
+            "ci_high_or": 4.111887951141417,
+            "pvalue_plr": 0.134656409942895,
+            "pvalue_display": "0.1347"
+          },
+          "region_collapsed[Europe]": {
+            "coef": 0.21534376372057,
+            "se": 0.437220688729813,
+            "odds_ratio": 1.2402881897725584,
+            "ci_low_or": 0.5297167288994846,
+            "ci_high_or": 3.0781646135555505,
+            "pvalue_plr": 0.625825184922343,
+            "pvalue_display": "0.6258"
+          },
+          "year_bin[2011-2015]": {
+            "coef": -0.348826946915769,
+            "se": 0.489963070467452,
+            "odds_ratio": 0.7055152112896868,
+            "ci_low_or": 0.24902716210153675,
+            "ci_high_or": 1.7870967715322559,
+            "pvalue_plr": 0.473316710926497,
+            "pvalue_display": "0.4733"
+          },
+          "year_bin[<=2010]": {
+            "coef": -0.774248502991763,
+            "se": 0.719795225082228,
+            "odds_ratio": 0.4610501286353764,
+            "ci_low_or": 0.08485559258264491,
+            "ci_high_or": 1.6841519848264275,
+            "pvalue_plr": 0.259953126061139,
+            "pvalue_display": "0.26"
+          },
+          "year_bin[>=2021]": {
+            "coef": -0.0588418441425517,
+            "se": 0.281037577590828,
+            "odds_ratio": 0.9428558755452117,
+            "ci_low_or": 0.5372339377504958,
+            "ci_high_or": 1.6369667751065806,
+            "pvalue_plr": 0.835311956322768,
+            "pvalue_display": "0.8353"
+          }
+        }
+      }
+    },
+    "has_inti1": {
+      "fisher_crude": {
+        "label": "intI1 carriage (Group A vs Group B)",
+        "status": "ok",
+        "n": 500,
+        "a": 26,
+        "b": 224,
+        "c": 12,
+        "d": 238,
+        "odds_ratio_exact": 2.298374178780025,
+        "ci_low_exact": 1.0883603334707357,
+        "ci_high_exact": 5.1276399359833285,
+        "pvalue": 0.02709569767617104,
+        "haldane_anscombe_applied": false,
+        "odds_ratio_display": 2.298374178780025,
+        "ci_low_display": 1.0883603334707357,
+        "ci_high_display": 5.1276399359833285,
+        "pvalue_display": "0.0271"
+      },
+      "firth_adjusted": {
+        "status": "ok",
+        "engine": "r_logistf",
+        "n": 500,
+        "n_events": 38,
+        "df_predictors": 9,
+        "epv": 4.222,
+        "mcfadden_pseudo_r2": 0.29716,
+        "aic": 208.989,
+        "max_vif": 2.256,
+        "r_logistf_validation": {
+          "logistf_version": "1.26.1",
+          "max_abs_coef_diff": 2.0368377717794317e-07
+        },
+        "terms": {
+          "(Intercept)": {
+            "coef": -3.44805053063211,
+            "se": 0.727033741820735,
+            "odds_ratio": 0.0318075838865173,
+            "ci_low_or": 0.005516058885379162,
+            "ci_high_or": 0.12129966594118945,
+            "pvalue_plr": 4.50823389730459e-09,
+            "pvalue_display": "4.508e-09"
+          },
+          "group_is_A": {
+            "coef": 1.0251732653073,
+            "se": 0.404789204082883,
+            "odds_ratio": 2.7875784093552274,
+            "ci_low_or": 1.245339986099664,
+            "ci_high_or": 6.597582755200492,
+            "pvalue_plr": 0.0121123640407712,
+            "pvalue_display": "0.01211"
+          },
+          "log2_length_c": {
+            "coef": 0.777921988417995,
+            "se": 0.164962177782442,
+            "odds_ratio": 2.1769438475466742,
+            "ci_low_or": 1.5866218502538285,
+            "ci_high_or": 3.18549752400051,
+            "pvalue_plr": 8.45515291114651e-09,
+            "pvalue_display": "8.455e-09"
+          },
+          "host_family[Moraxellaceae]": {
+            "coef": -1.75651293740736,
+            "se": 0.607303034613236,
+            "odds_ratio": 0.17264584224766386,
+            "ci_low_or": 0.041851099379556826,
+            "ci_high_or": 0.5352958206511919,
+            "pvalue_plr": 0.00142475372856621,
+            "pvalue_display": "0.001425"
+          },
+          "host_family[Pseudomonadaceae]": {
+            "coef": -1.19254540311306,
+            "se": 0.564134088670334,
+            "odds_ratio": 0.30344788301492426,
+            "ci_low_or": 0.08406184206371951,
+            "ci_high_or": 0.8812484582887548,
+            "pvalue_plr": 0.026997116950096,
+            "pvalue_display": "0.027"
+          },
+          "region_collapsed[East Asia]": {
+            "coef": 0.502149010986041,
+            "se": 0.675704955949793,
+            "odds_ratio": 1.6522682006544513,
+            "ci_low_or": 0.46273202266697694,
+            "ci_high_or": 8.77794991841359,
+            "pvalue_plr": 0.466195433389444,
+            "pvalue_display": "0.4662"
+          },
+          "region_collapsed[Europe]": {
+            "coef": -0.455553912294337,
+            "se": 0.748884785176043,
+            "odds_ratio": 0.6340966367309877,
+            "ci_low_or": 0.1451834477557049,
+            "ci_high_or": 3.727335536857623,
+            "pvalue_plr": 0.578664203869697,
+            "pvalue_display": "0.5787"
+          },
+          "year_bin[2011-2015]": {
+            "coef": -2.42414157076544,
+            "se": 1.41163568669959,
+            "odds_ratio": 0.0885541038552183,
+            "ci_low_or": 0.0006721959157877081,
+            "ci_high_or": 0.7575187174544347,
+            "pvalue_plr": 0.0217622750245947,
+            "pvalue_display": "0.02176"
+          },
+          "year_bin[<=2010]": {
+            "coef": -0.445114518442613,
+            "se": 0.95485212955986,
+            "odds_ratio": 0.6407508940361151,
+            "ci_low_or": 0.05708624582532383,
+            "ci_high_or": 3.7478755121018525,
+            "pvalue_plr": 0.649871404997885,
+            "pvalue_display": "0.6499"
+          },
+          "year_bin[>=2021]": {
+            "coef": 0.0181730909079153,
+            "se": 0.40259866407528,
+            "odds_ratio": 1.0183392263969797,
+            "ci_low_or": 0.440364090396859,
+            "ci_high_or": 2.2599925620866546,
+            "pvalue_plr": 0.965000941615114,
+            "pvalue_display": "0.965"
+          }
+        }
+      }
+    },
+    "has_mrg": {
+      "fisher_crude": {
+        "label": "MRG carriage (Group A vs Group B, reference)",
+        "status": "ok",
+        "n": 500,
+        "a": 48,
+        "b": 202,
+        "c": 41,
+        "d": 209,
+        "odds_ratio_exact": 1.210837483187592,
+        "ci_low_exact": 0.74572614430502,
+        "ci_high_exact": 1.9729237368255714,
+        "pvalue": 0.48314651145748266,
+        "haldane_anscombe_applied": false,
+        "odds_ratio_display": 1.210837483187592,
+        "ci_low_display": 0.74572614430502,
+        "ci_high_display": 1.9729237368255714,
+        "pvalue_display": "0.4831"
+      },
+      "firth_adjusted": {
+        "status": "ok",
+        "engine": "r_logistf",
+        "n": 500,
+        "n_events": 89,
+        "df_predictors": 9,
+        "epv": 9.889,
+        "mcfadden_pseudo_r2": 0.50705,
+        "aic": 250.872,
+        "max_vif": 2.256,
+        "r_logistf_validation": {
+          "logistf_version": "1.26.1",
+          "max_abs_coef_diff": 3.1501492658847496e-07
+        },
+        "terms": {
+          "(Intercept)": {
+            "coef": -4.08699122707992,
+            "se": 0.682358067290116,
+            "odds_ratio": 0.01678967395501215,
+            "ci_low_or": 0.0037617871388948127,
+            "ci_high_or": 0.06034474314596363,
+            "pvalue_plr": 5.98743277180347e-13,
+            "pvalue_display": "5.987e-13"
+          },
+          "group_is_A": {
+            "coef": 0.267451389714001,
+            "se": 0.345854443956634,
+            "odds_ratio": 1.306630112628836,
+            "ci_low_or": 0.656957626500966,
+            "ci_high_or": 2.628846087762484,
+            "pvalue_plr": 0.446638112580994,
+            "pvalue_display": "0.4466"
+          },
+          "log2_length_c": {
+            "coef": 1.74958001792177,
+            "se": 0.226474054534931,
+            "odds_ratio": 5.752186353456073,
+            "ci_low_or": 3.7666598587201405,
+            "ci_high_or": 9.483982205316863,
+            "pvalue_plr": 0.0,
+            "pvalue_display": "< 2.2e-16"
+          },
+          "host_family[Moraxellaceae]": {
+            "coef": -1.2050908974805,
+            "se": 0.440149120622168,
+            "odds_ratio": 0.2996647595036075,
+            "ci_low_or": 0.11861280402340917,
+            "ci_high_or": 0.7015404958159135,
+            "pvalue_plr": 0.00495416854182418,
+            "pvalue_display": "0.004954"
+          },
+          "host_family[Pseudomonadaceae]": {
+            "coef": -2.90676408395816,
+            "se": 0.640439605677197,
+            "odds_ratio": 0.05465229427709513,
+            "ci_low_or": 0.013302602819019512,
+            "ci_high_or": 0.18364950286794463,
+            "pvalue_plr": 1.75978887351214e-07,
+            "pvalue_display": "1.76e-07"
+          },
+          "region_collapsed[East Asia]": {
+            "coef": 1.06916664603388,
+            "se": 0.544292033136091,
+            "odds_ratio": 2.9129509689614697,
+            "ci_low_or": 1.0235537481314827,
+            "ci_high_or": 9.38876861451544,
+            "pvalue_plr": 0.0449302440610136,
+            "pvalue_display": "0.04493"
+          },
+          "region_collapsed[Europe]": {
+            "coef": 0.345711629905069,
+            "se": 0.593756670892088,
+            "odds_ratio": 1.4129950915329104,
+            "ci_low_or": 0.4400519042890147,
+            "ci_high_or": 4.923859034599806,
+            "pvalue_plr": 0.567291781413475,
+            "pvalue_display": "0.5673"
+          },
+          "year_bin[2011-2015]": {
+            "coef": -0.925845481314392,
+            "se": 0.652150368910196,
+            "odds_ratio": 0.396196300857654,
+            "ci_low_or": 0.09991930474437608,
+            "ci_high_or": 1.4259273388822449,
+            "pvalue_plr": 0.159244384897286,
+            "pvalue_display": "0.1592"
+          },
+          "year_bin[<=2010]": {
+            "coef": 0.986750784993455,
+            "se": 0.747575513505526,
+            "odds_ratio": 2.682504263758645,
+            "ci_low_or": 0.5808521803996416,
+            "ci_high_or": 12.877464947286368,
+            "pvalue_plr": 0.20655194063724,
+            "pvalue_display": "0.2066"
+          },
+          "year_bin[>=2021]": {
+            "coef": -0.542202940822286,
+            "se": 0.369969628318833,
+            "odds_ratio": 0.5814659054455146,
+            "ci_low_or": 0.27448349733147004,
+            "ci_high_or": 1.2022032992934426,
+            "pvalue_plr": 0.144391202509096,
+            "pvalue_display": "0.1444"
+          }
+        }
+      }
+    }
+  }
+}

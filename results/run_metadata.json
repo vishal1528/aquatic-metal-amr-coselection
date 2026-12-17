@@ -1,5 +1,5 @@
 {
-  "last_updated_utc": "2026-12-17T19:09:13Z",
+  "last_updated_utc": "2026-12-17T19:20:33Z",
   "phase1": {
     "timestamp_utc": "2026-12-17T17:35:36Z",
     "tools": {
@@ -696,6 +696,16 @@
       "metal_arg_matrix_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\metal_arg_matrix.csv",
       "h4_dual_carrier_distances_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\h4_dual_carrier_distances.csv",
       "phase3_report_md": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\phase3_report.md"
+    }
+  },
+  "phase3b_exploratory": {
+    "timestamp_utc": "2026-12-17T19:20:33Z",
+    "outputs": {
+      "phase3b_exploratory_json": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\phase3b_exploratory.json",
+      "phase3b_exploratory_sha256": "dd69788097bc63e8bc11f94307f5be0938ab9b54b9a54d41dfa0fb75bf20b6a7",
+      "phase3b_h1_ladder_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\phase3b_h1_ladder.csv",
+      "phase3b_matrix_robustness_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\phase3b_matrix_robustness.csv",
+      "phase3b_report_md": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\phase3b_report.md"
     }
   }
 }

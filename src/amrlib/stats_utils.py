@@ -1118,3 +1118,64 @@ def estimate_interaction_power(
         "min_detectable_interaction_or_lt1": round(float(math.exp(-min_beta)), 3),
         "power_at_candidate_ors": grid,
     }
+
+
+def format_pvalue(p: float | None, floor: float = 2.2e-16) -> str:
+    """Format ultra-small p-values safely as `< 2.2e-16` instead of `0.0`."""
+    if p is None or not math.isfinite(p):
+        return "NA"
+    if p < floor:
+        return "< 2.2e-16"
+    return f"{p:.4g}"
+
+
+def build_numeric_design_matrix(
+    y_values: Sequence[int] | NDArray[np.int64],
+    numeric_predictors: Sequence[tuple[str, Sequence[float] | NDArray[np.float64]]],
+    categorical_predictors: Sequence[tuple[str, Sequence[str], str]] = (),
+    interaction_pairs: Sequence[tuple[str, str]] = (),
+) -> tuple[NDArray[np.float64], NDArray[np.int64], list[str]]:
+    """Build deterministic numeric design matrix X (with intercept) and outcome y."""
+    y_vec = np.asarray(y_values, dtype=np.int64)
+    n = len(y_vec)
+    cols: list[NDArray[np.float64]] = [np.ones(n, dtype=np.float64)]
+    names: list[str] = ["(Intercept)"]
+    by_name: dict[str, NDArray[np.float64]] = {}
+
+    for col_name, vals in numeric_predictors:
+        arr = np.asarray(vals, dtype=np.float64)
+        if len(arr) != n:
+            raise ValueError(f"Predictor {col_name} length mismatch ({len(arr)} vs {n})")
+        cols.append(arr)
+        names.append(col_name)
+        by_name[col_name] = arr
+
+    for col_name, raw_cats, preferred_ref in categorical_predictors:
+        if len(raw_cats) != n:
+            raise ValueError(f"Categorical {col_name} length mismatch ({len(raw_cats)} vs {n})")
+        str_vals = [str(v) if str(v).strip() else "Unknown" for v in raw_cats]
+        levels = sorted(set(str_vals))
+        if len(levels) <= 1:
+            continue
+        if preferred_ref in levels:
+            ref = preferred_ref
+        else:
+            counts: dict[str, int] = {}
+            for s in str_vals:
+                counts[s] = counts.get(s, 0) + 1
+            ref = max(counts, key=lambda k: (counts[k], k))
+        for lvl in levels:
+            if lvl == ref:
+                continue
+            ind = np.array([1.0 if s == lvl else 0.0 for s in str_vals], dtype=np.float64)
+            if float(np.std(ind)) == 0.0:
+                continue
+            cols.append(ind)
+            names.append(f"{col_name}[{lvl}]")
+
+    for left, right in interaction_pairs:
+        if left in by_name and right in by_name:
+            cols.append(by_name[left] * by_name[right])
+            names.append(f"{left}:{right}")
+
+    return np.column_stack(cols).astype(np.float64), y_vec, names
