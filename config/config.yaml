@@ -1,0 +1,152 @@
+project:
+  name: aquatic-metal-amr-coselection
+  version: "0.1.0"
+  random_seed: 20250531
+
+paths:
+  data_raw_plsdb: data/raw/plsdb
+  data_raw_gbk: data/raw/gbk
+  data_raw_faa: data/raw/faa
+  data_raw_fna: data/raw/fna
+  data_ref: data/ref
+  data_metadata: data/metadata
+  results: results
+  docs: docs
+  paper: paper
+
+tools:
+  mafft: null
+  iqtree2: null
+  fasttree: null
+  diamond: null
+  blastp: null
+  makeblastdb: null
+  amrfinder: null
+  mash: null
+  sourmash: null
+  trimal: null
+  pdflatex: null
+  local_search_dirs:
+    - "%LOCALAPPDATA%/bio_tools/iqtree2/iqtree-2.4.0-Windows/bin"
+    - "%LOCALAPPDATA%/bio_tools/mafft/mafft-win"
+    - "%LOCALAPPDATA%/bio_tools/mmseqs2/mmseqs/bin"
+    - "%LOCALAPPDATA%/bio_tools/blast/bin"
+    - "%LOCALAPPDATA%/bio_tools/diamond"
+
+plsdb:
+  release_version: "2024_05_31_v2"
+  release_date: "2025-01-07"
+  portal_url: "https://ccb-microbe.cs.uni-saarland.de/plsdb2025/download"
+  figshare_doi: "10.6084/m9.figshare.27252609.v2"
+  figshare_article_id: 27252609
+  files:
+    readme:
+      filename: README.md
+      url: "https://ndownloader.figshare.com/files/51520847"
+    nuccore:
+      filename: nuccore.csv
+      url: "https://ndownloader.figshare.com/files/49859742"
+    biosample:
+      filename: biosample.csv
+      url: "https://ndownloader.figshare.com/files/49859712"
+    taxonomy:
+      filename: taxonomy.csv
+      url: "https://ndownloader.figshare.com/files/49859727"
+    assembly:
+      filename: assembly.csv
+      url: "https://ndownloader.figshare.com/files/49859715"
+    nucc_identical:
+      filename: nucc_identical.csv
+      url: "https://ndownloader.figshare.com/files/49859718"
+    mash_sim:
+      filename: plsdb_mashdb_sim.tsv
+      url: "https://ndownloader.figshare.com/files/49859730"
+    typing:
+      filename: typing.csv
+      url: "https://ndownloader.figshare.com/files/49859745"
+    plasmidfinder:
+      filename: plasmidfinder.csv
+      url: "https://ndownloader.figshare.com/files/51520805"
+    ecopaths:
+      filename: ecopaths.csv
+      url: "https://ndownloader.figshare.com/files/49859736"
+
+entrez:
+  email: "aquatic-amr-coselection@users.noreply.github.com"
+  tool: "aquatic-metal-amr-coselection"
+  api_key_env: "NCBI_API_KEY"
+  rate_limit_no_key_rps: 2.5
+  rate_limit_with_key_rps: 8.0
+  max_retries: 5
+  initial_backoff_sec: 1.5
+  timeout_sec: 45
+
+selection:
+  required_topology: "circular"
+  required_completeness: "complete"
+  excluded_statuses:
+    - "suppressed"
+    - "withdrawn"
+    - "replaced"
+    - "removed"
+    - "dead"
+  min_length_bp: 1000
+  max_length_bp: 2000000
+  min_cds_count: 1
+  primary_families:
+    - "Enterobacteriaceae"
+    - "Pseudomonadaceae"
+    - "Aeromonadaceae"
+  fallback_families:
+    - "Vibrionaceae"
+    - "Moraxellaceae"
+  min_group_n_before_fallback: 150
+  dereplication:
+    mash_distance_threshold: 0.001
+    sourmash_ksize: 21
+    sourmash_scaled: 100
+    sourmash_ani_threshold: 0.999
+    min_jaccard_proxy: 0.95
+  matching:
+    target_per_group: 250
+    min_per_group_preferred: 150
+    max_per_group: 300
+    size_bins_bp: [0, 10000, 50000, 100000, 200000, 10000000]
+    size_bin_labels: ["<10kb", "10-50kb", "50-100kb", "100-200kb", ">=200kb"]
+    year_bins: [1900, 2010, 2015, 2020, 2030]
+    year_bin_labels: ["<=2010", "2011-2015", "2016-2020", ">=2021"]
+    include_south_asia_priority: true
+    south_asia_countries:
+      - "India"
+      - "Bangladesh"
+      - "Pakistan"
+      - "Nepal"
+      - "Sri Lanka"
+      - "Bhutan"
+      - "Maldives"
+    max_smd_warning: 0.10
+
+screening:
+  identity_min_pct: 80.0
+  qcov_min_pct: 70.0
+  evalue_max: 1.0e-10
+  sensitivity_identities_pct: [70.0, 80.0, 90.0]
+  sensitivity_qcovs_pct: [50.0, 70.0, 90.0]
+
+statistics:
+  alpha: 0.05
+  fdr_method: "fdr_bh"
+  min_expected_cell_for_inference: 1.0
+  linkage_window_kb: 10.0
+  n_permutations: 10000
+  n_bootstrap: 2000
+  top_clusters_exclude_sensitivity: 5
+  power_target: 0.80
+
+phylogeny:
+  primary_gene: "merA"
+  fallback_gene: "arsC"
+  min_sequences_for_tree: 8
+  bootstrap_replicates: 1000
+  sh_alrt_replicates: 1000
+  merA_reference_motif: "NVGCVPSK"

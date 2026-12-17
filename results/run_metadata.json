@@ -1,0 +1,347 @@
+{
+  "last_updated_utc": "2026-12-17T17:35:36Z",
+  "phase1": {
+    "timestamp_utc": "2026-12-17T17:35:36Z",
+    "tools": {
+      "python": {
+        "version": "3.13.2",
+        "implementation": "CPython",
+        "executable": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\.venv\\Scripts\\python.exe"
+      },
+      "platform": "Windows-10-10.0.19045-SP0",
+      "python_packages": {
+        "biopython": "1.89",
+        "pandas": "3.1.2",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "statsmodels": "0.15.0",
+        "scikit-learn": "1.10.0",
+        "sourmash": "4.9.4",
+        "snakemake": "9.27.2",
+        "pycountry": "26.2.16",
+        "pyyaml": "6.0.5",
+        "requests": "2.34.2",
+        "pyhmmer": "0.12.3",
+        "matplotlib": "3.11.2",
+        "seaborn": "0.13.2",
+        "pygenomeviz": "1.7.0",
+        "pytest": "9.2.0",
+        "hypothesis": "6.177.1",
+        "ruff": "0.17.8",
+        "black": "26.12.0",
+        "mypy": "2.5.0"
+      },
+      "cli_tools": {
+        "git": {
+          "available": true,
+          "path": "C:\\Program Files\\Git\\cmd\\git.EXE",
+          "version": "git version 2.55.0.windows.2",
+          "role": "required"
+        },
+        "snakemake": {
+          "available": true,
+          "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\.venv\\Scripts\\snakemake.exe",
+          "version": "9.27.2",
+          "role": "workflow"
+        },
+        "blastp": {
+          "available": false,
+          "path": null,
+          "version": null,
+          "role": "phase2_homology"
+        },
+        "makeblastdb": {
+          "available": false,
+          "path": null,
+          "version": null,
+          "role": "phase2_homology"
+        },
+        "diamond": {
+          "available": false,
+          "path": null,
+          "version": null,
+          "role": "phase2_homology"
+        },
+        "mafft": {
+          "available": true,
+          "path": "C:\\Users\\Acer\\AppData\\Local\\bio_tools\\mafft\\mafft-win\\mafft.bat",
+          "version": "v7.526 (2024/Apr/26)",
+          "role": "phase4_phylo"
+        },
+        "iqtree2": {
+          "available": true,
+          "path": "C:\\Users\\Acer\\AppData\\Local\\bio_tools\\iqtree2\\iqtree-2.4.0-Windows\\bin\\iqtree2.exe",
+          "version": "IQ-TREE multicore version 2.4.0 for Windows 64-bit built Feb  7 2025",
+          "role": "phase4_phylo"
+        },
+        "fasttree": {
+          "available": false,
+          "path": null,
+          "version": null,
+          "role": "phase4_phylo_fallback"
+        },
+        "trimal": {
+          "available": false,
+          "path": null,
+          "version": null,
+          "role": "phase4_optional"
+        },
+        "amrfinder": {
+          "available": false,
+          "path": null,
+          "version": null,
+          "role": "phase2_optional"
+        },
+        "mash": {
+          "available": false,
+          "path": null,
+          "version": null,
+          "role": "phase1_derep_alt"
+        },
+        "sourmash": {
+          "available": true,
+          "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\.venv\\Scripts\\sourmash.exe",
+          "version": "sourmash 4.9.4",
+          "role": "phase1_derep"
+        },
+        "pdflatex": {
+          "available": false,
+          "path": null,
+          "version": null,
+          "role": "phase5_paper"
+        }
+      }
+    },
+    "plsdb": {
+      "release_version": "2024_05_31_v2",
+      "release_date": "2025-01-07",
+      "portal_url": "https://ccb-microbe.cs.uni-saarland.de/plsdb2025/download",
+      "figshare_doi": "10.6084/m9.figshare.27252609.v2",
+      "files": {
+        "readme": {
+          "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\raw\\plsdb\\README.md",
+          "url": "https://ndownloader.figshare.com/files/51520847",
+          "bytes": 12312,
+          "sha256": "cf70d546f6f7ebf5e3cfdd8f7979c0f726a1865ec8dbde06f2876ce23f07b789",
+          "cached": true,
+          "downloaded_utc": "2026-12-17T17:33:28Z"
+        },
+        "nuccore": {
+          "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\raw\\plsdb\\nuccore.csv",
+          "url": "https://ndownloader.figshare.com/files/49859742",
+          "bytes": 16972243,
+          "sha256": "79125ce87e9802e9fdd2d0ed3017fd9f8fda5b6d871e630dd0736a2982873a70",
+          "cached": true,
+          "downloaded_utc": "2026-12-17T17:33:28Z"
+        },
+        "biosample": {
+          "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\raw\\plsdb\\biosample.csv",
+          "url": "https://ndownloader.figshare.com/files/49859712",
+          "bytes": 11700408,
+          "sha256": "3ef01dfc2d3d4d00be74982d6ab4d9b3bedf6519199c3c27f2f3fe68c59d890b",
+          "cached": true,
+          "downloaded_utc": "2026-12-17T17:33:28Z"
+        },
+        "taxonomy": {
+          "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\raw\\plsdb\\taxonomy.csv",
+          "url": "https://ndownloader.figshare.com/files/49859727",
+          "bytes": 2365027,
+          "sha256": "92cc8c0288198d61523860ed512e78c5d9a5afe4dcfca368caec2f0b81c1c6f3",
+          "cached": true,
+          "downloaded_utc": "2026-12-17T17:33:28Z"
+        },
+        "assembly": {
+          "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\raw\\plsdb\\assembly.csv",
+          "url": "https://ndownloader.figshare.com/files/49859715",
+          "bytes": 3186926,
+          "sha256": "67cb906ad273c278b70606d332d0edcb5c4cbfe8cab027f2887de4c45241dd83",
+          "cached": true,
+          "downloaded_utc": "2026-12-17T17:33:28Z"
+        },
+        "nucc_identical": {
+          "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\raw\\plsdb\\nucc_identical.csv",
+          "url": "https://ndownloader.figshare.com/files/49859718",
+          "bytes": 793612,
+          "sha256": "d1aab0ffe99b8f0ee338a252effd6ab743ede850659a19d0395da391747f7bc1",
+          "cached": true,
+          "downloaded_utc": "2026-12-17T17:33:28Z"
+        },
+        "mash_sim": {
+          "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\raw\\plsdb\\plsdb_mashdb_sim.tsv",
+          "url": "https://ndownloader.figshare.com/files/49859730",
+          "bytes": 13731287,
+          "sha256": "e5aba1955e25d730bf4957e66dd8f281ef006e5fa9f05c30e7f19c136457d3e0",
+          "cached": true,
+          "downloaded_utc": "2026-12-17T17:33:28Z"
+        },
+        "typing": {
+          "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\raw\\plsdb\\typing.csv",
+          "url": "https://ndownloader.figshare.com/files/49859745",
+          "bytes": 23096978,
+          "sha256": "ba1abfff21ca383b1e5967b81a713f01445393aef87d1da4f87f1d0973829164",
+          "cached": true,
+          "downloaded_utc": "2026-12-17T17:33:28Z"
+        },
+        "plasmidfinder": {
+          "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\raw\\plsdb\\plasmidfinder.csv",
+          "url": "https://ndownloader.figshare.com/files/51520805",
+          "bytes": 15688465,
+          "sha256": "079ce6cca5acfe1d3f51abeb7c4ab16e82263298caa848812824e806df7d2b04",
+          "cached": true,
+          "downloaded_utc": "2026-12-17T17:33:28Z"
+        },
+        "ecopaths": {
+          "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\raw\\plsdb\\ecopaths.csv",
+          "url": "https://ndownloader.figshare.com/files/49859736",
+          "bytes": 4926,
+          "sha256": "c9889420bcaab2b384cc76c63b1b9b7bcb96a4af66eb2c41206d800c7f250388",
+          "cached": true,
+          "downloaded_utc": "2026-12-17T17:33:28Z"
+        }
+      }
+    },
+    "config_thresholds": {
+      "selection": {
+        "required_topology": "circular",
+        "required_completeness": "complete",
+        "excluded_statuses": [
+          "suppressed",
+          "withdrawn",
+          "replaced",
+          "removed",
+          "dead"
+        ],
+        "min_length_bp": 1000,
+        "max_length_bp": 2000000,
+        "min_cds_count": 1,
+        "primary_families": [
+          "Enterobacteriaceae",
+          "Pseudomonadaceae",
+          "Aeromonadaceae"
+        ],
+        "fallback_families": [
+          "Vibrionaceae",
+          "Moraxellaceae"
+        ],
+        "min_group_n_before_fallback": 150,
+        "dereplication": {
+          "mash_distance_threshold": 0.001,
+          "sourmash_ksize": 21,
+          "sourmash_scaled": 100,
+          "sourmash_ani_threshold": 0.999,
+          "min_jaccard_proxy": 0.95
+        },
+        "matching": {
+          "target_per_group": 250,
+          "min_per_group_preferred": 150,
+          "max_per_group": 300,
+          "size_bins_bp": [
+            0,
+            10000,
+            50000,
+            100000,
+            200000,
+            10000000
+          ],
+          "size_bin_labels": [
+            "<10kb",
+            "10-50kb",
+            "50-100kb",
+            "100-200kb",
+            ">=200kb"
+          ],
+          "year_bins": [
+            1900,
+            2010,
+            2015,
+            2020,
+            2030
+          ],
+          "year_bin_labels": [
+            "<=2010",
+            "2011-2015",
+            "2016-2020",
+            ">=2021"
+          ],
+          "include_south_asia_priority": true,
+          "south_asia_countries": [
+            "India",
+            "Bangladesh",
+            "Pakistan",
+            "Nepal",
+            "Sri Lanka",
+            "Bhutan",
+            "Maldives"
+          ],
+          "max_smd_warning": 0.1
+        }
+      },
+      "random_seed": 20250531,
+      "ontology_version": "1.1.0"
+    },
+    "funnel": [
+      {
+        "step": "0_raw_plsdb_nuccore",
+        "remaining": 72556,
+        "excluded": 0,
+        "reason": "Total records in PLSDB 2024_05_31_v2 nuccore.csv"
+      },
+      {
+        "step": "1_active_plasmid_status",
+        "remaining": 72360,
+        "excluded": 196,
+        "reason": "Drop suppressed/withdrawn records and non-plasmid records"
+      },
+      {
+        "step": "2_complete_circular_length",
+        "remaining": 66220,
+        "excluded": 6140,
+        "reason": "Require topology=circular, completeness=complete, length in [1000, 2000000] bp"
+      },
+      {
+        "step": "3_explicit_source_and_country",
+        "remaining": 36067,
+        "excluded": 30153,
+        "reason": "Require explicit BioSample isolation_source/ecosystem and pycountry-normalized country"
+      },
+      {
+        "step": "4_ontology_group_a_or_b",
+        "remaining": 5024,
+        "excluded": 31043,
+        "reason": "Keep Group A (Group_A_Polluted_Aquatic_Wastewater) or Group B (Group_B_Baseline); exclude clinical/host/ambiguous"
+      },
+      {
+        "step": "5_target_host_families",
+        "remaining": 1937,
+        "excluded": 3087,
+        "reason": "Restrict to target families ['Aeromonadaceae', 'Enterobacteriaceae', 'Moraxellaceae', 'Pseudomonadaceae', 'Vibrionaceae'] (fallback_used=True)"
+      },
+      {
+        "step": "6_dereplicated_mash_sourmash",
+        "remaining": 1615,
+        "excluded": 322,
+        "reason": "Dereplicate clonal clusters via PLSDB Mash + sourmash verification (dist <= 0.001); removed 322 duplicates (including 7 sourmash edges)"
+      },
+      {
+        "step": "7_covariate_matched_sampling",
+        "remaining": 519,
+        "excluded": 1096,
+        "reason": "Balanced matching on (host_family, size_bin) + year priority (seed=20250531); achievable_per_group=251"
+      },
+      {
+        "step": "8_genbank_fetched_verified",
+        "remaining": 500,
+        "excluded": 19,
+        "reason": "NCBI Entrez .gbk download, SHA256, length match, and >=1 CDS checks passed (excluded 19 integrity failures)"
+      }
+    ],
+    "outputs": {
+      "plasmids_selected": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\metadata\\plasmids_selected.csv",
+      "plasmids_selected_sha256": "43209f67c737d6d61fdbcc7e5aea53416faacd2da89e37992e771c79b3c2f6ac",
+      "balance_table": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\metadata\\balance_table.csv",
+      "isolation_audit": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\metadata\\isolation_audit.csv",
+      "phase1_summary": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\phase1_summary.json",
+      "phase1_report": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\phase1_report.md"
+    }
+  }
+}

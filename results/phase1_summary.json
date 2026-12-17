@@ -1,0 +1,226 @@
+{
+  "generated_utc": "2026-12-17T17:35:36Z",
+  "plsdb_release_version": "2024_05_31_v2",
+  "plsdb_figshare_doi": "10.6084/m9.figshare.27252609.v2",
+  "random_seed": 20250531,
+  "used_fallback_families": true,
+  "funnel": [
+    {
+      "step": "0_raw_plsdb_nuccore",
+      "remaining": 72556,
+      "excluded": 0,
+      "reason": "Total records in PLSDB 2024_05_31_v2 nuccore.csv"
+    },
+    {
+      "step": "1_active_plasmid_status",
+      "remaining": 72360,
+      "excluded": 196,
+      "reason": "Drop suppressed/withdrawn records and non-plasmid records"
+    },
+    {
+      "step": "2_complete_circular_length",
+      "remaining": 66220,
+      "excluded": 6140,
+      "reason": "Require topology=circular, completeness=complete, length in [1000, 2000000] bp"
+    },
+    {
+      "step": "3_explicit_source_and_country",
+      "remaining": 36067,
+      "excluded": 30153,
+      "reason": "Require explicit BioSample isolation_source/ecosystem and pycountry-normalized country"
+    },
+    {
+      "step": "4_ontology_group_a_or_b",
+      "remaining": 5024,
+      "excluded": 31043,
+      "reason": "Keep Group A (Group_A_Polluted_Aquatic_Wastewater) or Group B (Group_B_Baseline); exclude clinical/host/ambiguous"
+    },
+    {
+      "step": "5_target_host_families",
+      "remaining": 1937,
+      "excluded": 3087,
+      "reason": "Restrict to target families ['Aeromonadaceae', 'Enterobacteriaceae', 'Moraxellaceae', 'Pseudomonadaceae', 'Vibrionaceae'] (fallback_used=True)"
+    },
+    {
+      "step": "6_dereplicated_mash_sourmash",
+      "remaining": 1615,
+      "excluded": 322,
+      "reason": "Dereplicate clonal clusters via PLSDB Mash + sourmash verification (dist <= 0.001); removed 322 duplicates (including 7 sourmash edges)"
+    },
+    {
+      "step": "7_covariate_matched_sampling",
+      "remaining": 519,
+      "excluded": 1096,
+      "reason": "Balanced matching on (host_family, size_bin) + year priority (seed=20250531); achievable_per_group=251"
+    },
+    {
+      "step": "8_genbank_fetched_verified",
+      "remaining": 500,
+      "excluded": 19,
+      "reason": "NCBI Entrez .gbk download, SHA256, length match, and >=1 CDS checks passed (excluded 19 integrity failures)"
+    }
+  ],
+  "dereplication": {
+    "n_input": 1937,
+    "n_clusters": 1615,
+    "n_removed": 322,
+    "max_cluster_size": 18
+  },
+  "sourmash_threshold": 0.001,
+  "sourmash_postfetch_pairs_le_threshold": 0,
+  "sourmash_postfetch_pairs": [],
+  "matching_info": {
+    "achievable_matched_per_group": 251,
+    "selected_per_group": 250,
+    "common_strata_count": 15,
+    "unmatched_strata": [
+      "Aeromonadaceae|10-50kb",
+      "Aeromonadaceae|100-200kb",
+      "Aeromonadaceae|50-100kb",
+      "Aeromonadaceae|<10kb",
+      "Aeromonadaceae|>=200kb",
+      "Vibrionaceae|10-50kb",
+      "Vibrionaceae|100-200kb",
+      "Vibrionaceae|50-100kb",
+      "Vibrionaceae|<10kb",
+      "Vibrionaceae|>=200kb"
+    ],
+    "stratum_allocations": {
+      "Enterobacteriaceae|10-50kb": 16,
+      "Enterobacteriaceae|100-200kb": 33,
+      "Enterobacteriaceae|50-100kb": 31,
+      "Enterobacteriaceae|<10kb": 20,
+      "Enterobacteriaceae|>=200kb": 13,
+      "Moraxellaceae|10-50kb": 39,
+      "Moraxellaceae|100-200kb": 9,
+      "Moraxellaceae|50-100kb": 10,
+      "Moraxellaceae|<10kb": 45,
+      "Moraxellaceae|>=200kb": 4,
+      "Pseudomonadaceae|10-50kb": 6,
+      "Pseudomonadaceae|100-200kb": 8,
+      "Pseudomonadaceae|50-100kb": 6,
+      "Pseudomonadaceae|<10kb": 4,
+      "Pseudomonadaceae|>=200kb": 6
+    }
+  },
+  "final_total": 500,
+  "final_n_group_a": 250,
+  "final_n_group_b": 250,
+  "cds_total_extracted": 39860,
+  "pseudogenes_skipped": 4025,
+  "origin_wrapping_cds": 192,
+  "group_distributions": {
+    "Group_A_Polluted_Aquatic_Wastewater": {
+      "n": 250,
+      "length_median_bp": 46678.0,
+      "length_q25_bp": 8138.75,
+      "length_q75_bp": 113491.0,
+      "cds_median": 49.5,
+      "cds_q25": 9.0,
+      "cds_q75": 110.75
+    },
+    "Group_B_Baseline": {
+      "n": 250,
+      "length_median_bp": 47129.0,
+      "length_q25_bp": 9267.75,
+      "length_q75_bp": 111891.25,
+      "cds_median": 50.0,
+      "cds_q25": 10.0,
+      "cds_q75": 115.0
+    }
+  },
+  "counts_by_family": {
+    "Enterobacteriaceae": 226,
+    "Moraxellaceae": 214,
+    "Pseudomonadaceae": 60
+  },
+  "counts_by_region": {
+    "East Asia": 243,
+    "Europe": 156,
+    "North America": 36,
+    "Oceania": 23,
+    "Southeast Asia": 21,
+    "Antarctica": 7,
+    "Latin America & Caribbean": 6,
+    "South Asia": 6,
+    "Middle East & Central Asia": 2
+  },
+  "counts_by_country": {
+    "China": 177,
+    "United Kingdom": 52,
+    "Russian Federation": 47,
+    "Hong Kong": 38,
+    "United States": 32,
+    "Australia": 22,
+    "Korea, Republic of": 21,
+    "Ireland": 19,
+    "Switzerland": 17,
+    "Thailand": 16,
+    "Germany": 12,
+    "Japan": 7,
+    "Antarctica": 7,
+    "India": 6,
+    "Canada": 4,
+    "Malaysia": 3,
+    "Chile": 3,
+    "Spain": 2,
+    "France": 2,
+    "Brazil": 2,
+    "Singapore": 2,
+    "Netherlands": 2,
+    "T\u00fcrkiye": 1,
+    "New Zealand": 1,
+    "Portugal": 1,
+    "United Arab Emirates": 1,
+    "Colombia": 1,
+    "Hungary": 1,
+    "Belgium": 1
+  },
+  "counts_by_ontology_category": {
+    "Group_A_Polluted_Aquatic_Wastewater::wastewater_wwtp": 220,
+    "Group_B_Baseline::terrestrial_soil": 178,
+    "Group_B_Baseline::marine_pristine_aquatic": 62,
+    "Group_A_Polluted_Aquatic_Wastewater::surface_river_aquatic_sediment": 30,
+    "Group_B_Baseline::plant_associated": 10
+  },
+  "counts_by_year_bin": {
+    "2016-2020": 277,
+    ">=2021": 145,
+    "2011-2015": 42,
+    "<=2010": 36
+  },
+  "power_analysis": [
+    {
+      "n_a": 250,
+      "n_b": 250,
+      "baseline_prevalence": 0.1,
+      "detectable_prevalence_group_a": 0.1877,
+      "min_detectable_or": 2.08,
+      "power": 0.8,
+      "alpha": 0.05
+    },
+    {
+      "n_a": 250,
+      "n_b": 250,
+      "baseline_prevalence": 0.25,
+      "detectable_prevalence_group_a": 0.3654,
+      "min_detectable_or": 1.727,
+      "power": 0.8,
+      "alpha": 0.05
+    },
+    {
+      "n_a": 250,
+      "n_b": 250,
+      "baseline_prevalence": 0.4,
+      "detectable_prevalence_group_a": 0.5246,
+      "min_detectable_or": 1.656,
+      "power": 0.8,
+      "alpha": 0.05
+    }
+  ],
+  "warnings": [
+    "Primary families (['Aeromonadaceae', 'Enterobacteriaceae', 'Pseudomonadaceae']) yielded achievable post-dereplication matched capacity=149 per group (< min_group_n_before_fallback=150); added pre-specified fallback families ['Moraxellaceae', 'Vibrionaceae'].",
+    "Excluded 19 GenBank record(s) lacking valid CDS or failing length integrity (logged in excluded_integrity.csv) and rematched remaining pool.",
+    "Geographic distribution is uneven across regions {'East Asia': 243, 'Europe': 156, 'North America': 36, 'Oceania': 23, 'Southeast Asia': 21, 'Antarctica': 7, 'Latin America & Caribbean': 6, 'South Asia': 6, 'Middle East & Central Asia': 2} (South Asia n=6); results are not globally representative."
+  ]
+}

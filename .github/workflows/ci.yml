@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  lint-type-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Lint with ruff and black
+        run: |
+          ruff check src tests
+          black --check src tests
+      - name: Typecheck with mypy
+        run: |
+          mypy src/amrlib src/01_fetch_plasmids.py
+      - name: Run pytest suite with coverage
+        run: |
+          pytest -v -m "not network" --cov=src/amrlib --cov-report=term-missing
+      - name: Smoke test plasmid parser and distance helpers on fixture
+        run: |
+          python -c "from pathlib import Path; from amrlib.genbank import extract_cds_from_genbank; recs = extract_cds_from_genbank(Path('tests/fixtures/sample_plasmid.gbk'), 'TEST_ACC.1'); assert len(recs) >= 1"

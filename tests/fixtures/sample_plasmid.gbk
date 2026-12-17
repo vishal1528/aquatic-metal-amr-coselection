@@ -1,0 +1,69 @@
+LOCUS       TEST_PLASMID_1          1200 bp    DNA     circular BCT 17-DEC-2026
+DEFINITION  Synthetic test fixture plasmid for parser unit tests only.
+ACCESSION   TEST_PLASMID_1
+VERSION     TEST_PLASMID_1.1
+KEYWORDS    .
+SOURCE      Escherichia coli
+  ORGANISM  Escherichia coli
+            Bacteria; Pseudomonadota; Gammaproteobacteria; Enterobacterales;
+            Enterobacteriaceae; Escherichia.
+FEATURES             Location/Qualifiers
+     source          1..1200
+                     /organism="Escherichia coli"
+                     /mol_type="genomic DNA"
+                     /isolation_source="wastewater"
+                     /geo_loc_name="India: New Delhi"
+     CDS             100..400
+                     /gene="merA"
+                     /locus_tag="TST_0001"
+                     /product="mercuric reductase"
+                     /transl_table=11
+                     /protein_id="TST00001.1"
+                     /translation="MTHLKITGMTCDSCAAHVKEALEKVPGVQSALVSYPKGTAQLAIV"
+     CDS             complement(500..800)
+                     /gene="sul1"
+                     /locus_tag="TST_0002"
+                     /product="sulfonamide-resistant dihydropteroate synthase"
+                     /transl_table=11
+                     /protein_id="TST00002.1"
+                     /translation="MVTVFGILNLTEDSFFDESRRLDPAGAVTAAIEMLRVGSDVVDVG"
+     CDS             join(1050..1200,1..150)
+                     /gene="repA"
+                     /locus_tag="TST_0003"
+                     /product="replication initiation protein"
+                     /transl_table=11
+                     /protein_id="TST00003.1"
+                     /translation="MSDTLKVVVLDDQRQVVLQRLRDLLGQETPVVLVDLPDGNA"
+     CDS             820..950
+                     /gene="tnpA"
+                     /locus_tag="TST_0004"
+                     /pseudo
+                     /note="truncated transposase pseudogene"
+     CDS             410..469
+                     /gene="orfX"
+                     /locus_tag="TST_0005"
+                     /product="hypothetical protein"
+                     /transl_table=11
+                     /protein_id="TST00005.1"
+ORIGIN
+        1 atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc
+       61 atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc
+      121 atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc
+      181 atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc
+      241 atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc
+      301 atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc
+      361 atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc
+      421 atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc
+      481 atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc
+      541 atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc
+      601 atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc
+      661 atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc
+      721 atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc
+      781 atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc
+      841 atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc
+      901 atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc
+      961 atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc
+     1021 atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc
+     1081 atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc
+     1141 atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc atgcatgcat gcatgcatgc
+//

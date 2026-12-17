@@ -1,0 +1,44 @@
+# Python & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Raw/downloaded large data caches (re-fetched via 01_fetch_plasmids.py / 02_screen_genes.py)
+data/raw/
+data/ref/
+*.gbk
+*.faa
+*.fna
+*.msh
+*.dmnd
+*.tar.gz
+*.zip
+*.bz2
+
+# Keep metadata CSVs, test fixtures, and directory markers
+!data/metadata/.gitkeep
+!data/raw/.gitkeep
+!data/ref/.gitkeep
+!results/.gitkeep
+!tests/fixtures/*.gbk
+
+# Snakemake & LaTeX build artifacts
+.snakemake/
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz

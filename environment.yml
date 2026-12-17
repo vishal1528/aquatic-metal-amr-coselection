@@ -1,0 +1,41 @@
+name: aquatic-metal-amr-coselection
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - python=3.11
+  - biopython=1.85
+  - pandas=2.2.3
+  - numpy=2.2.3
+  - scipy=1.15.2
+  - statsmodels=0.14.4
+  - scikit-learn=1.6.1
+  - matplotlib=3.10.1
+  - seaborn=0.13.2
+  - pyyaml=6.0.2
+  - requests=2.32.3
+  - tqdm=4.67.1
+  - pycountry=24.6.1
+  - snakemake-minimal=8.27.1
+  - blast=2.16.0
+  - diamond=2.1.11
+  - mafft=7.526
+  - iqtree=2.4.0
+  - trimal=1.5.0
+  - mash=2.3
+  - sourmash=4.8.14
+  - ncbi-amrfinderplus=4.0.19
+  - tectonic=0.15.0
+  - pytest=8.3.5
+  - pytest-cov=6.0.0
+  - hypothesis=6.127.0
+  - ruff=0.9.6
+  - black=25.1.0
+  - mypy=1.15.0
+  - pip
+  - pip:
+      - pygenomeviz==1.7.0
+      - pyhmmer==0.12.3
+      - types-PyYAML
+      - types-requests

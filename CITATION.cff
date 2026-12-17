@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "aquatic-metal-amr-coselection: Plasmid-borne co-selection of metal resistance, antibiotic resistance, and intI1 across polluted aquatic and baseline environments"
+message: "If you use this software or workflow, please cite it using these metadata."
+type: software
+version: 1.0.0
+date-released: 2026-12-17
+license: MIT
+repository-code: "https://github.com/example/aquatic-metal-amr-coselection"
+keywords:
+  - antimicrobial-resistance
+  - heavy-metal-resistance
+  - co-selection
+  - plasmids
+  - class-1-integron
+  - one-health
+  - wastewater
+  - ecotoxicology
+authors:
+  - family-names: "Research Team"
+    given-names: "Aquatic AMR Genomics"
