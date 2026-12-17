@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-17T17:35:36Z",
+  "generated_utc": "2026-12-17T19:40:35Z",
   "plsdb_release_version": "2024_05_31_v2",
   "plsdb_figshare_doi": "10.6084/m9.figshare.27252609.v2",
   "random_seed": 20250531,
@@ -144,6 +144,26 @@
     "Latin America & Caribbean": 6,
     "South Asia": 6,
     "Middle East & Central Asia": 2
+  },
+  "counts_by_region_and_group": {
+    "Antarctica::Group_A_Polluted_Aquatic_Wastewater": 0,
+    "Antarctica::Group_B_Baseline": 7,
+    "East Asia::Group_A_Polluted_Aquatic_Wastewater": 153,
+    "East Asia::Group_B_Baseline": 90,
+    "Europe::Group_A_Polluted_Aquatic_Wastewater": 77,
+    "Europe::Group_B_Baseline": 79,
+    "Latin America & Caribbean::Group_A_Polluted_Aquatic_Wastewater": 0,
+    "Latin America & Caribbean::Group_B_Baseline": 6,
+    "Middle East & Central Asia::Group_A_Polluted_Aquatic_Wastewater": 1,
+    "Middle East & Central Asia::Group_B_Baseline": 1,
+    "North America::Group_A_Polluted_Aquatic_Wastewater": 6,
+    "North America::Group_B_Baseline": 30,
+    "Oceania::Group_A_Polluted_Aquatic_Wastewater": 13,
+    "Oceania::Group_B_Baseline": 10,
+    "South Asia::Group_A_Polluted_Aquatic_Wastewater": 0,
+    "South Asia::Group_B_Baseline": 6,
+    "Southeast Asia::Group_A_Polluted_Aquatic_Wastewater": 0,
+    "Southeast Asia::Group_B_Baseline": 21
   },
   "counts_by_country": {
     "China": 177,

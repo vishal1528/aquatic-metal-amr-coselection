@@ -1,0 +1,25 @@
+covariate,level,type,group_a_value,group_b_value,smd,abs_smd
+length_bp,mean,continuous,82154.94,76915.904,0.0488,0.0488
+log10_length_bp,mean,continuous,4.5116,4.535,-0.0363,0.0363
+gc_pct,mean,continuous,45.4437,45.2304,0.0268,0.0268
+host_family,Enterobacteriaceae,categorical_prop,0.452,0.452,0.0,0.0
+host_family,Moraxellaceae,categorical_prop,0.428,0.428,0.0,0.0
+host_family,Pseudomonadaceae,categorical_prop,0.12,0.12,0.0,0.0
+size_bin,10-50kb,categorical_prop,0.244,0.244,0.0,0.0
+size_bin,100-200kb,categorical_prop,0.2,0.2,0.0,0.0
+size_bin,50-100kb,categorical_prop,0.188,0.188,0.0,0.0
+size_bin,<10kb,categorical_prop,0.276,0.276,0.0,0.0
+size_bin,>=200kb,categorical_prop,0.092,0.092,0.0,0.0
+year_bin,2011-2015,categorical_prop,0.04,0.128,-0.3213,0.3213
+year_bin,2016-2020,categorical_prop,0.748,0.36,0.8478,0.8478
+year_bin,<=2010,categorical_prop,0.012,0.132,-0.4773,0.4773
+year_bin,>=2021,categorical_prop,0.2,0.38,-0.4047,0.4047
+region,Antarctica,categorical_prop,0.0,0.028,-0.24,0.24
+region,East Asia,categorical_prop,0.612,0.36,0.521,0.521
+region,Europe,categorical_prop,0.308,0.316,-0.0173,0.0173
+region,Latin America & Caribbean,categorical_prop,0.0,0.024,-0.2218,0.2218
+region,Middle East & Central Asia,categorical_prop,0.004,0.004,0.0,0.0
+region,North America,categorical_prop,0.024,0.12,-0.378,0.378
+region,Oceania,categorical_prop,0.052,0.04,0.0573,0.0573
+region,South Asia,categorical_prop,0.0,0.024,-0.2218,0.2218
+region,Southeast Asia,categorical_prop,0.0,0.084,-0.4283,0.4283

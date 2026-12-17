@@ -38,6 +38,10 @@ TRANSPOSASE_PRODUCT_RE = re.compile(
     r"transposase|insertion\s+element|\bis\d+\b|resolvase|recombinase|integrase|\btnpa\b|\btnpb\b|\bistb\b",
     re.IGNORECASE,
 )
+RELAXASE_PRODUCT_RE = re.compile(
+    r"\brelaxase\b|relaxosome|\btrai\b|\bmob[a-z0-9]*\b|\bnikb\b|\bvird2\b",
+    re.IGNORECASE,
+)
 
 
 def _circular_in_arc(pos: float, start_bp: float, end_bp: float, length_bp: int) -> bool:
@@ -206,23 +210,78 @@ def _derive_integron_and_tn21(
     }
 
 
-def _count_gbk_transposase_cds(df_selected: pd.DataFrame) -> dict[str, int]:
-    """Count annotated transposase/IS/resolvase CDS per plasmid from cached GenBank records."""
+def _extract_gbk_synteny_features(
+    df_selected: pd.DataFrame,
+) -> tuple[dict[str, int], list[dict[str, Any]]]:
+    """Count transposase CDS and extract relaxase/transposase coordinates from cached GenBank records."""
     counts: dict[str, int] = {}
+    feat_rows: list[dict[str, Any]] = []
     for _, row in df_selected.iterrows():
         acc = str(row["plasmid_accession"])
+        length_bp = int(row["length_bp"])
         gbk_path = resolve_path(str(row["gbk_path"]))
         rec = next(cast(Any, SeqIO).parse(str(gbk_path), "genbank"))
-        n = 0
+        n_tnp = 0
         for feat in rec.features:
             if feat.type != "CDS":
                 continue
             prod = " ".join(feat.qualifiers.get("product", [])).strip()
             gene = " ".join(feat.qualifiers.get("gene", [])).strip()
-            if TRANSPOSASE_PRODUCT_RE.search(f"{gene} {prod}"):
-                n += 1
-        counts[acc] = n
-    return counts
+            combined = f"{gene} {prod}".strip()
+            is_relax = bool(RELAXASE_PRODUCT_RE.search(combined))
+            is_tnp = bool(TRANSPOSASE_PRODUCT_RE.search(combined))
+            if is_tnp:
+                n_tnp += 1
+            if not (is_relax or is_tnp):
+                continue
+
+            parts = list(getattr(feat.location, "parts", [feat.location]))
+            starts = [int(p.start) for p in parts]
+            ends = [int(p.end) for p in parts]
+            spans_origin = len(parts) > 1 and (max(ends) - min(starts) > length_bp // 2)
+            if spans_origin:
+                start_bp = int(parts[0].start)
+                end_bp = int(parts[-1].end)
+                span_len = (length_bp - start_bp) + end_bp
+                midpoint_bp = (start_bp + span_len / 2.0) % length_bp
+            else:
+                start_bp = min(starts)
+                end_bp = max(ends)
+                midpoint_bp = (start_bp + end_bp) / 2.0
+            strand_val = "+" if getattr(feat.location, "strand", 1) != -1 else "-"
+            label = gene if gene else prod[:36]
+            if is_relax:
+                feat_rows.append(
+                    {
+                        "plasmid_accession": acc,
+                        "plasmid_length_bp": length_bp,
+                        "feature_class": "RELAXASE",
+                        "feature_label": label,
+                        "start_bp": start_bp,
+                        "end_bp": end_bp,
+                        "midpoint_bp": round(midpoint_bp, 1),
+                        "strand": strand_val,
+                        "spans_origin": spans_origin,
+                        "source": "genbank_cds",
+                    }
+                )
+            elif is_tnp:
+                feat_rows.append(
+                    {
+                        "plasmid_accession": acc,
+                        "plasmid_length_bp": length_bp,
+                        "feature_class": "TRANSPOSASE",
+                        "feature_label": label,
+                        "start_bp": start_bp,
+                        "end_bp": end_bp,
+                        "midpoint_bp": round(midpoint_bp, 1),
+                        "strand": strand_val,
+                        "spans_origin": spans_origin,
+                        "source": "genbank_cds",
+                    }
+                )
+        counts[acc] = n_tnp
+    return counts, feat_rows
 
 
 def run_phase2b_context(config_path: Path) -> dict[str, Any]:
@@ -338,7 +397,42 @@ def run_phase2b_context(config_path: Path) -> dict[str, Any]:
             is_parsed, overlap_frac=float(scr_cfg.get("locus_overlap_dedup_frac", 0.50))
         )
 
-    tnp_counts = _count_gbk_transposase_cds(df_selected)
+    tnp_counts, gbk_feat_rows = _extract_gbk_synteny_features(df_selected)
+    synteny_rows: list[dict[str, Any]] = list(gbk_feat_rows)
+    if not is_dedup.empty:
+        len_lookup = dict(
+            zip(df_selected["plasmid_accession"], df_selected["length_bp"], strict=True)
+        )
+        for _, is_r in is_dedup.iterrows():
+            acc_i = str(is_r["plasmid_accession"])
+            synteny_rows.append(
+                {
+                    "plasmid_accession": acc_i,
+                    "plasmid_length_bp": int(len_lookup.get(acc_i, 0)),
+                    "feature_class": "IS",
+                    "feature_label": _parse_isfinder_family(str(is_r["sseqid"])),
+                    "start_bp": int(is_r["start_bp"]),
+                    "end_bp": int(is_r["end_bp"]),
+                    "midpoint_bp": round(float(is_r["midpoint_bp"]), 1),
+                    "strand": str(is_r["strand"]),
+                    "spans_origin": bool(is_r["spans_origin"]),
+                    "source": "isfinder_blastx",
+                }
+            )
+    syn_path = results_dir / "plasmid_synteny_features.csv"
+    syn_cols = [
+        "plasmid_accession",
+        "plasmid_length_bp",
+        "feature_class",
+        "feature_label",
+        "start_bp",
+        "end_bp",
+        "midpoint_bp",
+        "strand",
+        "spans_origin",
+        "source",
+    ]
+    pd.DataFrame(synteny_rows, columns=syn_cols).to_csv(syn_path, index=False)
 
     # 3. Assemble per-plasmid context rows
     rows: list[dict[str, Any]] = []
@@ -447,6 +541,8 @@ def run_phase2b_context(config_path: Path) -> dict[str, Any]:
             "outputs": {
                 "plasmid_context_csv": str(ctx_path),
                 "plasmid_context_sha256": sha256_file(ctx_path),
+                "plasmid_synteny_features_csv": str(syn_path),
+                "plasmid_synteny_features_sha256": sha256_file(syn_path),
             },
         },
     )

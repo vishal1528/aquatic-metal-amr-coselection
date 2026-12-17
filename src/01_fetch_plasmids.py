@@ -951,6 +951,7 @@ def run_phase1(
         group_b_label=grp_b_label,
     )
     balance_df.to_csv(meta_dir / "balance_table.csv", index=False)
+    balance_df.to_csv(results_dir / "balance_table.csv", index=False)
 
     max_smd_warn = float(match_cfg["max_smd_warning"])
     for _, brow in balance_df.iterrows():
@@ -993,6 +994,13 @@ def run_phase1(
             "cds_q75": float(sub["cds_extracted"].quantile(0.75)) if not sub.empty else 0.0,
         }
 
+    region_group_counts: dict[str, int] = {}
+    for reg in sorted(region_counts.keys()):
+        for grp in (grp_a_label, grp_b_label):
+            region_group_counts[f"{reg}::{grp}"] = int(
+                ((df_final["region"] == reg) & (df_final["isolation_group"] == grp)).sum()
+            )
+
     summary: dict[str, Any] = {
         "generated_utc": utc_now_iso(),
         "plsdb_release_version": cfg["plsdb"]["release_version"],
@@ -1021,6 +1029,7 @@ def run_phase1(
         "group_distributions": group_dists,
         "counts_by_family": df_final["host_family"].value_counts().to_dict(),
         "counts_by_region": region_counts,
+        "counts_by_region_and_group": region_group_counts,
         "counts_by_country": df_final["country"].value_counts().to_dict(),
         "counts_by_ontology_category": (
             df_final["isolation_group"] + "::" + df_final["ontology_category"]
@@ -1056,6 +1065,7 @@ def run_phase1(
                 "plasmids_selected": str(meta_dir / "plasmids_selected.csv"),
                 "plasmids_selected_sha256": sha256_file(meta_dir / "plasmids_selected.csv"),
                 "balance_table": str(meta_dir / "balance_table.csv"),
+                "balance_table_results": str(results_dir / "balance_table.csv"),
                 "isolation_audit": str(meta_dir / "isolation_audit.csv"),
                 "phase1_summary": str(summary_path),
                 "phase1_report": str(report_path),

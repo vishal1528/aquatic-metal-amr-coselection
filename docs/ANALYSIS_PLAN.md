@@ -204,5 +204,14 @@ Finalized **prior to writing or executing `03_coselection.py` or inspecting any 
 4. **Descriptive Group Effects (Group A Wastewater vs. Group B Baseline, Exploratory)**:
    - Compare `Group_A_Polluted_Aquatic_Wastewater` vs. `Group_B_Baseline` on `has_arg_primary` and `has_inti1` via crude Fisher exact and Firth regression adjusted for `host_family + log2_length_c + region_collapsed + year_bin`.
 
+---
+
+### Addendum 4 — 2026-12-18 (Phase 5 Data Export Additions; No Statistical Changes)
+
+1. **`results/balance_table.csv` & `counts_by_region_and_group` (`01_fetch_plasmids.py`)**:
+   - Mirror `balance_table.csv` into `results/balance_table.csv` and serialize explicit `region::group` counts (including `South Asia::Group_A_Polluted_Aquatic_Wastewater = 0`) into `results/phase1_summary.json` so Phase 5 figures and manuscript numbers read strictly from `results/`.
+2. **`results/plasmid_synteny_features.csv` (`02b_mobility_context.py`)**:
+   - Export deduplicated ISfinder coordinates (`IS`) alongside cached GenBank relaxase (`RELAXASE`) and transposase (`TRANSPOSASE`) CDS coordinates/strands for linear synteny map rendering (`Fig 6`). No thresholds, cohort memberships, or statistical tests are modified.
+
 
 
