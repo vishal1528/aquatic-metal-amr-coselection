@@ -575,13 +575,13 @@ def build_phase2_report(
     if conc:
         lines.extend(
             [
-                "## 3. Concordance with PLSDB amr.tsv (Same-Catalog Concordance)",
+                "## 3. Concordance with PLSDB amr.tsv",
                 "",
-                f"- **Note**: {conc.get('label', 'same-catalog concordance')}",
+                f"- **Note**: {conc.get('label', 'ARG same-catalog / MRG cross-catalog concordance (DB version mismatch)')}",
                 f"- **PLSDB AMRFinderPlus cutoffs**: {conc.get('plsdb_amrfinder_cutoffs', '')}",
                 "",
-                "| Comparison | Class | Both+ | Ours Only | PLSDB Only | Both- | Agreement | Cohen's kappa |",
-                "|---|---|---:|---:|---:|---:|---:|---:|",
+                "| Comparison | Class | Concordance Scope | Both+ | Ours Only | PLSDB Only | Both- | Agreement | Cohen's kappa |",
+                "|---|---|---|---:|---:|---:|---:|---:|---:|",
             ]
         )
         for mode_lbl, block in [
@@ -592,8 +592,13 @@ def build_phase2_report(
             ),
         ]:
             for gcls, stats_d in block.items():
+                scope = (
+                    "Same-catalog (DB version mismatch)"
+                    if gcls == "ARG"
+                    else "Cross-catalog (BacMet2 vs AMRFinderPlus metal)"
+                )
                 lines.append(
-                    f"| {mode_lbl} | {gcls} | {stats_d['both_pos']} | {stats_d['b_only']} | "
+                    f"| {mode_lbl} | {gcls} | {scope} | {stats_d['both_pos']} | {stats_d['b_only']} | "
                     f"{stats_d['a_only']} | {stats_d['both_neg']} | {stats_d['agreement']} | {stats_d['kappa']} |"
                 )
         lines.append("")

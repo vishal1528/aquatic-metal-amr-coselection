@@ -219,7 +219,7 @@
     "pseudogene;origin_spanning": 1
   },
   "concordance_vs_plsdb_amrfinder": {
-    "label": "same-catalog concordance (DIAMOND blastx vs PLSDB AMRFinderPlus v3.12.8 / DB 2024-01-31.1)",
+    "label": "ARG: same-catalog (AMRFinderPlus DB 2026-10-29.1 vs PLSDB AMRFinderPlus v3.12.8 / DB 2024-01-31.1, version mismatch); MRG: cross-catalog (BacMet2 vs PLSDB AMRFinderPlus metal DB 2024-01-31.1)",
     "plsdb_amrfinder_cutoffs": "identity >= 95%, coverage >= 90%",
     "per_class_primary_80_70": {
       "ARG": {
@@ -260,7 +260,9 @@
         "agreement": 0.998,
         "kappa": 0.9914
       }
-    }
+    },
+    "arg_concordance_type": "same-catalog concordance (DB version mismatch: 2026-10-29.1 vs 2024-01-31.1)",
+    "mrg_concordance_type": "cross-catalog concordance (BacMet2_EXP vs AMRFinderPlus metal DB 2024-01-31.1)"
   },
   "concordance_blastx_vs_blastp": {
     "MRG": {

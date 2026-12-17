@@ -26,6 +26,7 @@ tools:
   sourmash: null
   trimal: null
   pdflatex: null
+  rscript: null
   local_search_dirs:
     - "%LOCALAPPDATA%/bio_tools/iqtree2/iqtree-2.4.0-Windows/bin"
     - "%LOCALAPPDATA%/bio_tools/mafft/mafft-win"
@@ -34,6 +35,8 @@ tools:
     - "%LOCALAPPDATA%/bio_tools/diamond"
     - "%LOCALAPPDATA%/Programs/MiKTeX/miktex/bin/x64"
     - "C:/Program Files/MiKTeX/miktex/bin/x64"
+    - "C:/Program Files/R/R-4.6.2/bin/x64"
+    - "C:/Program Files/R/R-4.6.2/bin"
 
 plsdb:
   release_version: "2024_05_31_v2"
@@ -166,12 +169,46 @@ context:
 statistics:
   alpha: 0.05
   fdr_method: "fdr_bh"
+  primary_multiplicity_method: "holm"
   min_expected_cell_for_inference: 1.0
+  matrix_min_carriers_per_class: 5
   linkage_window_kb: 10.0
+  locus_collapse_window_kb: 5.0
   n_permutations: 10000
   n_bootstrap: 2000
   top_clusters_exclude_sensitivity: 5
+  per_country_cap_sensitivity: 30
   power_target: 0.80
+  excluded_biocide_drug_classes:
+    - "QUATERNARY_AMMONIUM"
+  excluded_biocide_symbol_prefixes:
+    - "qac"
+  integron_structural_arg_symbols:
+    - "sul1"
+    - "qacEdelta1"
+    - "qacE"
+    - "qacL"
+  region_collapse:
+    "East Asia": "East Asia"
+    "Europe": "Europe"
+  region_default: "Other"
+  metal_class_collapse:
+    "As": "As"
+    "As/Sb": "As"
+    "As/Bi/Sb": "As"
+    "Hg": "Hg"
+    "Ag": "Cu/Ag"
+    "Cu": "Cu/Ag"
+    "Ag/Cu": "Cu/Ag"
+    "Te": "Te"
+    "Ni": "Ni/Co"
+    "Co/Ni": "Ni/Co"
+    "Co/Fe/Ni": "Ni/Co"
+    "Fe/Mn": "other"
+    "Cr": "other"
+    "Sn": "other"
+    "Au": "other"
+  metal_class_default: "other"
 
 phylogeny:
   primary_gene: "merA"

@@ -437,7 +437,9 @@ def _compute_plsdb_concordance(
     amr_sub["mapped_class"] = amr_sub.apply(_classify_plsdb_row, axis=1)
 
     results: dict[str, Any] = {
-        "label": "same-catalog concordance (DIAMOND blastx vs PLSDB AMRFinderPlus v3.12.8 / DB 2024-01-31.1)",
+        "label": "ARG: same-catalog (AMRFinderPlus DB 2026-10-29.1 vs PLSDB AMRFinderPlus v3.12.8 / DB 2024-01-31.1, version mismatch); MRG: cross-catalog (BacMet2 vs PLSDB AMRFinderPlus metal DB 2024-01-31.1)",
+        "arg_concordance_type": "same-catalog concordance (DB version mismatch: 2026-10-29.1 vs 2024-01-31.1)",
+        "mrg_concordance_type": "cross-catalog concordance (BacMet2_EXP vs AMRFinderPlus metal DB 2024-01-31.1)",
         "plsdb_amrfinder_cutoffs": "identity >= 95%, coverage >= 90%",
         "per_class_primary_80_70": {},
         "per_class_matched_cutoff_95_90": {},

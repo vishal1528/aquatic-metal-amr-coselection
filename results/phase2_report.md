@@ -1,6 +1,6 @@
 # Phase 2 Report: Resistance Gene Screening, Concordance, and Plasmid Mobility Context
 
-- **Generated (UTC)**: 2026-12-17T18:48:49Z
+- **Generated (UTC)**: 2026-12-17T18:58:01Z
 - **Primary screen**: DIAMOND blastx on circular-padded .fna
 - **Sensitivity screen**: DIAMOND blastp on GenBank-annotated CDS .faa
 - **Total primary blastx hits**: 1456 (blastp CDS sensitivity: 1458)
@@ -96,17 +96,17 @@
 | MRG | arsD | 13 | 10 | 23 |
 | MRG | arsA | 13 | 10 | 23 |
 
-## 3. Concordance with PLSDB amr.tsv (Same-Catalog Concordance)
+## 3. Concordance with PLSDB amr.tsv
 
-- **Note**: same-catalog concordance (DIAMOND blastx vs PLSDB AMRFinderPlus v3.12.8 / DB 2024-01-31.1)
+- **Note**: ARG: same-catalog (AMRFinderPlus DB 2026-10-29.1 vs PLSDB AMRFinderPlus v3.12.8 / DB 2024-01-31.1, version mismatch); MRG: cross-catalog (BacMet2 vs PLSDB AMRFinderPlus metal DB 2024-01-31.1)
 - **PLSDB AMRFinderPlus cutoffs**: identity >= 95%, coverage >= 90%
 
-| Comparison | Class | Both+ | Ours Only | PLSDB Only | Both- | Agreement | Cohen's kappa |
-|---|---|---:|---:|---:|---:|---:|---:|
-| Primary (80%/70%) vs PLSDB (95%/90%) | ARG | 103 | 6 | 2 | 389 | 0.984 | 0.9524 |
-| Primary (80%/70%) vs PLSDB (95%/90%) | MRG | 68 | 21 | 0 | 411 | 0.958 | 0.8419 |
-| Matched cutoff (95%/90%) vs PLSDB (95%/90%) | ARG | 103 | 3 | 2 | 392 | 0.99 | 0.97 |
-| Matched cutoff (95%/90%) vs PLSDB (95%/90%) | MRG | 67 | 0 | 1 | 432 | 0.998 | 0.9914 |
+| Comparison | Class | Concordance Scope | Both+ | Ours Only | PLSDB Only | Both- | Agreement | Cohen's kappa |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| Primary (80%/70%) vs PLSDB (95%/90%) | ARG | Same-catalog (DB version mismatch) | 103 | 6 | 2 | 389 | 0.984 | 0.9524 |
+| Primary (80%/70%) vs PLSDB (95%/90%) | MRG | Cross-catalog (BacMet2 vs AMRFinderPlus metal) | 68 | 21 | 0 | 411 | 0.958 | 0.8419 |
+| Matched cutoff (95%/90%) vs PLSDB (95%/90%) | ARG | Same-catalog (DB version mismatch) | 103 | 3 | 2 | 392 | 0.99 | 0.97 |
+| Matched cutoff (95%/90%) vs PLSDB (95%/90%) | MRG | Cross-catalog (BacMet2 vs AMRFinderPlus metal) | 67 | 0 | 1 | 432 | 0.998 | 0.9914 |
 
 ### Primary circular blastx vs. Annotated CDS blastp Sensitivity
 

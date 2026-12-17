@@ -1,5 +1,5 @@
 {
-  "last_updated_utc": "2026-12-17T18:48:49Z",
+  "last_updated_utc": "2026-12-17T18:58:01Z",
   "phase1": {
     "timestamp_utc": "2026-12-17T17:35:36Z",
     "tools": {
@@ -630,7 +630,7 @@
     }
   },
   "phase2b_context": {
-    "timestamp_utc": "2026-12-17T18:48:49Z",
+    "timestamp_utc": "2026-12-17T18:58:01Z",
     "is_annotation_method": "ISfinder_DIAMOND_blastx",
     "isfinder_command_template": [
       "C:\\Users\\Acer\\AppData\\Local\\bio_tools\\diamond\\diamond.exe",

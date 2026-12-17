@@ -137,3 +137,43 @@ Prior to executing cohort-wide Phase 2 screening, positive-control benchmarking 
 - **Positive-control verification**: On `AF071413.3` + `U12338.3`, this configuration recovered `22/22` loci and `14/14` unique gene symbols (`intI1`, `qacEdelta1`, `sul1`, `aadA1`, `aadA2`, `aac_3_-Ia`, `cmlA1`, `merA`, `merC`, `merD`, `merE`, `merP`, `merR`, `merT`) matching exhaustive `--max-target-seqs 0` in `1.63 s` (and `7.82 s` vs `242.62 s` on the 10-plasmid runtime benchmark, a 31x speedup).
 - **Integrity**: No cohort-level or group-level screening data were inspected when choosing these parameters.
 
+---
+
+### Addendum 2 — 2026-12-18 (Pre-Phase-3 Fixed Definitions, Multiplicity, & Sensitivity Rules)
+
+Finalized **prior to writing or executing `03_coselection.py` or inspecting any Phase 3 inferential test or gene-level group association**:
+
+1. **Outcome & Predictor Definitions (Locked in `config/config.yaml`)**:
+   - **Primary ARG definition**: AMRFinderPlus ARG hits **excluding** `qacE`, `qacEdelta1`, `qacL`, and other biocide-only / `QUATERNARY_AMMONIUM` (`qac*`) genes (`excluded_biocide_drug_classes: ["QUATERNARY_AMMONIUM"]`, `excluded_biocide_symbol_prefixes: ["qac"]`). Sensitivity analyses re-evaluate H1–H3 with biocide/QAC genes included.
+   - **H3 (`intI1` vs. dual MRG+ARG carriage)**: Two pre-registered endpoints reported side-by-side:
+     - **H3a (partly circular — flagged)**: `intI1` presence vs. dual carriage (`MRG >= 1 AND primary_ARG >= 1`). Explicitly flagged as partly circular because class 1 integrons structurally co-carry integron-associated resistance cassettes.
+     - **H3b (primary non-integron ARG endpoint)**: `intI1` presence vs. dual carriage restricted strictly to **non-integron ARGs** (`MRG >= 1 AND non_integron_ARG >= 1`), excluding `sul1`, `qacEdelta1`/`qac*`, AND any ARG whose symbol matches `integron_cassette_args` or whose circular midpoint lies along the shorter `intI1`–3'-CS arc on plasmids with `complete_intI1_3cs` or `partial_intI1_sul1_or_qac`.
+   - **Collapsed Metal Classes & Matrix Eligibility**:
+     - MRG `metal_or_drug_class` values map via `statistics.metal_class_collapse` in `config/config.yaml` to six primary groups: `As` (`As`, `As/Sb`, `As/Bi/Sb`), `Hg` (`Hg`), `Cu/Ag` (`Ag`, `Cu`, `Ag/Cu`), `Te` (`Te`), `Ni/Co` (`Ni`, `Co/Ni`, `Co/Fe/Ni`), and `other` (`Fe/Mn`, `Cr`, `Sn`, `Au`).
+     - In the pairwise collapsed metal-class × primary antibiotic-class Fisher matrix, hypothesis testing and BH-FDR adjustment are restricted strictly to pairs where **both classes have `>= 5` carrier plasmids** (and minimum expected cell count `>= 1.0`). All rarer pairs are still output with descriptive 2x2 counts (`tested_for_inference = False`).
+2. **Multiplicity Hierarchy (Explicit Family Sizes `m`)**:
+   - **Confirmatory / Primary Hypotheses Family (Holm–Bonferroni across `H1–H4`, `m = 4`)**:
+     1. **H1**: Adjusted main effect of `primary_ARG` on `MRG` in the Firth/Jeffreys multivariable model (Likelihood-Ratio / Penalized Wald p-value).
+     2. **H2** (pre-specified in the H1–H4 Holm family while explicitly labelled exploratory): `primary_ARG × group` interaction term on `MRG` in the Firth/Jeffreys interaction model, with exact post-hoc / achieved interaction power reported.
+     3. **H3b**: Two-sided Fisher's exact test of `intI1` vs. non-integron dual carriage (`MRG >= 1 AND non_integron_ARG >= 1`). (`H3a` partly circular Fisher test reported alongside.)
+     4. **H4 (median proximity, Null 1)**: Locus-collapsed (`<= 5 kb`), gene-length-preserving non-overlapping circular permutation p-value (`N = 10,000`, `seed = 20250531`) for observed median per-plasmid minimum MRG–ARG distance (`obs_median_min_d_kb`). (We also compute Holm with `m = 3` excluding exploratory H2 in metadata for transparency.)
+   - **Exploratory & Sensitivity Families (Benjamini–Hochberg `fdr_bh`, explicitly labelled exploratory, exact `m` stated per family)**:
+     - **Pairwise matrix family**: all eligible (`>= 5` carriers in both classes) metal-class × antibiotic-class Fisher tests (`m = number of eligible pairs`).
+     - **H4 secondary metrics/nulls family**: `< 10 kb` co-selection cassette fraction under Null 1, plus `median_min_d_kb` and `< 10 kb` fraction under Null 2 (CDS-start placement), and edge-to-edge/Tn21 sensitivity H4 variants (`m` explicitly logged).
+     - **Sensitivity family (`results/sensitivity.csv`)**: threshold grid (`id 70/80/90%`, `scov 50/70/90%`), biocide-included ARG variant, `intI1` exclusion, top-5 Mash/MOB cluster exclusion, per-country cap (`max_per_country = 30`), GEE/cluster-robust SEs (`mob_primary_cluster_id`), leave-one-country-out and leave-one-family-out jackknifes (`m` explicitly logged).
+3. **Multivariable Regression Covariates, Firth Validation, & EPV**:
+   - Geographic region collapsed per config to 3 levels (`East Asia`, `Europe`, `Other`) while retaining all 4 `year_bin` levels (`<=2010`, `2011-2015`, `2016-2020`, `>=2021`), 3 `host_family` levels, 3 `predicted_mobility` levels (`non-mobilizable`, `mobilizable`, `conjugative`), and centered `log10(plasmid_length_bp)`.
+   - Both additive (`H1`: `MRG ~ ARG + group + log10_len_c + host_family + year_bin + region + mobility`) and interaction (`H2`: `+ ARG:group`) models are fit with Firth/Jeffreys-penalized logistic regression via R `logistf` (`Rscript`) when available AND/OR a Python Jeffreys-prior Newton-Raphson + profile penalized likelihood CI solver validated directly against R `logistf` on the real dataset (logging maximum coefficient / SE / p-value discrepancy). Events-per-variable (`EPV = events / predictor_df`) is reported for every model.
+   - Cluster-robust / GEE sensitivity (`statsmodels` Binomial GEE with exchangeable correlation within `mob_primary_cluster_id`, Mash ~0.05 / PTU proxy) is additionally reported alongside stratified CMH + Breslow–Day tests across `host_family` (and full covariate strata).
+4. **H4 Circular Locus Collapsing (`<= 5 kb`) & Permutations**:
+   - Prior to computing observed H4 metrics and running permutation nulls (`N = 10,000`, `seed = 20250531`), same-class hits (`MRG` separately; `primary_ARG` separately) within `<= 5.0 kb` circular midpoint distance on a plasmid are collapsed into contiguous genetic loci (single-linkage connected components on the circle, preserving exact circular bounding arc/length/midpoint, including origin-spanning operons). The unit of inference remains the individual plasmid.
+   - **Null 1**: Gene/locus-length-preserving uniform non-overlapping circular placement across length `L`.
+   - **Null 2**: Conservative placement anchored exclusively at annotated CDS start positions (`cds_starts_bp`) on each plasmid.
+   - **Pre-specified H4 sensitivities**: (i) collapsing `Tn21`/`Tn402`-like dual carriers to one representative per `mob_primary_cluster_id` (Mash ~0.05 cluster), (ii) excluding `Tn21`/`Tn402`-like plasmids altogether, and (iii) circular edge-to-edge locus distance (also evaluated against both nulls).
+5. **Non-Selective Reporting Commitment**:
+   - All results—including null findings, p >= 0.05 outcomes, and any opposite-direction interaction or subgroup patterns—will be reported identically with no post-hoc threshold, covariate, or model changes. Any unforeseen execution adjustments will be appended with UTC timestamp to this section.
+6. **Concordance Terminology Clarification (Phase 2 Outputs)**:
+   - Concordance vs. PLSDB `amr.tsv` for **ARGs** is **same-catalog concordance** (AMRFinderPlus reference proteins DB `2026-10-29.1` vs. PLSDB AMRFinderPlus `v3.12.8` / DB `2024-01-31.1`, noting the DB version mismatch).
+   - Concordance vs. PLSDB `amr.tsv` for **MRGs** is **cross-catalog concordance** (BacMet2 experimentally confirmed metal proteins vs. PLSDB AMRFinderPlus `--plus` metal calls / DB `2024-01-31.1`, noting both catalog and DB version mismatch).
+
+
