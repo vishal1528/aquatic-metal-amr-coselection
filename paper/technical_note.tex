@@ -1,0 +1,182 @@
+\documentclass[twocolumn,10pt]{article}
+
+\usepackage[margin=0.52in,columnsep=0.18in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup{font=footnotesize,labelfont=bf,skip=2pt}
+\setlength{\parindent}{0.9em}
+\setlength{\parskip}{0pt}
+\setlength{\textfloatsep}{5pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{5pt plus 2pt minus 2pt}
+\setlength{\floatsep}{4pt plus 1pt minus 1pt}
+\setlength{\dblfloatsep}{4pt plus 1pt minus 1pt}
+\setlength{\bibsep}{1.0pt plus 0.4pt}
+\setlength{\emergencystretch}{2.0em}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\dbltopfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{dbltopnumber}{2}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-6pt plus -1pt minus -1pt}{2.5pt plus 1pt}{\normalfont\normalsize\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-4.5pt plus -1pt minus -1pt}{2pt plus 1pt}{\normalfont\small\bfseries}}
+\makeatother
+
+\input{macros}
+
+\title{\vspace{-1.6em}\large\textbf{Plasmid Size Explains Confirmatory Metal--Antibiotic Co-Occurrence While \textit{intI1} Associates With Non-Integron Antibiotic Resistance Genes Across \ValNTotal{} Complete Plasmids}}
+
+\author{\small Aquatic Metal--AMR Co-Selection Study Pipeline}
+\date{\vspace{-0.4em}\small December 2026}
+
+\begin{document}
+
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+    \vspace{-1.2em}
+    \begin{abstract}
+    \footnotesize\noindent Heavy metals and class~1 integrons are widely hypothesized to co-select antibiotic resistance genes (ARGs) on mobile elements across wastewater-impacted environments. Using a pre-registered, covariate-matched cohort of \ValNTotal{} complete circular plasmids from PLSDB (\texttt{\ValPlsdbVersion{}}; \ValNA{} wastewater-associated Group~A vs.\ \ValNB{} environmental baseline Group~B), we evaluated global co-occurrence (H1), ecological modification (H2), class~1 integron linkage to non-integron dual carriage (H3b), and circular physical proximity (H4). Under confirmatory Holm--Bonferroni correction ($m=4$), crude MRG--ARG co-occurrence ($\text{OR} = \ValHOneFisherOR{}$, \ValHOneFisherP{}) vanished after adjusting for host family, plasmid length, year, and region (Firth $\text{aOR} = \ValHOneAdjOR{}$, 95\% CI \ValHOneAdjCI{}, \ValHOneAdjP{}, Holm \ValHOneHolmP{}, $\text{EPV} = \ValHOneEPV{}$), whereas plasmid length doubling strongly predicted MRG carriage ($\text{OR} = \ValLadFiveLenOR{}$, \ValLadFiveLenP{}; cannot separate confounding from structural mediation). Pre-registered H3b linkage between \textit{intI1} and non-integron dual carriage persisted ($\text{OR} = \ValHThreeBFisherOR{}$, Holm \ValHThreeBHolmP{}; adjusted $\text{aOR} = \ValHThreeBAdjOR{}$, $\text{EPV} = \ValHThreeBEPV{}$), yet exploratory decomposition revealed that \textit{intI1} associated with non-integron ARGs alone ($\text{aOR} = \ValHThreeBArgAloneAdjOR{}$, \ValHThreeBArgAloneAdjP{}) rather than MRGs alone ($\text{aOR} = \ValHThreeBMrgAloneAdjOR{}$, \ValHThreeBMrgAloneAdjP{}). Circular proximity tests ($n=\ValHFourN{}$ dual carriers; median \ValHFourObsMed{}~kb vs.\ uniform Null~1 \ValHFourNullOneMed{}~kb, Holm \ValHFourHolmP{}), H2 interaction testing (ratio $\text{OR} = \ValHTwoRatioOR{}$, \ValHTwoHolmP{}), and phylogenetic clade permutations for \textit{merA} (\ValMerACladeP{}) and \textit{arsC} (\ValArsCCladeP{}) were all null. Post-hoc group contrasts nevertheless showed strong enrichment of primary ARGs ($\text{aOR} = \ValGrpArgAdjOR{}$, \ValGrpArgAdjP{}) and \textit{intI1} ($\text{aOR} = \ValGrpIntAdjOR{}$, \ValGrpIntAdjP{})---but not MRGs ($\text{aOR} = \ValGrpMrgAdjOR{}$, \ValGrpMrgAdjP{})---in wastewater-associated plasmids.
+    \end{abstract}
+    \vspace{0.4em}
+  \end{@twocolumnfalse}
+]
+\small
+
+\section{Introduction}
+Co-selection of antimicrobial resistance genes (ARGs) by heavy metals via physical plasmid linkage (co-resistance) is an important mechanism linking environmental stress to clinical resistance \cite{baker2006coselection,pal2015coselection,partridge2018mge}. Class~1 integrons (\textit{intI1}) and mercury-resistance transposons such as Tn\textit{21} frequently co-localize with multi-drug resistance cassettes and serve as anthropogenic indicators \cite{liebert1999tn21,gillings2015inti1}. However, cross-sectional surveys risk spurious plasmid-level MRG--ARG associations when larger replicons accumulate diverse accessory loci or when unbalanced host families and geographic surveillance biases confound crude contingency tables \cite{pal2015coselection,galata2019plsdb,molano2025plsdb}.
+
+To evaluate co-selection signals against size confounding, taxonomy, and physical null models, we pre-registered four hypotheses across curated complete plasmids from PLSDB \cite{schmartz2022plsdb,molano2025plsdb}: global MRG--ARG association (H1), ecological modification between wastewater-associated and baseline plasmids (H2, explicitly exploratory for power), \textit{intI1} enrichment among dual carriers carrying non-integron ARGs (H3b), and closer-than-random circular MRG--ARG spacing (H4), paired with post-hoc decomposition analyses.
+
+\section{Methods}
+\subsection{Cohort Curation, Dereplication, and Matching}
+All complete circular bacterial plasmids in PLSDB release \texttt{\ValPlsdbVersion{}} \cite{molano2025plsdb} (\ValFunnelRaw{} records) underwent deterministic filtering for active status (\ValFunnelActive{}), complete circular length (\ValFunnelComplete{}), non-missing source and country metadata (\ValFunnelGeo{}), unambiguous Group~A (wastewater-associated: WWTP, sewage, sludge, or river/sediment) vs.\ Group~B (non-wastewater environmental baseline; \ValFunnelOnto{}), and Gammaproteobacteria target families \textit{Enterobacteriaceae}, \textit{Pseudomonadaceae}, or fallback \textit{Moraxellaceae} (\ValFunnelFam{}; Fig.~1). Mash/sourmash clustering ($k=21$, Jaccard $\ge 0.90$) removed \ValDerepRemoved{} near-duplicates (\ValFunnelDerep{} clusters). Matching on host family and size bin (soft year priority) sampled \ValFunnelMatched{} candidates and retained \ValNTotal{} GenBank-verified records (\ValNA{} Group~A: \ValNWwtp{} WWTP/sewage/sludge [\ValPctWwtp{}] and \ValNRiver{} river/sediment [\ValPctRiver{}]; \ValNB{} Group~B) across \textit{Enterobacteriaceae} (\ValFamEntero{}), \textit{Moraxellaceae} (\ValFamMorax{}), and \textit{Pseudomonadaceae} (\ValFamPseudo{}). Host family and size bin achieved exact balance ($|\text{SMD}|=0.000$), while \texttt{year\_bin} and \texttt{region} retained residual imbalance adjusted via regression (Fig.~S2).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth,height=0.25\textheight,keepaspectratio]{../results/figures/fig4_cohort_overview.pdf}
+  \caption{\textbf{Cohort curation and regional breakdown (Main Fig.~1).} Stepwise filtering from \ValFunnelRaw{} PLSDB records to the matched $n=\ValNTotal{}$ cohort (\ValNA{} wastewater-associated Group~A vs.\ \ValNB{} environmental baseline Group~B) and residual regional imbalance.}
+  \label{fig:cohort}
+\end{figure*}
+
+\subsection{Screening, Mobility Context, and Phylogenies}
+All \ValCdsTotal{} GenBank CDSs (\ValOriginWrap{} origin-wrapping) and circular-padded six-frame translations were screened via DIAMOND \texttt{blastx} \cite{buchfink2021diamond} against BacMet2 experimentally confirmed MRGs \cite{pal2014bacmet}, NCBI AMRFinderPlus ARGs and \textit{intI1}/\textit{qac} markers \cite{feldgarden2019amrfinder,feldgarden2021amrfinderplus}, and ISfinder insertion sequences \cite{siguier2006isfinder} at $\ge 80\%$ identity and $\ge 70\%$ subject coverage (sensitivity grids in Fig.~S1; internal \texttt{blastp} concordance $\kappa = \ValConcBxArgKappa{}$ ARGs, $\ValConcBxMrgKappa{}$ MRGs; PLSDB \texttt{amr.tsv} agreement $\kappa = \ValConcArgKappa{}$ and $\ValConcMrgKappa{}$, Fig.~S4). Mobility and primary clusters were assigned via MOB-suite \cite{robertson2018mobsuite}. A heuristic \texttt{Tn21/Tn402-like} flag marked plasmids with \textit{intI1} $\le 25$~kb from \textit{mer} or complete \textit{intI1}--3'-CS plus IS/transposase. Alignments for \textit{merA} ($n=\ValMerANSeq{}$) and \textit{arsC} ($n=\ValArsCNSeq{}$) used MAFFT \texttt{--auto} \cite{katoh2013mafft} (no \texttt{trimAl}), followed by IQ-TREE2 \cite{minh2020iqtree2} (ModelFinder \cite{kalyaanamoorthy2017modelfinder}, SH-aLRT, 1,000 UFBoot2 replicates \cite{hoang2018ufboot2}) and 10,000 MOB-cluster clade permutations.
+
+\begin{table*}[t]
+  \centering
+  \caption{Nested Firth penalized logistic regression ladder for H1 ($\texttt{has\_mrg} \sim \texttt{has\_arg\_primary}$; $n=\ValNTotal{}$, $89$ MRG events).}
+  \label{tab:ladder}
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    Model Specification & EPV & ARG aOR (95\% CI) & ARG $p$ & Len.\ Doubling OR (95\% CI) & Len.\ $p$ & Pseudo-$R^2$ \\
+    \midrule
+    1. Crude ARG only & \ValLadOneEPV{} & \ValLadOneOR{} (\ValLadOneCI{}) & \ValLadOneP{} & --- & --- & \ValLadOneRtwo{} \\
+    2. + Host family & \ValLadTwoEPV{} & \ValLadTwoOR{} (\ValLadTwoCI{}) & \ValLadTwoP{} & --- & --- & \ValLadTwoRtwo{} \\
+    3. + $\log_2(\text{length\_bp})$ & \ValLadThreeEPV{} & \ValLadThreeOR{} (\ValLadThreeCI{}) & \ValLadThreeP{} & \ValLadThreeLenOR{} (\ValLadThreeLenCI{}) & \ValLadThreeLenP{} & \ValLadThreeRtwo{} \\
+    4. + Host family + $\log_2(\text{length})$ & \ValLadFourEPV{} & \ValLadFourOR{} (\ValLadFourCI{}) & \ValLadFourP{} & \ValLadFourLenOR{} (\ValLadFourLenCI{}) & \ValLadFourLenP{} & \ValLadFourRtwo{} \\
+    5. Full multivariable (H1 primary) & \ValLadFiveEPV{} & \ValLadFiveOR{} (\ValLadFiveCI{}) & \ValLadFiveP{} & \ValLadFiveLenOR{} (\ValLadFiveLenCI{}) & \ValLadFiveLenPRaw{} & \ValLadFiveRtwo{} \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\subsection{Pre-Registration, Addenda 1--5, and Statistics}
+Primary endpoints ($m=4$) controlled family-wise error via Holm--Bonferroni \cite{holm1979simple}; matrix and sensitivity scans controlled FDR via Benjamini--Hochberg ($q < 0.05$) \cite{benjamini1995fdr}. Multivariable models used Firth penalized likelihood \cite{firth1993bias,heinze2002separation} verified against R \texttt{logistf}, reporting events-per-variable (EPV). Five addenda govern provenance: Addenda~1a--b pre-specified \textit{Moraxellaceae} fallback, zero-CDS rescue, and padded \texttt{blastx} pre-screening; Addendum~2 locked non-integron ARG definitions, Firth models, and locus-collapsed H4 distance pre-Phase~3; Addendum~3 added exploratory Phase~3b analyses (ladder, decomposition, matrix robustness, group contrasts); Addendum~4 added figure tables and dual-class relaxase/transposase recording; and Addendum~5 exported \texttt{tn21\_flag\_breakdown.csv}. H4 dual-carrier distances ($n=\ValHFourN{}$) were tested against 10,000 permutations of uniform length-preserving (Null~1) and CDS-start (Null~2) placement.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth,height=0.36\textheight,keepaspectratio]{../results/figures/fig5_h1_ladder_group_effects.pdf}
+  \caption{\textbf{H1 confounding ladder, exploratory group contrasts, and H3b decomposition (Main Fig.~2).} (\textbf{A}) Attenuation of H1 upon length adjustment; (\textbf{B}) exploratory Group~A vs.\ B contrasts; (\textbf{C}) exploratory H3b decomposition (\textit{intI1} vs.\ non-integron ARGs vs.\ MRGs alone; low EPV yields wide CIs).}
+  \label{fig:ladder}
+\end{figure*}
+
+\section{Results}
+\subsection{Confirmatory H1 Ladder and Length Confounding}
+In crude comparison across $n=\ValNTotal{}$ plasmids, MRG carriage associated positively with primary ARG carriage (Fisher $\text{OR} = \ValHOneFisherOR{}$, \ValHOneFisherP{}; Table~\ref{tab:ladder}). Host-family adjustment reduced this to $\text{aOR} = \ValLadTwoOR{}$ (\ValLadTwoPEq{}), and adding $\log_2(\text{length\_bp})$ alone eliminated significance ($\text{aOR} = \ValLadThreeOR{}$, \ValLadThreePEq{}; pseudo-$R^2 = \ValLadThreeRtwo{}$ vs.\ \ValLadOneRtwo{}; Fig.~2A). In the full pre-registered H1 model (host family, $\log_2\text{length}$, region, year bin), primary ARG showed no independent association ($\text{aOR} = \ValHOneAdjOR{}$, 95\% CI \ValHOneAdjCI{}, \ValHOneAdjP{}, Holm \ValHOneHolmP{}, $\text{EPV} = \ValHOneEPV{}$), while length doubling predicted MRG carriage ($\text{OR} = \ValLadFiveLenOR{}$, 95\% CI \ValLadFiveLenCI{}, \ValLadFiveLenP{}). Across all \ValSensTotal{} sensitivity specifications, \ValSensSigBH{} adjusted models reached BH significance (Fig.~S1).
+
+\begin{table}[t]
+  \centering
+  \caption{Confirmatory Holm ($m=4$), H3b decomposition, and exploratory group contrasts.}
+  \label{tab:summary}
+  \scriptsize
+  \setlength{\tabcolsep}{2.2pt}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Analysis & EPV & OR / aOR (95\% CI) & $p$ \\
+    \midrule
+    \multicolumn{4}{@{}l}{\textit{Confirmatory family (Holm $m=4$)$^\dagger$}} \\
+    H1: MRG $\sim$ ARG (full) & \ValHOneEPV{} & \ValHOneAdjOR{} (\ValHOneAdjCI{}) & \ValHOneHolmP{} \\
+    H3b: \textit{intI1} $\sim$ dual & --- & \ValHThreeBFisherOR{} (\ValHThreeBFisherCI{}) & \ValHThreeBHolmP{} \\
+    H4: \ValHFourObsMed{} vs.\ \ValHFourNullOneMed{}~kb & --- & Null~1 median & \ValHFourHolmP{} \\
+    H2 (expl.): ARG$\times$Grp~A & \ValHOneEPV{} & \ValHTwoRatioOR{} (\ValHTwoCI{}) & \ValHTwoHolmP{} \\
+    \midrule
+    \multicolumn{4}{@{}l}{\textit{H3b robustness \& exploratory decomposition}} \\
+    H3b full adjusted & \ValHThreeBEPV{} & \ValHThreeBAdjOR{} (\ValHThreeBAdjCI{}) & \ValHThreeBAdjP{} \\
+    H3b excl.\ Tn\textit{21}-like & \ValHThreeBExclTnEPV{} & \ValHThreeBExclTnAdjOR{} (\ValHThreeBExclTnAdjCI{}) & \ValHThreeBExclTnAdjP{} \\
+    \textit{intI1} $\sim$ non-int.\ ARG & \ValHThreeBArgAloneEPV{} & \ValHThreeBArgAloneAdjOR{} (\ValHThreeBArgAloneAdjCI{}) & \ValHThreeBArgAloneAdjP{} \\
+    \textit{intI1} $\sim$ MRG alone & \ValHThreeBMrgAloneEPV{} & \ValHThreeBMrgAloneAdjOR{} (\ValHThreeBMrgAloneAdjCI{}) & \ValHThreeBMrgAloneAdjP{} \\
+    \midrule
+    \multicolumn{4}{@{}l}{\textit{Exploratory group contrasts (Group A vs.\ B)}} \\
+    Primary ARG & --- & \ValGrpArgAdjOR{} (\ValGrpArgAdjCI{}) & \ValGrpArgAdjP{} \\
+    \textit{intI1} integrase & --- & \ValGrpIntAdjOR{} (\ValGrpIntAdjCI{}) & \ValGrpIntAdjP{} \\
+    MRG carriage & --- & \ValGrpMrgAdjOR{} (\ValGrpMrgAdjCI{}) & \ValGrpMrgAdjP{} \\
+    \bottomrule
+  \end{tabular}
+  \vspace{1pt}
+  {\scriptsize $^\dagger$Confirmatory column shows Holm-adjusted $p$ across $m=4$ endpoints.}
+\end{table}
+
+\subsection{H3b Integron Linkage, Decomposition, and Matrix}
+Pre-registered H3b linkage between \textit{intI1} and dual MRG+non-integron ARG carriage (Fisher $\text{OR} = \ValHThreeBFisherOR{}$, 95\% CI \ValHThreeBFisherCI{}, \ValHThreeBFisherP{}, Holm \ValHThreeBHolmP{}) persisted in multivariable Firth regression ($\text{aOR} = \ValHThreeBAdjOR{}$, \ValHThreeBAdjP{}, $\text{EPV} = \ValHThreeBEPV{}$), when restricting to ARGs $>10$~kb from \textit{intI1} ($n=\ValHThreeBGtTenDual{}$ dual among \ValHThreeBGtTenARG{} non-integron ARG plasmids), and after excluding \ValTnTotal{} heuristic \texttt{Tn21/Tn402-like} flagged plasmids ($\text{aOR} = \ValHThreeBExclTnAdjOR{}$, \ValHThreeBExclTnAdjP{}, $\text{EPV} = \ValHThreeBExclTnEPV{}$). Post-hoc decomposition demonstrated that \textit{intI1} tracked non-integron ARGs alone ($\text{aOR} = \ValHThreeBArgAloneAdjOR{}$, \ValHThreeBArgAloneAdjP{}) rather than MRGs alone (crude $\text{OR} = \ValHThreeBMrgAloneFisherOR{}$; $\text{aOR} = \ValHThreeBMrgAloneAdjOR{}$, \ValHThreeBMrgAloneAdjP{}; Fig.~2C, Table~\ref{tab:summary}). Auditing all \ValTnTotal{} flagged plasmids (\ValTnA{} Group~A, \ValTnB{} Group~B; Fig.~S6) showed \ValTnMer{} \textit{mer}-linked ($\le 25$~kb: \ValTnMerA{} Group~A [\ValTnBothA{} both + \ValTnMerOnlyA{} \textit{mer}-only], \ValTnMerB{} Group~B [\ValTnBothB{} both + \ValTnMerOnlyB{} \textit{mer}-only]) vs.\ \ValTnIntOnly{} integron+IS only (\ValTnIntOnlyA{} Group~A, \ValTnIntOnlyB{} Group~B). In the metal $\times$ drug matrix, \ValMatSigCrude{}/\ValMatM{} crude BH-significant pairs fell to \ValMatSigTn{}/\ValMatMTn{} after Tn\textit{21}-like exclusion and retained \ValMatAdjPos{} positive (Hg $\times$ Aminoglycoside/Sulfonamide) plus \ValMatAdjNeg{} inverse (As, Ni/Co) pairs out of \ValMatSigAdj{}/\ValMatMAdj{} adjusted pairs (Fig.~S5).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\columnwidth,height=0.30\textheight,keepaspectratio]{../results/figures/fig2_h4_spatial_proximity.pdf}
+  \caption{\textbf{H4 spatial proximity vs.\ uniform and CDS-start nulls (Main Fig.~3).} Locus-collapsed circular midpoint distances across $n=\ValHFourN{}$ dual carriers match random placement.}
+  \label{fig:h4}
+\end{figure}
+
+\subsection{H4 Physical Proximity, H2 Interaction, and Clade Nulls}
+Across $n=\ValHFourN{}$ dual-carrier plasmids (Fig.~3), median circular minimum MRG--ARG midpoint distance (\ValHFourObsMed{}~kb; \ValHFourLtTenPct{} $<10$~kb) matched Null~1 (\ValHFourNullOneMed{}~kb, \ValHFourNullOneP{}, Holm \ValHFourHolmP{}) and Null~2 (\ValHFourNullTwoMed{}~kb, \ValHFourNullTwoP{}), as well as edge-to-edge Null~1 (\ValHFourEdgeObsMed{} vs.\ \ValHFourEdgeNullOneMed{}~kb, \ValHFourEdgeNullOneP{}). Excluding flagged Tn\textit{21}-like plasmids raised median spacing to \ValHFourTnExclMed{}~kb ($n=\ValHFourTnExclN{}$). Secondary H2 interaction testing was null (ratio $\text{OR} = \ValHTwoRatioOR{}$, 95\% CI \ValHTwoCI{}, \ValHTwoP{}, Holm \ValHTwoHolmP{}; 80\% power requires $\text{OR} \ge \ValHTwoMinOR{}$). In Phase~4 phylogenies (Fig.~4), catalytic motifs were intact in \ValMerAIntactAll{}/\ValMerANSeq{} \textit{merA} and \ValArsCIntactAll{}/\ValArsCNSeq{} \textit{arsC} sequences, and MOB-cluster clade permutation tests were null (\textit{merA}: \ValMerANClusters{} clusters, \ValMerACladeP{}; \textit{arsC}: \ValArsCNClusters{} clusters, \ValArsCCladeP{}).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.48\textheight,keepaspectratio]{../results/figures/fig3_phylogeny_motifs.pdf}
+  \caption{\textbf{\textit{merA} and \textit{arsC} maximum-likelihood phylogenies and motif summaries (Main Fig.~4).} Collapsed alleles with cluster counts show intermixing of wastewater-associated (Group~A) and environmental baseline (Group~B) plasmids.}
+  \label{fig:phylo}
+\end{figure*}
+
+\subsection{Exploratory Ecological Group Effects}
+Adjusted multivariable contrasts showed higher primary ARG (\ValGrpArgA{}/\ValNA{} vs.\ \ValGrpArgB{}/\ValNB{}; crude $\text{OR} = \ValGrpArgCrudeOR{}$; $\text{aOR} = \ValGrpArgAdjOR{}$, 95\% CI \ValGrpArgAdjCI{}, \ValGrpArgAdjP{}) and \textit{intI1} (\ValGrpIntA{}/\ValNA{} vs.\ \ValGrpIntB{}/\ValNB{}; crude $\text{OR} = \ValGrpIntCrudeOR{}$; $\text{aOR} = \ValGrpIntAdjOR{}$, 95\% CI \ValGrpIntAdjCI{}, \ValGrpIntAdjP{}) carriage in wastewater-associated Group~A plasmids, whereas MRGs were consistent with baseline prevalence (\ValGrpMrgA{}/\ValNA{} vs.\ \ValGrpMrgB{}/\ValNB{}; crude $\text{OR} = \ValGrpMrgCrudeOR{}$; $\text{aOR} = \ValGrpMrgAdjOR{}$, 95\% CI \ValGrpMrgAdjCI{}, \ValGrpMrgAdjP{}; Fig.~2B, Fig.~S3). Conjugative (\ValMobConjA{} vs.\ \ValMobConjB{}) and mobilizable (\ValMobMobA{} vs.\ \ValMobMobB{}) counts were similar across groups.
+
+\section{Discussion}
+Plasmid size is the dominant confounder of plasmid-wide MRG--ARG co-occurrence: larger replicons accommodate more accessory cassettes, reducing crude co-occurrence to null after $\log_2(\text{length})$ adjustment. Because plasmids expand dynamically via mobile elements, observational cross-sectional analyses cannot separate confounding from mediation between size and multi-resistance accumulation \cite{partridge2018mge,pal2015coselection}. Second, pre-registered \textit{intI1} linkage with dual carriage reflects co-clustering of \textit{intI1} alongside non-integron ARGs rather than broad co-selection with MRGs. Third, null physical proximity (H4), null ecological interaction (H2), and intermixed \textit{merA}/\textit{arsC} clades align with baseline persistence of MRGs across environmental plasmids \cite{pal2014bacmet,pal2015coselection} alongside strong selective enrichment of ARGs and \textit{intI1} in wastewater-associated habitats \cite{gillings2015inti1}, with localized mercury--ARG associations explained mainly by \textit{mer}-linked transposons \cite{liebert1999tn21}.
+
+\section{Limitations}
+Ten key limitations apply: (1) Group~A is primarily WWTP/sewage/sludge (\ValPctWwtp{}; \ValPctRiver{} river/sediment) rather than general surface waters; (2) matching covered host family and size bin only, leaving \texttt{region} (East Asia \ValPctEaA{} vs.\ \ValPctEaB{}) and \texttt{year\_bin} (2016--2020 \ValYbSixteenA{} vs.\ \ValYbSixteenB{}) imbalanced; (3) zero South Asian wastewater plasmids survived filtering (\ValSaA{} Group~A vs.\ \ValSaB{} Group~B); (4) Phase~3b ladder, group, and decomposition analyses are post-hoc exploratory and H2 is underpowered ($\text{OR} \ge \ValHTwoMinOR{}$); (5) cross-sectional models cannot separate confounding from mediation for plasmid length; (6) low EPV in H1 (\ValHOneEPV{}) and H3b (\ValHThreeBEPV{}; \ValHThreeBExclTnEPV{} Tn\textit{21}-excl.) yields wide profile CIs; (7) the heuristic \texttt{Tn21/Tn402-like} flag covers \ValTnTotal{} plasmids (\ValTnA{} Group~A, \ValTnB{} Group~B): \ValTnMer{} \textit{mer}-linked (\ValTnMerA{} Group~A [\ValTnBothA{} both + \ValTnMerOnlyA{} \textit{mer}-only], \ValTnMerB{} Group~B [\ValTnBothB{} both + \ValTnMerOnlyB{} \textit{mer}-only]) and \ValTnIntOnly{} integron+IS only (\ValTnIntOnlyA{} Group~A, \ValTnIntOnlyB{} Group~B); (8) \texttt{trimAl} was unavailable; (9) sequence homology predicts determinants, not phenotypic MICs; and (10) \texttt{blastx} vs.\ \texttt{blastp} shares one reference DB as an internal check rather than independent external confirmation.
+
+\section{Data and Code Availability}
+Code, tests, CSV/JSON tables, and the self-contained report (\texttt{docs/index.html}) reside in the repository alongside PLSDB \texttt{\ValPlsdbVersion{}} (\url{https://doi.org/10.6084/m9.figshare.27252609.v2}) and pre-registered documentation (\texttt{docs/ANALYSIS\_PLAN.md}).
+
+{\scriptsize
+\setlength{\bibsep}{0.6pt plus 0.2pt}
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+}
+
+\end{document}
