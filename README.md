@@ -1,7 +1,7 @@
 # aquatic-metal-amr-coselection
 
 [![CI](https://github.com/vishal1528/aquatic-metal-amr-coselection/actions/workflows/ci.yml/badge.svg)](https://github.com/vishal1528/aquatic-metal-amr-coselection/actions/workflows/ci.yml)
-[[https://zenodo.org/badge/DOI/10.5281/zenodo.25394769.svg]](https://doi.org/10.5281/zenodo.25394769)
+<a href="https://doi.org/10.5281/zenodo.25394769"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25394769.svg" alt="DOI"></a>
 [![License: MIT / CC-BY-4.0](https://img.shields.io/badge/License-MIT%20%2F%20CC--BY--4.0-blue.svg)](LICENSE)
 
 Reproducible computational genomics pipeline investigating whether heavy-metal resistance genes (MRGs), antibiotic resistance genes (ARGs), and the class 1 integron integrase marker (`intI1`) are genetically co-selected and spatially clustered on complete circular bacterial plasmids (`n = 500` from `72,556` PLSDB `2024_05_31_v2` records) from wastewater-associated environments (**Group A**: `250` plasmids; `88.0%` WWTP/sewage/sludge [`220`], `12.0%` river/aquatic sediment [`30`]) relative to matched baseline non-wastewater environmental plasmids (**Group B**: `250` plasmids).
