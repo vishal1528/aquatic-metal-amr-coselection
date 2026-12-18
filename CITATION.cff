@@ -6,7 +6,7 @@ version: "1.0.0"
 date-released: "2026-12-18"
 license: "MIT"
 license-url: "https://opensource.org/licenses/MIT"
-repository-code: "https://github.com/vishaanc/aquatic-metal-amr-coselection"
+repository-code: "https://github.com/vishal1528/aquatic-metal-amr-coselection"
 abstract: >-
   Reproducible bioinformatics workflow and pre-registered observational study of 500 covariate-matched
   complete circular Gammaproteobacteria plasmids from PLSDB v2024_05_31_v2 comparing wastewater-associated
@@ -28,10 +28,11 @@ keywords:
   - reproducible-research
   - snakemake
 authors:
-  - name: "vishaanc"
-    alias: "vishaanc"
+  - given-names: "Vishal"
+    family-names: "Prasad"
+    alias: "vishal1528"
     email: "vp6345980@gmail.com"
-    affiliation: "Independent Research (see config/config.yaml)"
+    affiliation: "Dyal Singh College, University of Delhi, New Delhi, India"
 references:
   - type: dataset
     title: "PLSDB (release 2024_05_31_v2): Complete bacterial plasmids resource"

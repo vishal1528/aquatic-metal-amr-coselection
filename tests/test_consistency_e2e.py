@@ -53,11 +53,37 @@ def test_cross_artifact_end_to_end_consistency() -> None:
     assert dag_path.exists() and dag_path.stat().st_size > 20_000
     assert "results/pipeline_dag.png" in readme
 
-    # 2. CITATION.cff v1.0.0 & metadata consistency
+    # 2. CITATION.cff v1.0.0 & real author metadata consistency
+    cfg_data = yaml.safe_load((repo_root / "config" / "config.yaml").read_text(encoding="utf-8"))
+    paper_cfg = cfg_data["paper"]
     assert cit_data["cff-version"] == "1.2.0"
     assert cit_data["version"] == "1.0.0"
+    assert (
+        cit_data["repository-code"] == "https://github.com/vishal1528/aquatic-metal-amr-coselection"
+    )
+    author_entry = cit_data["authors"][0]
+    assert author_entry["given-names"] == "Vishal"
+    assert author_entry["family-names"] == "Prasad"
+    assert author_entry["alias"] == str(paper_cfg["github_handle"]) == "vishal1528"
+    assert author_entry["email"] == paper_cfg["author_email"] == "vp6345980@gmail.com"
+    assert author_entry["affiliation"] == paper_cfg["author_affiliation"]
+    assert "orcid" not in author_entry
     assert "abstract" in cit_data and len(cit_data["abstract"]) > 100
     assert "references" in cit_data and len(cit_data["references"]) >= 3
+
+    bad_placeholders = ("set " + "affiliation", "see " + "config", "vish" + "aanc")
+    for check_path in [
+        repo_root / "config" / "config.yaml",
+        repo_root / "CITATION.cff",
+        repo_root / "README.md",
+        repo_root / "paper" / "macros.tex",
+        repo_root / "paper" / "technical_note.tex",
+        repo_root / "docs" / "index.html",
+        repo_root / "src" / "amrlib" / "paper.py",
+    ]:
+        low = check_path.read_text(encoding="utf-8").lower()
+        for ph in bad_placeholders:
+            assert ph not in low, f"Placeholder {ph!r} found in {check_path}"
 
     # 3. Snakefile covers all 9 scripts and all final artifacts
     for script in [
@@ -146,3 +172,78 @@ def test_cross_artifact_end_to_end_consistency() -> None:
         assert "polluted" not in cleaned, f"'polluted' found in {doc_name}"
         assert "no co-selection" not in cleaned, f"'no co-selection' found in {doc_name}"
         assert re.search(r"p\s*=\s*0\.0+(?!\d)", txt) is None, f"literal p=0.0 in {doc_name}"
+
+    # 6. README reproducibility & NOTICE checks + data/README.md existence
+    assert "cached raw" in readme.lower()
+    assert "<1e-8" in readme
+    assert "0.02" in readme
+    assert "## NOTICE" in readme
+    for upstream in ("PLSDB", "BacMet2", "AMRFinderPlus", "ISfinder"):
+        assert upstream in readme, f"NOTICE missing {upstream}"
+    data_readme = (repo_root / "data" / "README.md").read_text(encoding="utf-8")
+    assert "does not redistribute" in data_readme.lower()
+
+
+def _collect_sha256_fields(obj: object, prefix: str = "") -> list[tuple[str, str]]:
+    """Recursively return `(dotted_path, value)` for every string SHA256 field in JSON."""
+    out: list[tuple[str, str]] = []
+    if isinstance(obj, dict):
+        for key, val in obj.items():
+            path = f"{prefix}.{key}" if prefix else str(key)
+            if "sha256" in str(key).lower() and isinstance(val, str):
+                out.append((path, val))
+            else:
+                out.extend(_collect_sha256_fields(val, path))
+    elif isinstance(obj, list):
+        for idx, item in enumerate(obj):
+            out.extend(_collect_sha256_fields(item, f"{prefix}[{idx}]"))
+    return out
+
+
+def test_collect_sha256_fields_helper() -> None:
+    """Verify SHA256 collector finds nested dicts and lists."""
+    sample = {
+        "a": {"sha256": "a" * 64, "other": "ignore"},
+        "b": [{"gbk_sha256": "b" * 64}],
+    }
+    found = _collect_sha256_fields(sample)
+    assert found == [("a.sha256", "a" * 64), ("b[0].gbk_sha256", "b" * 64)]
+
+
+def test_run_metadata_sha256_exact_64_hex_and_data_readme_sync() -> None:
+    """Verify every SHA256 in run_metadata.json is 64 lowercase hex chars and matches data/README.md."""
+    repo_root = Path(__file__).resolve().parents[1]
+    meta_path = repo_root / "results" / "run_metadata.json"
+    if not meta_path.exists():
+        pytest.skip("Real results/run_metadata.json not present in environment")
+
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    found = _collect_sha256_fields(meta)
+    assert len(found) >= 50
+    bad = [(path, len(val), val) for path, val in found if not re.fullmatch(r"[0-9a-f]{64}", val)]
+    assert not bad, f"Malformed SHA256 entries in run_metadata.json: {bad}"
+
+    nuccore_sha = meta["phase1"]["plsdb"]["files"]["nuccore"]["sha256"]
+    amrprot_sha = meta["phase2_screening"]["references"]["downloads"]["amrfinder_amrprot"]["sha256"]
+    assert len(nuccore_sha) == 64
+    assert len(amrprot_sha) == 64
+
+    data_readme = (repo_root / "data" / "README.md").read_text(encoding="utf-8")
+    assert nuccore_sha in data_readme
+    assert amrprot_sha in data_readme
+    for key in meta["phase1"]["plsdb"]["files"]:
+        assert meta["phase1"]["plsdb"]["files"][key]["sha256"] in data_readme
+    for key in meta["phase2_screening"]["references"]["downloads"]:
+        assert meta["phase2_screening"]["references"]["downloads"][key]["sha256"] in data_readme
+    refs = meta["phase2_screening"]["references"]
+    assert refs["bacmet2_metal_only"]["sha256"] in data_readme
+    assert refs["amrfinder_arg_only"]["sha256"] in data_readme
+    assert refs["inti1_curated"]["sha256"] in data_readme
+    for src_item in refs["inti1_curated"]["sources"]:
+        assert src_item["gbk_sha256"] in data_readme
+    assert refs["combined_fasta_sha256"] in data_readme
+    assert refs["combined_dmnd_sha256"] in data_readme
+    assert refs["isfinder_dmnd_sha256"] in data_readme
+    assert meta["phase1"]["outputs"]["plasmids_selected_sha256"] in data_readme
+    assert meta["phase4_phylogeny"]["merA_uniprot"]["fasta_sha256"] in data_readme
+    assert meta["phase4_phylogeny"]["arsC_uniprot"]["fasta_sha256"] in data_readme

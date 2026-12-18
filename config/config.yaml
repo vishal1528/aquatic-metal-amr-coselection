@@ -231,6 +231,7 @@ phylogeny:
     - "BAC0581"
 
 paper:
-  author_name: "vishaanc"
-  author_affiliation: "Independent Research (set affiliation in config/config.yaml)"
+  author_name: "Vishal Prasad"
+  author_affiliation: "Dyal Singh College, University of Delhi, New Delhi, India"
   author_email: "vp6345980@gmail.com"
+  github_handle: "vishal1528"

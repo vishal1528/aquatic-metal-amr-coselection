@@ -386,11 +386,11 @@ def test_paper_helpers_and_error_branches(tmp_path: Path, monkeypatch: pytest.Mo
     cfg = tmp_path / "config.yaml"
     cfg.write_text(
         f"paths:\n  results: {res_dir.as_posix()}\n  paper: {(tmp_path / 'paper').as_posix()}\n"
-        "paper:\n  author_name: vishaanc\n",
+        "paper:\n  author_name: Vishal Prasad\n",
         encoding="utf-8",
     )
     macros = compute_paper_macros(res_dir, config_path=cfg)
-    assert macros["ValAuthorName"] == "vishaanc"
+    assert macros["ValAuthorName"] == "Vishal Prasad"
     assert macros["ValYbSixteenA"] == "0.0\\%"
     assert macros["ValLadFiveLenP"] == "$p < 2.2\\times 10^{-16}$"
     assert macros["ValLadFiveLenPRaw"] == "$< 2.2\\times 10^{-16}$"
@@ -488,6 +488,7 @@ def test_real_paper_macros_bib_and_pdf_consistency() -> None:
     assert "did not differ from" in tex_src
     assert "no evidence of difference (power limited)" in tex_src
     assert "explains most of the crude MRG--ARG co-occurrence" in tex_src
+    assert "First, plasmid size explains most of the crude MRG--ARG co-occurrence" in tex_src
     assert "higher prevalence (exploratory)" in tex_src
     assert "may be partly explained by" in tex_src
 
@@ -495,13 +496,15 @@ def test_real_paper_macros_bib_and_pdf_consistency() -> None:
     for content in (macros_path.read_text(encoding="utf-8"), tex_src):
         assert re.search(r"p\s*=\s*0\.0+(?!\d)", content) is None
 
-    # Every \cite{...} key exists in refs.bib and has verified metadata
+    # Every \cite{...} key resolves cleanly and every refs.bib entry is cited
     bib_keys = set(re.findall(r"@article\{([^,]+),", bib_src))
     cited_keys = {
         k.strip() for grp in re.findall(r"\\cite\{([^}]+)\}", tex_src) for k in grp.split(",")
     }
     assert cited_keys
-    assert cited_keys.issubset(bib_keys), f"Undefined BibTeX keys: {cited_keys - bib_keys}"
+    assert (
+        cited_keys == bib_keys
+    ), f"BibTeX mismatch: undefined={cited_keys - bib_keys}, unused={bib_keys - cited_keys}"
     for key in bib_keys:
         if key != "holm1979simple":
             # Every modern reference includes a verified DOI

@@ -1,6 +1,6 @@
 # aquatic-metal-amr-coselection
 
-[![CI](https://github.com/vishaanc/aquatic-metal-amr-coselection/actions/workflows/ci.yml/badge.svg)](https://github.com/vishaanc/aquatic-metal-amr-coselection/actions/workflows/ci.yml)
+[![CI](https://github.com/vishal1528/aquatic-metal-amr-coselection/actions/workflows/ci.yml/badge.svg)](https://github.com/vishal1528/aquatic-metal-amr-coselection/actions/workflows/ci.yml)
 [![License: MIT / CC-BY-4.0](https://img.shields.io/badge/License-MIT%20%2F%20CC--BY--4.0-blue.svg)](LICENSE)
 
 Reproducible computational genomics pipeline investigating whether heavy-metal resistance genes (MRGs), antibiotic resistance genes (ARGs), and the class 1 integron integrase marker (`intI1`) are genetically co-selected and spatially clustered on complete circular bacterial plasmids (`n = 500` from `72,556` PLSDB `2024_05_31_v2` records) from wastewater-associated environments (**Group A**: `250` plasmids; `88.0%` WWTP/sewage/sludge [`220`], `12.0%` river/aquatic sediment [`30`]) relative to matched baseline non-wastewater environmental plasmids (**Group B**: `250` plasmids).
@@ -47,6 +47,13 @@ python src/07_build_paper.py --config config/config.yaml
 
 Workflow rules: `01_fetch_plasmids.py` → `02_screen_genes.py` → `02b_mobility_context.py` → [`03_coselection.py` → `03b_exploratory.py`, `04_phylo_merA.py`] → `05_make_figures.py` → [`06_build_report.py`, `07_build_paper.py`].
 
+### Reproducibility & Determinism Notes
+
+- **Cached raw data verification**: The validated end-to-end `snakemake -c4 --forceall` execution (`10 of 10` rules) ran on cached local raw downloads under `data/raw/` and `data/ref/` with `0` SHA256 mismatches across all raw/reference inputs (see [data/README.md](data/README.md) for upstream re-fetch instructions and full 64-character SHA256 checksums). All `11` CSV exports under `results/` reproduced with bit-for-bit identical SHA256 hashes.
+- **Known multi-thread / stochastic tolerances**:
+  - **Phylogenetic trees (`results/merA_phylogeny.nwk`, `results/arsC_phylogeny.nwk`)**: Under multithreaded `IQ-TREE2` (`-T 4`), re-runs preserve identical topologies and SH-aLRT/UFBoot support values, differing only in `<1e-8` branch-length floating-point rounding.
+  - **Subgroup permutation null (`results/coselection_stats.json`)**: One non-reported stratified subgroup null (`subgroup_group_a_null1` / `subgroup_group_b_null1`) varies by `~0.02 kb` across fresh runs; all primary confirmatory (`H1`, `H3b`, `H4`), exploratory (`H2`, `Phase 3b`, clade permutations), and sensitivity statistics match identically.
+
 ### Figure Role Mapping (Technical Note, HTML Report, and Supplement)
 
 - **Main Figures (`results/figures/`)**:
@@ -78,6 +85,15 @@ All analyses preserve negative/null results alongside positive associations and 
 8. **Phylogenetic trimming**: `trimAl` was unavailable locally; trees reflect untrimmed `MAFFT --auto` alignments.
 9. **Sequence homology vs. phenotype**: DIAMOND calls (`>=80%` identity, `>=70%` subject coverage) predict genetic determinants, not expression or phenotypic MICs.
 10. **Database catalog & internal sensitivity check**: PLSDB `amr.tsv` comparisons reflect database version differences (same-catalog ARG `κ = 0.952`; cross-catalog MRG `κ = 0.842`), and `blastx` (`1,456` primary hits) vs. `blastp` (`1,458` annotated-CDS hits) compares against the identical reference DB as an internal sensitivity check rather than independent external confirmation.
+
+## NOTICE
+
+This repository does **not** redistribute upstream sequence databases or reference catalogs (`data/raw/` and `data/ref/` are excluded by [`.gitignore`](.gitignore); see [data/README.md](data/README.md) to re-fetch them). Users must obtain upstream datasets directly from their providers and comply with their respective licenses and citation terms:
+
+- **PLSDB (`2024_05_31_v2`)**: Plasmid metadata and links retrieved from Saarland University / Figshare (`10.6084/m9.figshare.27252609.v2`; Figshare dataset under CC-BY-4.0 / PLSDB academic database terms). Cite Galata et al. (2019, *Nucleic Acids Res.*, DOI `10.1093/nar/gky1050`), Schmartz et al. (2022, *Nucleic Acids Res.*, DOI `10.1093/nar/gkab1111`), and Molano et al. (2025, *Nucleic Acids Res.*, DOI `10.1093/nar/gkae1095`).
+- **BacMet2 (`BacMet2_EXP`)**: Experimentally confirmed antibacterial biocide and metal resistance database (<http://bacmet.biomedicine.gu.se/>), **free for academic and non-commercial use**; commercial applications require separate licensing from the University of Gothenburg maintainers. Cite Pal et al. (2014, *Nucleic Acids Res.*, DOI `10.1093/nar/gkt1252`).
+- **NCBI AMRFinderPlus / Reference Gene Catalog & GenBank (`nuccore`)**: Produced by NCBI/NLM as U.S. Government works in the **Public Domain** (no usage restrictions, provided *as is*). Cite Feldgarden et al. (2019, *Antimicrob. Agents Chemother.*, DOI `10.1128/AAC.00483-19`; 2021, *Sci. Rep.*, DOI `10.1038/s41598-021-91456-0`).
+- **ISfinder (`IS.faa` mirror via `thanhleviet/ISfinder-sequences`)**: Insertion sequence nomenclature and curations belong to ISfinder (<https://isfinder.biotoul.fr/>, academic/research use with attribution). Cite Siguier et al. (2006, *Nucleic Acids Res.*, DOI `10.1093/nar/gkj014`).
 
 ## Citation & License
 

@@ -230,12 +230,12 @@ def compute_paper_macros(results_dir: Path, config_path: Path | None = None) -> 
     g_mrg_fa = ge["has_mrg"]["firth_adjusted"]["terms"]["group_is_A"]
 
     return {
-        "ValAuthorName": tex_escape(str(paper_cfg.get("author_name", "vishaanc"))),
+        "ValAuthorName": tex_escape(str(paper_cfg.get("author_name", "Vishal Prasad"))),
         "ValAuthorAffiliation": tex_escape(
             str(
                 paper_cfg.get(
                     "author_affiliation",
-                    "Independent Research (set affiliation in config/config.yaml)",
+                    "Dyal Singh College, University of Delhi, New Delhi, India",
                 )
             )
         ),
