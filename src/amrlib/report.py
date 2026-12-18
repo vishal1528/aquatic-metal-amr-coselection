@@ -10,6 +10,7 @@ import base64
 import html
 import json
 import math
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -207,7 +208,31 @@ def build_report_context(results_dir: Path) -> ReportContext:
         ).sum()
     )
     tn21_both = int((tn21_df["flag_category"] == "both_mer_linked_and_complete_integron_is").sum())
+    tn21_both_a = int(
+        (
+            (tn21_df["flag_category"] == "both_mer_linked_and_complete_integron_is")
+            & (tn21_df["isolation_group"] == GROUP_A_KEY)
+        ).sum()
+    )
+    tn21_both_b = int(
+        (
+            (tn21_df["flag_category"] == "both_mer_linked_and_complete_integron_is")
+            & (tn21_df["isolation_group"] == GROUP_B_KEY)
+        ).sum()
+    )
     tn21_mer_only = int((tn21_df["flag_category"] == "mer_linked_only").sum())
+    tn21_mer_only_a = int(
+        (
+            (tn21_df["flag_category"] == "mer_linked_only")
+            & (tn21_df["isolation_group"] == GROUP_A_KEY)
+        ).sum()
+    )
+    tn21_mer_only_b = int(
+        (
+            (tn21_df["flag_category"] == "mer_linked_only")
+            & (tn21_df["isolation_group"] == GROUP_B_KEY)
+        ).sum()
+    )
 
     # Concordance
     conc_plsdb = p2["concordance_vs_plsdb_amrfinder"]["per_class_primary_80_70"]
@@ -324,7 +349,11 @@ def build_report_context(results_dir: Path) -> ReportContext:
         "tn21_mer_a": str(tn21_mer_a),
         "tn21_mer_b": str(tn21_mer_b),
         "tn21_both": str(tn21_both),
+        "tn21_both_a": str(tn21_both_a),
+        "tn21_both_b": str(tn21_both_b),
         "tn21_mer_only": str(tn21_mer_only),
+        "tn21_mer_only_a": str(tn21_mer_only_a),
+        "tn21_mer_only_b": str(tn21_mer_only_b),
         "tn21_int_only": str(tn21_int_only),
         "tn21_int_only_a": str(tn21_int_only_a),
         "tn21_int_only_b": str(tn21_int_only_b),
@@ -369,11 +398,13 @@ def build_report_context(results_dir: Path) -> ReportContext:
         "arsc_n_seq": int(arsc["n_cohort_sequences"]),
     }
 
+    holm_order = {"H1": 0, "H3b": 1, "H4_median_null1": 2, "H2_exploratory": 3}
     holm_rows: list[dict[str, Any]] = []
-    for t in holm_raw["tests"]:
+    for t in sorted(holm_raw["tests"], key=lambda x: holm_order.get(str(x["id"]), 99)):
+        tid = str(t["id"])
         holm_rows.append(
             {
-                "id": str(t["id"]),
+                "id": f"{tid} (Exploratory)" if tid == "H2_exploratory" else tid,
                 "description": str(t["description"]),
                 "n": int(t["n"]),
                 "effect": str(t["effect"]),
@@ -419,7 +450,7 @@ def build_report_context(results_dir: Path) -> ReportContext:
             csv_downloads.append(
                 {
                     "filename": fname,
-                    "href": f"../results/{fname}",
+                    "href": f"data/{fname}",
                     "description": desc,
                     "size": f"{sz_kb:.1f} KB",
                 }
@@ -914,8 +945,10 @@ p.subtitle {{ color: var(--muted); margin: 0 0 1.2rem; font-size: 0.94rem; }}
   vertical-align: middle;
 }}
 .badge-exp {{ background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }}
+.badge-conf {{ background: #dbeafe; color: #1e40af; border: 1px solid #3b82f6; }}
 .badge-null {{ background: #e2e8f0; color: #1e293b; border: 1px solid #94a3b8; }}
 .badge-pos {{ background: #d1fae5; color: #065f46; border: 1px solid #10b981; }}
+.kpi-tag {{ margin-top: 0.4rem; }}
 .callout {{
   background: var(--surface);
   border: 1px solid var(--border);
@@ -1063,64 +1096,71 @@ footer {{
 
   <section id="overview">
     <h2>1. Headline Results &amp; Key Metrics</h2>
+    <div class="callout null-callout">
+      <strong>Pre-Registered Confirmatory Summary <span class="badge badge-conf">Confirmatory (Holm m=4)</span>:</strong>
+      Global MRG&ndash;ARG co-occurrence (<strong>H1</strong>: crude OR = {m["h1_crude_or"]} &rarr; adjusted <strong>aOR = {m["h1_adj_or"]}</strong>, 95% CI {m["h1_adj_ci"]}, {m["h1_adj_p"]}, Holm {m["h1_holm_p"]})
+      is attenuated by host family and eliminated after plasmid size adjustment (<strong>OR = {m["len_doubling_or"]}</strong> per length doubling, {m["len_doubling_p"]}; cannot separate confounding from structural mediation).
+      Class 1 integron linkage (<strong>H3b</strong>: <strong>OR = {m["h3b_fisher_or"]}</strong>, Holm {m["h3b_holm_p"]}) holds after multivariable adjustment (aOR = {m["h3b_dual_aor"]}, EPV = {m["h3b_dual_epv"]}), though post-hoc component decomposition shows <code>intI1</code> associates with <strong>non-integron ARGs</strong> (aOR = {m["h3b_arg_alone_aor"]}, {m["h3b_arg_alone_p"]}) rather than MRGs alone (aOR = {m["h3b_mrg_alone_aor"]}, {m["h3b_mrg_alone_p"]}).
+      Physical MRG&ndash;ARG proximity (<strong>H4</strong>: median {m["h4_obs_med_kb"]} kb vs. Null 1 {m["h4_null1_med_kb"]} kb, Holm {m["h4_holm_p"]}) and ecological interaction (<strong>H2 <span class="badge badge-exp">Exploratory Interaction</span></strong>: ratio OR = {m["h2_ratio_or"]}, {m["h2_p"]}, Holm {m["h2_holm_p"]}; 80% power requires OR &gt;= {m["h2_min_or_80"]}) were <strong>null</strong>, as were both Phase 4 phylogenetic clade permutation tests.
+    </div>
     <div class="callout">
-      <strong>Headline Finding <span class="badge badge-exp">Exploratory / Results-Informed</span>:</strong>
-      Wastewater-associated plasmids carry markedly higher <strong>primary ARG</strong>
+      <strong>Ecological Group Contrasts <span class="badge badge-exp">Exploratory / Results-Informed</span>:</strong>
+      Wastewater-associated plasmids carry higher <strong>primary ARG</strong>
       ({m["arg_a_cnt"]}/{m["n_a"]} vs. {m["arg_b_cnt"]}/{m["n_b"]}; adjusted <strong>aOR = {m["arg_adj_or"]}</strong>, 95% CI {m["arg_adj_ci"]}, {m["arg_adj_p"]})
       and <strong>intI1</strong>
       ({m["int_a_cnt"]}/{m["n_a"]} vs. {m["int_b_cnt"]}/{m["n_b"]}; adjusted <strong>aOR = {m["int_adj_or"]}</strong>, 95% CI {m["int_adj_ci"]}, {m["int_adj_p"]})
       prevalence than matched environmental baseline plasmids, whereas overall <strong>MRG carriage</strong> does not differ significantly
       ({m["mrg_a_cnt"]}/{m["n_a"]} vs. {m["mrg_b_cnt"]}/{m["n_b"]}; adjusted <strong>aOR = {m["mrg_adj_or"]}</strong>, 95% CI {m["mrg_adj_ci"]}, {m["mrg_adj_p"]}).
     </div>
-    <div class="callout null-callout">
-      <strong>Confirmatory Summary (Pre-Registered Holm m=4):</strong>
-      Global MRG&ndash;ARG co-occurrence (<strong>H1</strong>: crude OR = {m["h1_crude_or"]} &rarr; adjusted <strong>aOR = {m["h1_adj_or"]}</strong>, {m["h1_adj_p"]}, Holm {m["h1_holm_p"]})
-      is explained by <strong>plasmid size</strong> (<strong>OR = {m["len_doubling_or"]}</strong> per length doubling, {m["len_doubling_p"]}) and host family.
-      Class 1 integron linkage (<strong>H3b</strong>: <strong>OR = {m["h3b_fisher_or"]}</strong>, Holm {m["h3b_holm_p"]}) is driven by <code>intI1</code> association with <strong>non-integron ARGs</strong>
-      (aOR = {m["h3b_arg_alone_aor"]}, {m["h3b_arg_alone_p"]}), not MRGs alone (aOR = {m["h3b_mrg_alone_aor"]}, {m["h3b_mrg_alone_p"]}).
-      All spatial proximity (<strong>H4</strong>), ecological interaction (<strong>H2</strong>), and phylogenetic clade tests were <strong>null</strong>.
-    </div>
 
     <div class="kpi-grid">
-      <div class="kpi-card warm">
-        <div class="kpi-label">Exploratory ARG (A vs B)</div>
-        <div class="kpi-val" data-metric="arg_adj_or">aOR = {m["arg_adj_or"]}</div>
-        <div class="kpi-sub">{m["arg_a_cnt"]}/{m["n_a"]} vs {m["arg_b_cnt"]}/{m["n_b"]}; {m["arg_adj_p"]}</div>
-      </div>
-      <div class="kpi-card warm">
-        <div class="kpi-label">Exploratory intI1 (A vs B)</div>
-        <div class="kpi-val" data-metric="int_adj_or">aOR = {m["int_adj_or"]}</div>
-        <div class="kpi-sub">{m["int_a_cnt"]}/{m["n_a"]} vs {m["int_b_cnt"]}/{m["n_b"]}; {m["int_adj_p"]}</div>
-      </div>
-      <div class="kpi-card null">
-        <div class="kpi-label">Exploratory MRG (A vs B)</div>
-        <div class="kpi-val" data-metric="mrg_adj_or">aOR = {m["mrg_adj_or"]}</div>
-        <div class="kpi-sub">{m["mrg_a_cnt"]}/{m["n_a"]} vs {m["mrg_b_cnt"]}/{m["n_b"]}; {m["mrg_adj_p"]}</div>
-      </div>
       <div class="kpi-card null">
         <div class="kpi-label">H1 Adjusted MRG ~ ARG</div>
         <div class="kpi-val" data-metric="h1_adj_or">aOR = {m["h1_adj_or"]}</div>
         <div class="kpi-sub">Crude OR {m["h1_crude_or"]}; Holm {m["h1_holm_p"]} (EPV={m["h1_epv"]})</div>
+        <div class="kpi-tag"><span class="badge badge-conf">Confirmatory</span> <span class="badge badge-null">Null</span></div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Plasmid Length Doubling</div>
         <div class="kpi-val" data-metric="len_doubling_or">OR = {m["len_doubling_or"]}</div>
         <div class="kpi-sub">95% CI {m["len_doubling_ci"]}; {m["len_doubling_p"]}</div>
+        <div class="kpi-tag"><span class="badge badge-conf">H1 Covariate</span></div>
       </div>
       <div class="kpi-card green">
         <div class="kpi-label">H3b intI1 vs Dual Carriage</div>
         <div class="kpi-val" data-metric="h3b_fisher_or">OR = {m["h3b_fisher_or"]}</div>
         <div class="kpi-sub">Holm {m["h3b_holm_p"]}; ARG-only aOR={m["h3b_arg_alone_aor"]}, MRG-only aOR={m["h3b_mrg_alone_aor"]}</div>
+        <div class="kpi-tag"><span class="badge badge-conf">Confirmatory</span> <span class="badge badge-pos">Significant</span></div>
       </div>
       <div class="kpi-card null">
         <div class="kpi-label">H4 Spatial Proximity (n={m["h4_n_dual"]})</div>
         <div class="kpi-val" data-metric="h4_obs_med_kb">{m["h4_obs_med_kb"]} kb</div>
         <div class="kpi-sub">Null 1 {m["h4_null1_med_kb"]} kb ({m["h4_null1_p"]}); Null 2 {m["h4_null2_med_kb"]} kb ({m["h4_null2_p"]})</div>
+        <div class="kpi-tag"><span class="badge badge-conf">Confirmatory</span> <span class="badge badge-null">Null</span></div>
       </div>
       <div class="kpi-card null">
         <div class="kpi-label">H2 Interaction &amp; Power</div>
         <div class="kpi-val" data-metric="h2_ratio_or">ratio OR = {m["h2_ratio_or"]}</div>
         <div class="kpi-sub">{m["h2_p"]} (80% power only at OR &gt;= {m["h2_min_or_80"]})</div>
+        <div class="kpi-tag"><span class="badge badge-exp">Exploratory</span> <span class="badge badge-null">Null</span></div>
+      </div>
+      <div class="kpi-card warm">
+        <div class="kpi-label">Group Contrast: Primary ARG (A vs B)</div>
+        <div class="kpi-val" data-metric="arg_adj_or">aOR = {m["arg_adj_or"]}</div>
+        <div class="kpi-sub">{m["arg_a_cnt"]}/{m["n_a"]} vs {m["arg_b_cnt"]}/{m["n_b"]}; {m["arg_adj_p"]}</div>
+        <div class="kpi-tag"><span class="badge badge-exp">Exploratory / Results-Informed</span></div>
+      </div>
+      <div class="kpi-card warm">
+        <div class="kpi-label">Group Contrast: intI1 (A vs B)</div>
+        <div class="kpi-val" data-metric="int_adj_or">aOR = {m["int_adj_or"]}</div>
+        <div class="kpi-sub">{m["int_a_cnt"]}/{m["n_a"]} vs {m["int_b_cnt"]}/{m["n_b"]}; {m["int_adj_p"]}</div>
+        <div class="kpi-tag"><span class="badge badge-exp">Exploratory / Results-Informed</span></div>
+      </div>
+      <div class="kpi-card null">
+        <div class="kpi-label">Group Contrast: MRG (A vs B)</div>
+        <div class="kpi-val" data-metric="mrg_adj_or">aOR = {m["mrg_adj_or"]}</div>
+        <div class="kpi-sub">{m["mrg_a_cnt"]}/{m["n_a"]} vs {m["mrg_b_cnt"]}/{m["n_b"]}; {m["mrg_adj_p"]}</div>
+        <div class="kpi-tag"><span class="badge badge-exp">Exploratory</span> <span class="badge badge-null">Null</span></div>
       </div>
     </div>
 
@@ -1134,9 +1174,9 @@ footer {{
       (<strong>{m["n_a"]}</strong> Group A wastewater-associated [{m["n_wwtp"]} WWTP/sewage/sludge = {m["pct_wwtp"]}; {m["n_river"]} river/aquatic sediment = {m["pct_river"]}] and <strong>{m["n_b"]}</strong> Group B environmental baseline).
       Host family and size bin achieved exact balance (<code>|SMD| = 0.000</code>), whereas collection year (<code>2016-2020</code>: {m["yb16_a"]} vs. {m["yb16_b"]}) and geographic region (East Asia: {m["ea_a"]} [{m["pct_ea_a"]}] in Group A vs. {m["ea_b"]} in Group B; South Asia: {m["sa_a"]} Group A vs. {m["sa_b"]} Group B) remained imbalanced and were adjusted in regression models.
     </p>
-    {_figure_card("fig4-wrap", svg_uris["fig4"], "Figure 1 (Cohort Overview)", f"Cohort curation funnel ({m['funnel_raw']} to {m['n_total']} plasmids) and regional distribution across wastewater-associated (Group A) and baseline (Group B) plasmids.")}
+    {_figure_card("fig1-main", svg_uris["fig4"], "Figure 1 (Cohort Overview)", f"Cohort curation funnel ({m['funnel_raw']} to {m['n_total']} plasmids) and regional distribution across wastewater-associated (Group A) and baseline (Group B) plasmids.")}
     <div class="two-col">
-      <div>{_figure_card("figS2-wrap", svg_uris["figS2"], "Figure S2 (Covariate Balance Love Plot)", "Absolute standardized mean differences separating variables matched by design, balanced incidentally (length, gc_pct), and not balanced (year_bin, region).")}</div>
+      <div>{_figure_card("figS2-supp", svg_uris["figS2"], "Figure S2 (Covariate Balance Love Plot)", "Absolute standardized mean differences separating variables matched by design, balanced incidentally (length, gc_pct), and not balanced (year_bin, region).")}</div>
       <div>{bal_table}</div>
     </div>
   </section>
@@ -1146,9 +1186,9 @@ footer {{
     <p>
       Adding covariates sequentially demonstrates that the crude MRG&ndash;ARG co-occurrence (<strong>OR = {m["h1_lad_crude_or"]}</strong>) attenuates slightly with host family (<strong>aOR = {m["h1_lad_fam_aor"]}</strong>) and disappears once <code>log2(length_bp)</code> is included (<strong>aOR = {m["h1_adj_or"]}</strong> in the full model, {m["h1_adj_p"]}), while plasmid length doubling independently predicts MRG carriage (<strong>OR = {m["len_doubling_or"]}</strong>, {m["len_doubling_p"]}). Across all <strong>{m["sens_n_specs"]}</strong> pre-specified sensitivity analyses, <strong>{m["sens_n_sig_bh"]}</strong> adjusted models reached BH significance.
     </p>
-    {_figure_card("fig5-wrap", svg_uris["fig5"], "Figure 2 (H1 Ladder, Exploratory Group Effects & H3b Decomposition)", "Nested Firth adjustment ladder showing length confounding of H1 (Panel A), exploratory ecological group contrasts (Panel B), and exploratory H3b component decomposition (Panel C).")}
+    {_figure_card("fig2-main", svg_uris["fig5"], "Figure 2 (H1 Ladder, Exploratory Group Effects & H3b Decomposition)", "Nested Firth adjustment ladder showing length confounding of H1 (Panel A), exploratory ecological group contrasts (Panel B), and exploratory H3b component decomposition (Panel C).")}
     {ladder_table}
-    {_figure_card("figS1-wrap", svg_uris["figS1"], "Figure S1 (Sensitivity Analysis Forest)", "Crude Fisher ORs and multivariable Firth aORs across threshold grids, blastp CDS sensitivity, exclusions, country cap, and leave-one-out jackknifes.")}
+    {_figure_card("figS1-supp", svg_uris["figS1"], "Figure S1 (Sensitivity Analysis Forest)", "Crude Fisher ORs and multivariable Firth aORs across threshold grids, blastp CDS sensitivity, exclusions, country cap, and leave-one-out jackknifes.")}
     {sens_table}
   </section>
 
@@ -1158,10 +1198,10 @@ footer {{
       Although <code>intI1</code> strongly associates with non-integron dual carriage (<strong>OR = {m["h3b_fisher_or"]}</strong>, Holm {m["h3b_holm_p"]}; multivariable Firth <strong>aOR = {m["h3b_dual_aor"]}</strong>, {m["h3b_dual_p"]}, <code>EPV = {m["h3b_dual_epv"]}</code>) and persists after excluding <code>Tn21/Tn402-like (heuristic flag)</code> plasmids (<strong>aOR = {m["h3b_tn21_excl_aor"]}</strong>, <code>EPV = {m["h3b_tn21_excl_epv"]}</code>), component decomposition reveals that <code>intI1</code> tracks <strong>non-integron ARGs alone</strong> (<strong>aOR = {m["h3b_arg_alone_aor"]}</strong>, {m["h3b_arg_alone_p"]}) rather than MRGs alone (crude OR = {m["h3b_mrg_alone_crude_or"]}, adjusted <strong>aOR = {m["h3b_mrg_alone_aor"]}</strong>, {m["h3b_mrg_alone_p"]}).
     </p>
     <p>
-      Auditing all <strong>{m["tn21_total"]}</strong> plasmids carrying the <strong>Tn21/Tn402-like (heuristic flag)</strong> ({m["tn21_a"]} Group A, {m["tn21_b"]} Group B; <code>results/tn21_flag_breakdown.csv</code>) shows that only <strong>{m["tn21_mer"]}</strong> ({m["tn21_mer_a"]} Group A, {m["tn21_mer_b"]} Group B: {m["tn21_both"]} meeting both criteria + {m["tn21_mer_only"]} <code>mer</code>-linked only) have <code>intI1</code> within 25 kb of a <code>mer</code> gene, whereas <strong>{m["tn21_int_only"]}</strong> ({m["tn21_int_only_a"]} Group A, {m["tn21_int_only_b"]} Group B) qualify solely via <code>complete_intI1_3cs</code> plus IS/transposase. Similarly, in the exploratory metal-class &times; drug-class matrix, <strong>{m["mat_sig_crude"]}/{m["mat_m"]}</strong> crude BH-significant pairs collapse to <strong>{m["mat_sig_tn21"]}/{m["mat_m_tn21"]}</strong> upon excluding those {m["tn21_total"]} flagged plasmids and retain only <strong>{m["mat_adj_pos"]} positive</strong> (<code>Hg &times; Aminoglycoside</code>, <code>Hg &times; Sulfonamide</code>) plus <strong>{m["mat_adj_neg"]} inverse</strong> (<code>As</code>, <code>Ni/Co</code>) pairs out of <strong>{m["mat_sig_adj"]}</strong> after length + host-family adjustment.
+      Auditing all <strong>{m["tn21_total"]}</strong> plasmids carrying the <strong>Tn21/Tn402-like (heuristic flag)</strong> ({m["tn21_a"]} Group A, {m["tn21_b"]} Group B; <a href="data/tn21_flag_breakdown.csv" download>tn21_flag_breakdown.csv</a>) shows that only <strong>{m["tn21_mer"]}</strong> ({m["tn21_mer_a"]} Group A [{m["tn21_both_a"]} both + {m["tn21_mer_only_a"]} <code>mer</code>-only], {m["tn21_mer_b"]} Group B [{m["tn21_both_b"]} both + {m["tn21_mer_only_b"]} <code>mer</code>-only]) have <code>intI1</code> within 25 kb of a <code>mer</code> gene, whereas <strong>{m["tn21_int_only"]}</strong> ({m["tn21_int_only_a"]} Group A, {m["tn21_int_only_b"]} Group B) qualify solely via <code>complete_intI1_3cs</code> plus IS/transposase. Similarly, in the exploratory metal-class &times; drug-class matrix, <strong>{m["mat_sig_crude"]}/{m["mat_m"]}</strong> crude BH-significant pairs collapse to <strong>{m["mat_sig_tn21"]}/{m["mat_m_tn21"]}</strong> upon excluding those {m["tn21_total"]} flagged plasmids and retain only <strong>{m["mat_adj_pos"]} positive</strong> (<code>Hg &times; Aminoglycoside</code>, <code>Hg &times; Sulfonamide</code>) plus <strong>{m["mat_adj_neg"]} inverse</strong> (<code>As</code>, <code>Ni/Co</code>) pairs out of <strong>{m["mat_sig_adj"]}</strong> after length + host-family adjustment.
     </p>
     {tn21_table}
-    {_figure_card("fig1-wrap", svg_uris["fig1"], "Figure S5 (Metal-Class x Antibiotic-Class Matrix)", "Three-panel comparison across crude Fisher, Tn21/Tn402-heuristic excluded, and length+family Firth-adjusted models.")}
+    {_figure_card("figS5-supp", svg_uris["fig1"], "Figure S5 (Metal-Class x Antibiotic-Class Matrix)", "Three-panel comparison across crude Fisher, Tn21/Tn402-heuristic excluded, and length+family Firth-adjusted models.")}
     {matrix_table}
   </section>
 
@@ -1187,44 +1227,44 @@ footer {{
         </p>
       </div>
       <div>
-        {_figure_card("fig2-wrap", svg_uris["fig2"], "Figure 3 (H4 Circular Distance vs Nulls)", "Observed per-plasmid minimum MRG-ARG midpoint distances against 10,000 permutations of Null 1 and Null 2.")}
+        {_figure_card("fig3-main", svg_uris["fig2"], "Figure 3 (H4 Circular Distance vs Nulls)", f"Observed per-plasmid minimum MRG-ARG midpoint distances (n = {m['h4_n_dual']}) against 10,000 permutations of Null 1 and Null 2.")}
       </div>
     </div>
     {h4_table}
-    {_figure_card("fig3-wrap", svg_uris["fig3"], "Figure 4 (merA & arsC Phylogenies and Catalytic Motifs)", "IQ-TREE2 maximum-likelihood trees with broken-stem ingroup zoom, group/region/host strips, collapsed-tip counts, and motif conservation.")}
-    {_figure_card("fig6-wrap", svg_uris["fig6"], "Figure S6 (Linear Maps of Top Dual-Carrier Plasmids)", "Top 6 dual-carrier plasmids selected by a fixed rule defined after Phase 3 (not representative), showing MRG, ARG, intI1, IS, and relaxase positions on a unified kb scale.")}
+    {_figure_card("fig4-main", svg_uris["fig3"], "Figure 4 (merA & arsC Phylogenies and Catalytic Motifs)", "IQ-TREE2 maximum-likelihood trees with broken-stem ingroup zoom, group/region/host strips, collapsed-tip counts, and motif conservation.")}
+    {_figure_card("figS6-supp", svg_uris["fig6"], "Figure S6 (Linear Maps of Top Dual-Carrier Plasmids)", "Top 6 dual-carrier plasmids selected by a fixed rule defined after Phase 3 (not representative), showing MRG, ARG, intI1, IS, and relaxase positions on a unified kb scale.")}
   </section>
 
   <section id="screening-qc">
     <h2>6. Screening Quality Control &amp; Database Concordance</h2>
     <p>
-      Primary circular-padded DIAMOND <code>blastx</code> detected <strong>{m["total_hits_blastx"]}</strong> hits vs. <strong>{m["total_hits_blastp"]}</strong> hits in annotated-CDS <code>blastp</code> sensitivity (internal same-reference-DB check: ARG &kappa; = {m["conc_bx_arg_kappa"]}, MRG &kappa; = {m["conc_bx_mrg_kappa"]}). Against PLSDB <code>amr.tsv</code>, primary 80%/70% calls showed high agreement (ARG same-catalog DB-mismatch &kappa; = {m["conc_arg_kappa"]}; MRG cross-catalog &kappa; = {m["conc_mrg_kappa"]}).
+      Primary circular-padded DIAMOND <code>blastx</code> detected <strong>{m["total_hits_blastx"]}</strong> hits vs. <strong>{m["total_hits_blastp"]}</strong> hits in annotated-CDS <code>blastp</code> sensitivity (internal same-reference-DB check: ARG &kappa; = {m["conc_bx_arg_kappa"]}, MRG &kappa; = {m["conc_bx_mrg_kappa"]}). Against PLSDB <code>amr.tsv</code>, primary 80%/70% calls showed consistent agreement (ARG same-catalog DB-mismatch &kappa; = {m["conc_arg_kappa"]}; MRG cross-catalog &kappa; = {m["conc_mrg_kappa"]}).
     </p>
     <div class="two-col">
-      <div>{_figure_card("figS3-wrap", svg_uris["figS3"], "Figure S3 (Per-Gene Hit Counts)", "Top 15 MRG, top 15 primary ARG (restored AMRFinder parentheses), and intI1/QAC hit counts by group.")}</div>
-      <div>{_figure_card("figS4-wrap", svg_uris["figS4"], "Figure S4 (Concordance Summary)", "Positive-call agreement vs. PLSDB amr.tsv and internal blastx vs. annotated-CDS blastp sensitivity.")}</div>
+      <div>{_figure_card("figS3-supp", svg_uris["figS3"], "Figure S3 (Per-Gene Hit Counts)", "Top 15 MRG, top 15 primary ARG (restored AMRFinder parentheses), and intI1/QAC hit counts by group.")}</div>
+      <div>{_figure_card("figS4-supp", svg_uris["figS4"], "Figure S4 (Concordance Summary)", "Positive-call agreement vs. PLSDB amr.tsv and internal blastx vs. annotated-CDS blastp sensitivity.")}</div>
     </div>
   </section>
 
   <section id="limitations">
     <h2>7. Mandatory Limitations &amp; Interpretive Guardrails</h2>
     <ol class="lim-list">
-      <li><strong>Wastewater-dominated Group A ({m["pct_wwtp"]} WWTP/sewage/sludge; {m["pct_river"]} river/aquatic sediment):</strong> Group A reflects wastewater-associated environments rather than general polluted freshwater ecosystems.</li>
+      <li><strong>Wastewater-dominated Group A ({m["pct_wwtp"]} WWTP/sewage/sludge; {m["pct_river"]} river/aquatic sediment):</strong> Group A reflects wastewater-associated environments rather than general surface freshwater ecosystems.</li>
       <li><strong>Geographic and temporal imbalance (<code>region</code> &amp; <code>year_bin</code>):</strong> Cohort matching targeted <code>host_family</code> and <code>size_bin</code> only; year bin was a soft priority and geographic region was unmatched (East Asia comprises {m["pct_ea_a"]} of Group A vs. {m["ea_b"]}/{m["n_b"]} of Group B; 2016&ndash;2020 comprises {m["yb16_a"]} vs. {m["yb16_b"]}). Residual confounding cannot be ruled out despite multivariable adjustment.</li>
       <li><strong>South Asia Group A geographic gap (n = {m["sa_a"]} Group A vs. n = {m["sa_b"]} Group B):</strong> Zero complete wastewater plasmids from South Asia survived eligibility and matching filters, limiting generalizability to South Asian wastewater reservoirs.</li>
       <li><strong>Post-hoc / exploratory status of Phase 3b &amp; underpowered H2:</strong> The H1 adjustment ladder, ecological group effects, H3b component decomposition, and matrix variants were designed after inspecting Phase 3 outputs; H2 had 80% power only for interaction OR &gt;= {m["h2_min_or_80"]}.</li>
-      <li><strong>Plasmid size as confounder vs. structural mediator:</strong> Adjusting for <code>log2(length)</code> removes the H1 association (OR {m["h1_lad_crude_or"]} &rarr; aOR {m["h1_adj_or"]}); if multi-resistance plasmids grow via cassette/transposon accretion, length may act partly as a mediator as well as a confounder.</li>
+      <li><strong>Plasmid size as confounder vs. structural mediator:</strong> Adjusting for <code>log2(length)</code> removes the H1 association (OR {m["h1_lad_crude_or"]} &rarr; aOR {m["h1_adj_or"]}); because multi-resistance plasmids can expand via cassette/transposon accretion, we cannot separate confounding from mediation in cross-sectional observational data.</li>
       <li><strong>Low Events-Per-Variable (EPV):</strong> Multivariable H1 (<code>EPV = {m["h1_epv"]}</code>) and H3b dual-carriage models (<code>EPV = {m["h3b_dual_epv"]}</code> full, <code>{m["h3b_tn21_excl_epv"]}</code> <code>Tn21</code>-excluded) yield wide profile likelihood CIs.</li>
-      <li><strong>Heuristic <code>Tn21/Tn402-like</code> flag:</strong> Flags {m["tn21_total"]} plasmids by <code>intI1 &lt;= 25 kb</code> from <code>mer</code> OR <code>complete_intI1_3cs + IS/transposase</code>; {m["tn21_int_only"]}/{m["tn21_total"]} qualify by integron+IS without proximal <code>mer</code> (<code>results/tn21_flag_breakdown.csv</code>).</li>
+      <li><strong>Heuristic <code>Tn21/Tn402-like</code> flag:</strong> Flags {m["tn21_total"]} plasmids ({m["tn21_a"]} Group A, {m["tn21_b"]} Group B) by <code>intI1 &lt;= 25 kb</code> from <code>mer</code> OR <code>complete_intI1_3cs + IS/transposase</code>. Across these {m["tn21_total"]} flagged plasmids, {m["tn21_mer"]} are <code>mer</code>-linked ({m["tn21_mer_a"]} Group A [{m["tn21_both_a"]} both + {m["tn21_mer_only_a"]} <code>mer</code>-only], {m["tn21_mer_b"]} Group B [{m["tn21_both_b"]} both + {m["tn21_mer_only_b"]} <code>mer</code>-only]), whereas {m["tn21_int_only"]} qualify solely via complete integron+IS without proximal <code>mer</code> ({m["tn21_int_only_a"]} Group A, {m["tn21_int_only_b"]} Group B; <a href="data/tn21_flag_breakdown.csv" download>data/tn21_flag_breakdown.csv</a>).</li>
       <li><strong>No <code>trimAl</code> alignment trimming:</strong> {_esc(ctx.trimal_note or "trimAl was not installed; full MAFFT --auto alignments were used for IQ-TREE2 inference.")}</li>
       <li><strong>Homology-based sequence prediction vs. phenotype:</strong> DIAMOND homology calls (<code>&gt;=80%</code> id, <code>&gt;=70%</code> scov) identify genetic determinants and flag truncated/pseudogene loci, not gene expression or phenotypic MICs.</li>
-      <li><strong>Database catalog &amp; version mismatch:</strong> {_esc(ctx.plsdb_conc_note)}. Moreover, <code>blastx</code> vs. <code>blastp</code> compares against the identical reference DB as an internal sensitivity check, not independent validation.</li>
+      <li><strong>Database catalog &amp; version mismatch:</strong> {_esc(ctx.plsdb_conc_note)}. Moreover, <code>blastx</code> vs. <code>blastp</code> compares against the identical reference DB as an internal sensitivity check, not independent external confirmation.</li>
     </ol>
   </section>
 
   <section id="downloads">
     <h2>8. Downloadable Results Artifacts</h2>
-    <p class="muted">Direct relative links to all CSV artifacts under <code>results/</code> (every interactive table above also supports instant client-side CSV download):</p>
+    <p class="muted">Direct relative links to all CSV artifacts packaged under <code>data/</code> alongside this HTML report for GitHub Pages and offline use (every interactive table above also supports instant client-side CSV download):</p>
     <ul>{dl_items}</ul>
   </section>
 
@@ -1351,8 +1391,17 @@ def generate_html_report(
     figures_dir: Path,
     out_html: Path,
 ) -> Path:
-    """Build and write the self-contained HTML report to ``out_html``."""
+    """Build and write the self-contained HTML report and GitHub Pages CSV copies."""
     ctx = build_report_context(results_dir)
+    data_dir = out_html.parent / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    expected_csvs = {item["filename"] for item in ctx.csv_downloads}
+    for existing in data_dir.glob("*.csv"):
+        if existing.name not in expected_csvs:
+            existing.unlink()
+    for fname in expected_csvs:
+        shutil.copy2(results_dir / fname, data_dir / fname)
+
     html_str = render_html_report(ctx, figures_dir)
     out_html.parent.mkdir(parents=True, exist_ok=True)
     out_html.write_text(html_str, encoding="utf-8")

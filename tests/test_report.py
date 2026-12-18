@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import base64
 import html as html_lib
 import importlib
 import json
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pandas as pd
@@ -19,6 +21,30 @@ from amrlib.report import (
     generate_html_report,
     render_html_report,
 )
+
+
+class _DomAndTargetValidator(HTMLParser):
+    """Parse HTML structure, collect IDs, and verify every <a> and <img> target."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.ids: list[str] = []
+        self.links: list[str] = []
+        self.images: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attr_map = dict(attrs)
+        elem_id = attr_map.get("id")
+        if elem_id is not None:
+            self.ids.append(elem_id)
+        if tag == "a":
+            href = attr_map.get("href")
+            if href is not None:
+                self.links.append(href)
+        elif tag == "img":
+            src = attr_map.get("src")
+            if src is not None:
+                self.images.append(src)
 
 
 def _write_synthetic_report_inputs(
@@ -518,10 +544,18 @@ def test_synthetic_report_edge_cases_and_cli(tmp_path: Path) -> None:
     html_out = generate_html_report(res_dir, fig_dir, docs_dir / "index.html")
     text = html_out.read_text(encoding="utf-8")
     assert "data:image/svg+xml;base64," in text
+    assert 'href="data/plasmid_context.csv"' in text
+    assert (docs_dir / "data" / "plasmid_context.csv").exists()
     assert "trimAl was not installed" in text
     assert "Crude only" in text
     assert "No mer" in text
     assert re.search(r"p\s*=\s*0\.0+(?!\d)", text) is None
+
+    # Stale CSV in docs/data/ must be pruned on rebuild
+    stale_csv = docs_dir / "data" / "stale_removed.csv"
+    stale_csv.write_text("x\n1\n", encoding="utf-8")
+    generate_html_report(res_dir, fig_dir, docs_dir / "index.html")
+    assert not stale_csv.exists()
 
     # Exercise CLI via config defaults and explicit overrides
     cfg_path = tmp_path / "config.yaml"
@@ -643,7 +677,23 @@ def test_real_index_html_consistency_with_results() -> None:
     assert str(len(tn21)) in raw_html
     assert format_p_display(float(lad["arg_pvalue"].iloc[-1])) in raw_html
 
-    # Required interactive tables & CSV download links
+    # Confirmatory results appear BEFORE exploratory group effects in #overview
+    pos_conf = raw_html.index("Pre-Registered Confirmatory Summary")
+    pos_exp = raw_html.index("Ecological Group Contrasts")
+    assert pos_conf < pos_exp
+    kpi_order = re.findall(r'data-metric="([^"]+)"', raw_html)
+    assert kpi_order == [
+        "h1_adj_or",
+        "len_doubling_or",
+        "h3b_fisher_or",
+        "h4_obs_med_kb",
+        "h2_ratio_or",
+        "arg_adj_or",
+        "int_adj_or",
+        "mrg_adj_or",
+    ]
+
+    # Required interactive tables & relative GitHub Pages CSV download links
     for tbl_id in [
         "tbl-holm",
         "tbl-ladder",
@@ -655,12 +705,59 @@ def test_real_index_html_consistency_with_results() -> None:
     ]:
         assert f'id="{tbl_id}"' in raw_html
 
-    dl_hrefs = re.findall(r'href="\.\./results/([^"]+)" download', raw_html)
+    dl_hrefs = re.findall(r'href="data/([^"]+)" download', raw_html)
     assert len(dl_hrefs) >= 10
+    assert "../results/" not in raw_html
+    docs_dir = html_path.parent
     for fname in dl_hrefs:
-        assert (results_dir / fname).exists(), f"Missing download target: {fname}"
+        assert (docs_dir / "data" / fname).exists(), f"Missing docs/data target: {fname}"
+        assert (results_dir / fname).exists(), f"Missing results target: {fname}"
 
-    # Required sections, 10 embedded SVGs, and 10 limitation topics
+    # HTML DOM validation: every #anchor, data/*.csv link, and base64 SVG <img> resolves
+    parser = _DomAndTargetValidator()
+    parser.feed(raw_html)
+    assert len(parser.ids) == len(set(parser.ids)), "Duplicate HTML IDs found"
+    id_set = set(parser.ids)
+    assert len(parser.images) == 10
+    for src in parser.images:
+        assert src.startswith("data:image/svg+xml;base64,")
+        decoded = base64.b64decode(src.split(",", 1)[1]).decode("utf-8", errors="replace")
+        assert "<svg" in decoded
+    assert len(parser.links) > 0
+    for href in parser.links:
+        if href.startswith("#"):
+            assert href[1:] in id_set, f"Broken internal anchor: {href}"
+        else:
+            assert (docs_dir / href).exists(), f"Broken relative link: {href}"
+
+    # Unified figure numbering matches README.md (Main Fig 1-4; Supp Fig S1-S6)
+    readme_text = (repo_root / "README.md").read_text(encoding="utf-8")
+    for fig_tok in ["Main Fig 1", "Main Fig 2", "Main Fig 3", "Main Fig 4"]:
+        assert fig_tok in readme_text
+    for fig_tok in ["Fig S1", "Fig S2", "Fig S3", "Fig S4", "Fig S5", "Fig S6"]:
+        assert fig_tok in readme_text
+    for caption_prefix in [
+        "Figure 1 (",
+        "Figure 2 (",
+        "Figure 3 (",
+        "Figure 4 (",
+        "Figure S1 (",
+        "Figure S2 (",
+        "Figure S3 (",
+        "Figure S4 (",
+        "Figure S5 (",
+        "Figure S6 (",
+    ]:
+        assert caption_prefix in raw_html, f"Missing aligned figure label: {caption_prefix}"
+
+    # Terminology guardrails (excluding internal dataset enum Group_A_Polluted_Aquatic_Wastewater)
+    lower_html = raw_html.lower().replace("group_a_polluted_aquatic_wastewater", "")
+    assert "no co-selection" not in lower_html
+    assert "polluted" not in lower_html
+    assert "validated" not in lower_html
+    assert "cannot separate confounding from mediation" in lower_html
+
+    # Required sections, 10 embedded SVGs, and 10 limitation topics incl. Tn21 per-group split
     for sec_id in [
         "overview",
         "cohort",
@@ -674,6 +771,15 @@ def test_real_index_html_consistency_with_results() -> None:
         assert f'id="{sec_id}"' in raw_html
 
     assert raw_html.count("data:image/svg+xml;base64,") == 10
+    assert (
+        f"{ctx.metrics['tn21_mer']} are <code>mer</code>-linked "
+        f"({ctx.metrics['tn21_mer_a']} Group A"
+    ) in raw_html
+    assert (
+        f"{ctx.metrics['tn21_int_only']} qualify solely via complete integron+IS without proximal "
+        f"<code>mer</code> ({ctx.metrics['tn21_int_only_a']} Group A, "
+        f"{ctx.metrics['tn21_int_only_b']} Group B"
+    ) in raw_html
     for phrase in [
         "88.0% WWTP",
         "Geographic and temporal imbalance",

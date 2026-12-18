@@ -34,7 +34,7 @@ python src/01_fetch_plasmids.py --config config/config.yaml
 
 *(DAG diagram `results/pipeline_dag.png` generated in Phase 5.)*
 
-### Figure Role Mapping (Technical Note vs. Supplement)
+### Figure Role Mapping (Technical Note, HTML Report, and Supplement)
 
 - **Main Figures (`results/figures/`)**:
   - **Main Fig 1** (`fig4_cohort_overview`): Cohort curation funnel (`72,556 → 500`) and region × ecological group breakdown.
@@ -42,7 +42,14 @@ python src/01_fetch_plasmids.py --config config/config.yaml
   - **Main Fig 3** (`fig2_h4_spatial_proximity`): H4 circular MRG–ARG proximity against uniform and CDS-start nulls (`n = 31` dual carriers).
   - **Main Fig 4** (`fig3_phylogeny_motifs`): `merA` (primary) and `arsC` (secondary) phylogenies with group/region/host strips, collapsed-tip counts, and catalytic motif summaries.
 - **Supplementary Figures (`results/figures/`)**:
-  - `fig1_metal_arg_matrix` (3-panel metal × antibiotic matrix: crude, `Tn21/Tn402`-excluded, and length+family adjusted), `fig6_plasmid_synteny_maps` (linear maps of top 6 dual-carrier plasmids), plus `figS1_sensitivity_forest`, `figS2_covariate_balance`, `figS3_per_gene_hits`, and `figS4_concordance`.
+  - **Fig S1** (`figS1_sensitivity_forest`): Sensitivity analysis forest (`31` specifications).
+  - **Fig S2** (`figS2_covariate_balance`): Covariate balance Love plot (`|SMD|`).
+  - **Fig S3** (`figS3_per_gene_hits`): Per-gene hit counts by ecological group.
+  - **Fig S4** (`figS4_concordance`): PLSDB and `blastx`/`blastp` concordance summary.
+  - **Fig S5** (`fig1_metal_arg_matrix`): 3-panel metal × antibiotic matrix (crude, `Tn21/Tn402`-excluded, and length+family adjusted).
+  - **Fig S6** (`fig6_plasmid_synteny_maps`): Linear maps of top 6 dual-carrier plasmids.
+
+See the interactive offline report at [docs/index.html](docs/index.html) (with downloadable CSVs packaged under `docs/data/` for GitHub Pages).
 
 ## Scientific Integrity & Limitations
 

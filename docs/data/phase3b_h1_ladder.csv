@@ -1,0 +1,6 @@
+step,n,n_events,df_predictors,epv,arg_aor,arg_ci_low,arg_ci_high,arg_pvalue,arg_pvalue_display,len_doubling_aor,len_doubling_ci_low,len_doubling_ci_high,len_doubling_pvalue,len_doubling_pvalue_display,mcfadden_pseudo_r2,aic
+1_crude_arg,500,89,1,89.0,2.3241,1.4017,3.8106,0.00123995176090341,0.00124,,,,,NA,0.02187,462.107
+2_plus_host_family,500,89,3,29.667,1.878,1.0981,3.1778,0.0216916212541644,0.02169,,,,,NA,0.12398,418.284
+3_plus_log2_length_doubling,500,89,2,44.5,1.5029,0.8008,2.8075,0.203228091887923,0.2032,4.4332,3.1625,6.5819,0.0,< 2.2e-16,0.41035,282.163
+4_plus_host_family_and_log2_length,500,89,4,22.25,1.1289,0.5803,2.1806,0.718879383918342,0.7189,5.6865,3.777,9.1823,0.0,< 2.2e-16,0.47787,254.538
+5_full_multivariable,500,89,12,7.417,0.9715,0.4733,1.9749,0.936469255431173,0.9365,5.8221,3.7709,9.7987,0.0,< 2.2e-16,0.5202,250.712
