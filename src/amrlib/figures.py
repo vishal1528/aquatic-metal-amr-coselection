@@ -39,13 +39,13 @@ OKABE_ITO = {
     "darkgrey": "#404040",
 }
 
-# Distinct gene-class palette for Fig 6 that does not clash with Group A/B colours
+# Distinct gene-class palette for Fig 6 (distinct from Group A/B and Fig 3 host-family colours)
 SYNTENY_PALETTE = {
     "MRG": "#117733",
-    "ARG": "#332288",
-    "INTI1": "#AA4499",
+    "ARG": "#882255",
+    "INTI1": "#CC3399",
     "IS": "#B8860B",
-    "RELAXASE": "#44AA99",
+    "RELAXASE": "#1A1A1A",
 }
 
 
@@ -682,8 +682,8 @@ def load_fig5_ladder_and_group_data(results_dir: Path) -> Fig5LadderAndGroupData
     h3b_specs = (
         ("b_iv_decomp_inti1_vs_mrg_alone", "intI1 ~ MRG alone"),
         ("b_iv_decomp_inti1_vs_non_integron_arg_alone", "intI1 ~ non-integron ARG alone"),
-        ("b_ii_full_firth_adjusted", "intI1 ~ dual carriage (full)"),
-        ("b_i_excl_tn21", "intI1 ~ dual (Tn21/Tn402 excl.)"),
+        ("b_ii_full_firth_adjusted", "intI1 ~ MRG + non-integron ARG dual carriage"),
+        ("b_i_excl_tn21", "intI1 ~ dual carriage (Tn21/Tn402-heuristic excl.)"),
     )
     h3b_rows: list[dict[str, Any]] = []
     for key, label in h3b_specs:
@@ -746,10 +746,11 @@ class PlasmidSyntenyTrack:
 
 @dataclass(frozen=True)
 class Fig6SyntenyData:
-    """Collection of top dual-carrier plasmids and shared max length scale."""
+    """Collection of top dual-carrier plasmids, max length scale, and heuristic flag summary."""
 
     plasmids: list[PlasmidSyntenyTrack]
     max_length_kb: float
+    tn21_breakdown_summary: dict[str, int]
 
 
 def load_fig6_synteny_data(results_dir: Path, top_n: int = 6) -> Fig6SyntenyData:
@@ -757,6 +758,8 @@ def load_fig6_synteny_data(results_dir: Path, top_n: int = 6) -> Fig6SyntenyData
     h4_df = _read_csv(results_dir / "h4_dual_carrier_distances.csv")
     hits_df = _read_csv(results_dir / "gene_hits.csv")
     syn_df = _read_csv(results_dir / "plasmid_synteny_features.csv")
+    bd_path = results_dir / "tn21_flag_breakdown.csv"
+    bd_df = _read_csv(bd_path) if bd_path.exists() else pd.DataFrame()
 
     ranked = h4_df.assign(total_res=h4_df["n_mrg_genes"] + h4_df["n_arg_genes"]).sort_values(
         ["total_res", "n_arg_genes", "plasmid_accession"],
@@ -815,7 +818,38 @@ def load_fig6_synteny_data(results_dir: Path, top_n: int = 6) -> Fig6SyntenyData
                 features_df=pd.DataFrame(feat_rows),
             )
         )
-    return Fig6SyntenyData(plasmids=tracks, max_length_kb=max_kb)
+    tn21_summary: dict[str, int] = {
+        "total": 0,
+        "group_a": 0,
+        "group_b": 0,
+        "mer_linked": 0,
+        "mer_linked_a": 0,
+        "mer_linked_b": 0,
+        "integron_is_only": 0,
+        "integron_is_only_a": 0,
+        "integron_is_only_b": 0,
+    }
+    if not bd_df.empty:
+        is_a = bd_df["isolation_group"] == GROUP_A_KEY
+        is_b = bd_df["isolation_group"] == GROUP_B_KEY
+        is_mer = bd_df["mer_linked_le25kb"].astype(bool)
+        is_int_only = bd_df["flag_category"].astype(str) == "complete_integron_plus_is_only"
+        tn21_summary = {
+            "total": len(bd_df),
+            "group_a": int(is_a.sum()),
+            "group_b": int(is_b.sum()),
+            "mer_linked": int(is_mer.sum()),
+            "mer_linked_a": int((is_mer & is_a).sum()),
+            "mer_linked_b": int((is_mer & is_b).sum()),
+            "integron_is_only": int(is_int_only.sum()),
+            "integron_is_only_a": int((is_int_only & is_a).sum()),
+            "integron_is_only_b": int((is_int_only & is_b).sum()),
+        }
+    return Fig6SyntenyData(
+        plasmids=tracks,
+        max_length_kb=max_kb,
+        tn21_breakdown_summary=tn21_summary,
+    )
 
 
 def load_supplement_sensitivity(results_dir: Path) -> pd.DataFrame:
@@ -830,9 +864,16 @@ def load_supplement_sensitivity(results_dir: Path) -> pd.DataFrame:
 def load_supplement_balance(results_dir: Path) -> pd.DataFrame:
     """Load covariate balance Love-plot table from results/balance_table.csv."""
     df = _read_csv(results_dir / "balance_table.csv").copy()
-    df["matched_covariate"] = df["covariate"].isin(
-        ["host_family", "size_bin", "length_bp", "log10_length_bp", "gc_pct"]
-    )
+
+    def _tier(cov: str) -> str:
+        if cov in ("host_family", "size_bin"):
+            return "Matched by design"
+        if cov in ("length_bp", "log10_length_bp", "gc_pct"):
+            return "Balanced incidentally (not matched)"
+        return "Not balanced"
+
+    df["balance_tier"] = df["covariate"].astype(str).map(_tier)
+    df["matched_covariate"] = df["balance_tier"] == "Matched by design"
     df["display_label"] = df["covariate"].astype(str) + ": " + df["level"].astype(str)
     return df
 

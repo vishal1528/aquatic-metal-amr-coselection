@@ -214,5 +214,13 @@ Finalized **prior to writing or executing `03_coselection.py` or inspecting any 
    - Export deduplicated ISfinder coordinates (`IS`) alongside cached GenBank relaxase (`RELAXASE`) and transposase (`TRANSPOSASE`) CDS coordinates/strands for linear synteny map rendering (`Fig 6`). No thresholds, cohort memberships, or statistical tests are modified.
    - **Non-statistical correction (2026-12-18)**: CDS whose `gene`/`product` annotation matches both `RELAXASE_PRODUCT_RE` and `TRANSPOSASE_PRODUCT_RE` (e.g., 3 `gamma-mobile-trio` integrase/recombinase CDS on `NZ_CP055583.1`) are recorded under **both** `RELAXASE` and `TRANSPOSASE` in `results/plasmid_synteny_features.csv` rather than dropping out of `TRANSPOSASE` via `elif`, ensuring exact parity between exported `TRANSPOSASE` rows and `transposase_cds_count` (`66` for `NZ_CP055583.1`; no statistical values or `plasmid_context.csv` counts changed).
 
+---
+
+### Addendum 5 — 2026-12-18 (Heuristic `Tn21/Tn402-like` Flag Breakdown Export; No Statistical Changes)
+
+1. **`results/tn21_flag_breakdown.csv` (`02b_mobility_context.py`)**:
+   - Export an explicit 22-row audit table decomposing every `tn21_tn402_like_backbone == True` plasmid into its qualifying criterion (`mer_linked_only`, `both_mer_linked_and_complete_integron_is`, or `complete_integron_plus_is_only`) alongside `min_dist_inti1_mer_kb` and ecological group (`Group A` vs. `Group B`).
+   - Across figures, HTML report, and manuscript text, the indicator is labelled **`Tn21/Tn402-like (heuristic flag)`** to avoid implying that all 22 plasmids carry a `mer`-linked `Tn21` backbone (`5/22` are `mer`-linked within `<= 25 kb` [`4` Group A, `1` Group B], whereas `17/22` qualify solely via `complete_intI1_3cs` + transposase/IS [`10` Group A, `7` Group B]). No cohorts, thresholds, or statistical tests are modified.
+
 
 

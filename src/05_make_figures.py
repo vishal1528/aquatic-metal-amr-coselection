@@ -143,7 +143,7 @@ def render_fig1_matrix(bundle: Fig1MatrixBundle, out_dir: Path) -> list[Path]:
                     txt,
                     ha="center",
                     va="center",
-                    fontsize=6.4,
+                    fontsize=5.7,
                     color=txt_color,
                     fontweight="bold" if "*" in txt else "normal",
                 )
@@ -235,7 +235,7 @@ def render_fig2_h4_proximity(data: Fig2H4Data, out_dir: Path) -> list[Path]:
         marker="^",
         color=OKABE_ITO["vermilion"],
         alpha=0.95,
-        label="Tn21/Tn402-like",
+        label="Tn21/Tn402-like (heuristic flag)",
         zorder=5,
     )
 
@@ -350,8 +350,8 @@ def render_fig2_h4_proximity(data: Fig2H4Data, out_dir: Path) -> list[Path]:
     tn21_excl_line = ""
     if data.tn21_excluded_n > 0 and math.isfinite(data.tn21_excluded_median_kb):
         tn21_excl_line = (
-            f"\nTn21/Tn402-like carriers sit at short distances; median is "
-            f"{data.tn21_excluded_median_kb:.1f} kb with them excluded (n={data.tn21_excluded_n})."
+            f"\nTn21/Tn402-like (heuristic flag) carriers tend to sit at shorter distances;\n"
+            f"median is {data.tn21_excluded_median_kb:.1f} kb with them excluded (n={data.tn21_excluded_n})."
         )
     fig.text(
         0.5,
@@ -415,18 +415,18 @@ def _draw_phylo_segments(
                 sup_txt, ok = _parse_support_label(cl.name)
                 if ok:
                     collide = any(
-                        abs(yc - py) < 1.15 and abs(xc - px) < 0.20 * span
+                        abs(yc - py) < 1.45 and abs(xc - px) < 0.25 * span
                         for px, py in placed_labels
                     )
                     if not collide:
                         placed_labels.append((xc, yc))
                         ax.text(
-                            xc - 0.018 * span,
+                            xc - 0.022 * span,
                             yc + 0.14,
                             sup_txt,
                             ha="right",
                             va="bottom",
-                            fontsize=4.9,
+                            fontsize=4.7,
                             color="#444444",
                         )
 
@@ -625,9 +625,9 @@ def _draw_phylo_panel(
             color="#111111" if is_cohort else "#555555",
         )
 
-    ax_main.set_xlim(x_start_right, bar_x0 + bar_max_w + 1.12 * ing_span)
-    y_pad = -0.8
-    ax_main.set_ylim(y_pad, n_tips + 0.6)
+    ax_main.set_xlim(x_start_right, bar_x0 + bar_max_w + 0.92 * ing_span)
+    y_pad = -0.7
+    ax_main.set_ylim(y_pad, n_tips + 0.5)
     ax_main.set_xlabel(
         "Substitutions per site" + (" (broken stem; ingroup zoomed)" if panel.axis_break else ""),
         fontsize=6.8,
@@ -662,10 +662,10 @@ def _draw_phylo_panel(
 
 def render_fig3_phylogeny(panels: list[PhyloTreePanelData], out_dir: Path) -> list[Path]:
     """Render Figure 3: merA primary & arsC secondary phylogenies + strips + motifs (2-col, 7.2 in)."""
-    fig = plt.figure(figsize=(7.2, 8.7))
+    fig = plt.figure(figsize=(7.2, 8.3))
     n_tips_top = len(panels[0].tip_order)
     n_tips_bot = len(panels[1].tip_order)
-    gs = fig.add_gridspec(2, 1, height_ratios=[n_tips_top + 3.0, n_tips_bot + 3.0], hspace=0.56)
+    gs = fig.add_gridspec(2, 1, height_ratios=[n_tips_top + 2.8, n_tips_bot + 2.8], hspace=0.52)
 
     for idx, (panel, letter) in enumerate(zip(panels, ("A", "B"), strict=True)):
         _draw_phylo_panel(fig, gs[idx, 0], panel, letter)
@@ -699,22 +699,23 @@ def render_fig3_phylogeny(panels: list[PhyloTreePanelData], out_dir: Path) -> li
         loc="lower center",
         ncol=5,
         frameon=True,
-        fontsize=5.7,
-        bbox_to_anchor=(0.5, -0.075),
+        fontsize=5.6,
+        bbox_to_anchor=(0.5, -0.065),
     )
     all_trunc = [n for p in panels for n in p.trunc_member_notes]
-    trunc_txt = (
-        f"[trunc] denotes collapsed lineage with truncated/pseudogene member ({'; '.join(all_trunc)}). "
+    trunc_line = (
+        f"[trunc] denotes a collapsed lineage with a truncated/pseudogene member ({'; '.join(all_trunc)}).\n"
         if all_trunc
         else ""
     )
     fig.text(
         0.5,
-        -0.095,
-        f"{trunc_txt}Node labels shown where UFBoot >= 70 or SH-aLRT >= 80 (suppressed if overlapping). Tip labels include GenBank locus_tag.",
+        -0.082,
+        f"{trunc_line}Support labels show SH-aLRT/UFBoot (lenient threshold: UFBoot >= 70 or SH-aLRT >= 80, not strong-support claims;\n"
+        "overlapping labels suppressed). Tip labels include GenBank locus_tag.",
         ha="center",
         va="top",
-        fontsize=5.7,
+        fontsize=5.5,
         color="#444444",
     )
     return _save_figure(fig, out_dir, "fig3_phylogeny_motifs")
@@ -745,10 +746,11 @@ def render_fig4_cohort_overview(data: Fig4CohortData, out_dir: Path) -> list[Pat
     y_pos = np.arange(len(f_df))[::-1]
     max_rem = max(1.0, float(rem.max()))
 
+    ax_f.axvline(0.0, color="#CBD5E1", linewidth=0.8, zorder=1)
     ax_f.hlines(y_pos, 0.0, rem, color="#CBD5E1", linewidth=2.2, zorder=2)
     ax_f.scatter(rem[:-1], y_pos[:-1], s=36, color=OKABE_ITO["blue"], zorder=4)
     ax_f.scatter([rem[-1]], [y_pos[-1]], s=46, marker="D", color=OKABE_ITO["green"], zorder=5)
-    ax_f.set_xlim(0.0, max_rem * 1.40)
+    ax_f.set_xlim(-max_rem * 0.035, max_rem * 1.44)
     tick_step = 20000.0
     ticks = np.arange(0.0, max_rem * 1.25, tick_step)
     ax_f.set_xticks(ticks)
@@ -760,7 +762,7 @@ def render_fig4_cohort_overview(data: Fig4CohortData, out_dir: Path) -> list[Pat
     for y, r_val, e_val in zip(y_pos, rem, exc, strict=True):
         suffix = f" (-{e_val:,})" if e_val > 0 else ""
         ax_f.text(
-            r_val + max_rem * 0.025,
+            r_val + max_rem * 0.042,
             y,
             f"{int(r_val):,}{suffix}",
             va="center",
@@ -975,7 +977,7 @@ def render_fig5_ladder_and_groups(data: Fig5LadderAndGroupData, out_dir: Path) -
             label="Adjusted Firth aOR" if idx == 0 else None,
         )
         ax_c.text(
-            4.5e4,
+            1.1e5,
             yh + 0.14,
             f"OR={c_row['or_val']:.2f} ({c_row['pvalue_eq']})",
             ha="right",
@@ -984,7 +986,7 @@ def render_fig5_ladder_and_groups(data: Fig5LadderAndGroupData, out_dir: Path) -
             color="#555555",
         )
         ax_c.text(
-            4.5e4,
+            1.1e5,
             yh - 0.14,
             f"aOR={a_row['or_val']:.2f} ({a_row['pvalue_eq']}, EPV={a_row['epv']:.1f})",
             ha="right",
@@ -994,9 +996,9 @@ def render_fig5_ladder_and_groups(data: Fig5LadderAndGroupData, out_dir: Path) -
         )
 
     ax_c.set_xscale("log")
-    ax_c.set_xlim(0.35, 5.5e4)
+    ax_c.set_xlim(0.35, 1.35e5)
     ax_c.set_yticks(y_h3)
-    ax_c.set_yticklabels(h3_labels, fontsize=6.8)
+    ax_c.set_yticklabels(h3_labels, fontsize=6.5)
     ax_c.set_ylim(-1.15, len(h3_labels) - 0.3)
     ax_c.set_xlabel("Odds Ratio for intI1 Presence (95% profile CI, log scale)")
     ax_c.set_title(
@@ -1017,6 +1019,16 @@ def render_fig5_ladder_and_groups(data: Fig5LadderAndGroupData, out_dir: Path) -
         color="#444444",
     )
 
+    fig.text(
+        0.5,
+        -0.015,
+        "Firth covariates: Panel A step 5 adjusts for host_family + log2_length_c + group_is_A + region_collapsed + year_bin + predicted_mobility;\n"
+        "Panels B & C adjust for host_family + log2_length_c + region_collapsed + year_bin.",
+        ha="center",
+        va="top",
+        fontsize=5.7,
+        color="#444444",
+    )
     return _save_figure(fig, out_dir, "fig5_h1_ladder_group_effects")
 
 
@@ -1033,7 +1045,7 @@ def render_fig6_synteny_maps(data: Fig6SyntenyData, out_dir: Path) -> list[Path]
         grp_short = (
             "Group A (Wastewater)" if trk.isolation_group == GROUP_A_KEY else "Group B (Baseline)"
         )
-        tn21_tag = " | Tn21/Tn402-like" if trk.tn21_like else ""
+        tn21_tag = " | Tn21/Tn402-like (heuristic flag)" if trk.tn21_like else ""
         hdr = (
             f"{trk.plasmid_accession} | {grp_short} | {trk.host_family} | "
             f"{trk.length_kb:.1f} kb{tn21_tag} | MRG={trk.n_mrg}, ARG={trk.n_arg}, min d={trk.min_midpoint_dist_kb:.1f} kb"
@@ -1168,15 +1180,25 @@ def render_fig6_synteny_maps(data: Fig6SyntenyData, out_dir: Path) -> list[Path]
     ]
     ax.legend(handles=legend_handles, loc="lower center", ncol=5, frameon=True, fontsize=6.3)
 
+    bd = data.tn21_breakdown_summary
+    bd_line = (
+        f"Flag breakdown across cohort (results/tn21_flag_breakdown.csv, n={bd['total']}: "
+        f"{bd['group_a']} Group A, {bd['group_b']} Group B): {bd['mer_linked']} mer-linked "
+        f"({bd['mer_linked_a']} A, {bd['mer_linked_b']} B) vs. {bd['integron_is_only']} integron+IS only "
+        f"({bd['integron_is_only_a']} A, {bd['integron_is_only_b']} B)."
+        if bd.get("total", 0) > 0
+        else ""
+    )
     fig.text(
         0.5,
         -0.02,
-        f"Selection rule (pre-specified): top {n_p} dual-carrier plasmids in h4_dual_carrier_distances.csv ranked by (n_mrg + n_arg) descending, n_arg descending, accession ascending.\n"
-        "Circular plasmids are linearized at bp 0 (0 kb and L kb ends are adjacent). Tn21/Tn402-like tag = intI1 <=25 kb of mer OR complete intI1-qacE/qacEdelta1-sul1 + transposase/IS\n"
-        "(NZ_CP029396.2 qualifies via complete intI1-3'-CS at ~81-84 kb + IS, whereas its mer operon lies at ~297-311 kb, ~128 kb away across the circular junction).",
+        f"Fixed rule defined at figure-generation time (after Phase 3 results), not tuned; selects the largest gene-rich plasmids, not representative\n"
+        f"(top {n_p} in h4_dual_carrier_distances.csv by n_mrg + n_arg desc., n_arg desc., accession asc.). Circular plasmid ends (0 kb and L kb) are adjacent.\n"
+        f"Tn21/Tn402-like (heuristic flag) = intI1 <=25 kb of mer OR complete intI1-3'-CS + IS/transposase (NZ_CP029396.2 qualifies via integron+IS; mer is ~128 kb away).\n"
+        f"{bd_line}",
         ha="center",
         va="top",
-        fontsize=5.6,
+        fontsize=5.4,
         color="#444444",
     )
     return _save_figure(fig, out_dir, "fig6_plasmid_synteny_maps")
@@ -1297,10 +1319,11 @@ def render_figs1_sensitivity_forest(df: pd.DataFrame, out_dir: Path) -> list[Pat
     fig.text(
         0.5,
         -0.015,
-        "Note: 'Primary + 19 zero-CDS records (Pyrodigal, crude only)' reports crude Fisher OR only; excluded 0-CDS records lack matched GenBank covariates for adjusted Firth regression.",
+        "Note: 'Primary + 19 zero-CDS records (Pyrodigal, crude only)' reports crude Fisher OR only;\n"
+        "excluded 0-CDS records lack matched GenBank covariates for adjusted Firth regression.",
         ha="center",
         va="top",
-        fontsize=5.8,
+        fontsize=5.6,
         color="#444444",
     )
     return _save_figure(fig, out_dir, "figS1_sensitivity_forest")
@@ -1309,7 +1332,7 @@ def render_figs1_sensitivity_forest(df: pd.DataFrame, out_dir: Path) -> list[Pat
 def render_figs2_balance(df: pd.DataFrame, out_dir: Path, smd_thresh: float = 0.10) -> list[Path]:
     """Render Supplement Figure S2: Covariate balance Love plot (1-column, 3.5 in)."""
     n_rows = len(df)
-    fig, ax = plt.subplots(figsize=(3.5, 5.25))
+    fig, ax = plt.subplots(figsize=(3.5, 5.4))
     y_pos = np.arange(n_rows)[::-1]
 
     ax.axvline(
@@ -1319,43 +1342,44 @@ def render_figs2_balance(df: pd.DataFrame, out_dir: Path, smd_thresh: float = 0.
         linewidth=1.0,
         label=f"|SMD| = {smd_thresh:.2f}",
     )
-    matched = df["matched_covariate"].astype(bool).to_numpy()
+    tiers = df["balance_tier"].astype(str).to_numpy()
     smds = df["abs_smd"].to_numpy(dtype=float)
 
-    ax.scatter(
-        smds[matched],
-        y_pos[matched],
-        s=24,
-        color=OKABE_ITO["blue"],
-        label="Matching covariates",
-        zorder=4,
-    )
-    ax.scatter(
-        smds[~matched],
-        y_pos[~matched],
-        s=24,
-        marker="^",
-        color=OKABE_ITO["vermilion"],
-        label="Not matched on (residual imbalance)",
-        zorder=4,
-    )
+    for tier_lbl, col, mk in (
+        ("Matched by design", OKABE_ITO["blue"], "o"),
+        ("Balanced incidentally (not matched)", OKABE_ITO["green"], "s"),
+        ("Not balanced", OKABE_ITO["vermilion"], "^"),
+    ):
+        mask = tiers == tier_lbl
+        if mask.any():
+            ax.scatter(
+                smds[mask],
+                y_pos[mask],
+                s=24,
+                marker=mk,
+                color=col,
+                label=tier_lbl,
+                zorder=4,
+            )
     ax.hlines(y_pos, 0.0, smds, color="#CCCCCC", linewidth=0.8, zorder=2)
 
     ax.set_xlim(0.0, max(1.02, float(smds.max()) * 1.15))
     ax.set_yticks(y_pos)
     ax.set_yticklabels(df["display_label"].tolist(), fontsize=5.8)
-    ax.set_ylim(-3.1, n_rows - 0.3)
+    ax.set_ylim(-4.1, n_rows - 0.3)
     ax.set_xlabel("|Standardized Mean Difference|")
     ax.set_title("Figure S2. Covariate Balance (Love Plot)", fontsize=8.3)
-    ax.legend(loc="lower right", frameon=True, fontsize=5.4)
+    ax.legend(loc="lower right", frameon=True, fontsize=5.2)
 
     fig.text(
         0.5,
         -0.015,
-        "Group A vs. Group B |SMD|. Cohort matching balanced host family and size bin;\nyear bin and region were included as covariates in multivariable Firth models.",
+        "Group A vs. Group B |SMD|. Host family and size bin were matched by design;\n"
+        "year bin was a soft matching priority only; length and gc_pct were not matching variables.\n"
+        "Year bin and region were adjusted as model covariates.",
         ha="center",
         va="top",
-        fontsize=5.5,
+        fontsize=5.3,
         color="#444444",
     )
     return _save_figure(fig, out_dir, "figS2_covariate_balance")
@@ -1448,8 +1472,8 @@ def render_figs4_concordance(df: pd.DataFrame, out_dir: Path) -> list[Path]:
         agrees, y_pos, s=22, marker="^", color=OKABE_ITO["amber"], label="Agreement", zorder=4
     )
     for y, k_v, sc in zip(y_pos, kappas, df["scope"].tolist(), strict=True):
-        ax_bot.text(k_v - 0.03, y, f"{k_v:.3f} - {sc}", ha="right", va="center", fontsize=5.0)
-    ax_bot.set_xlim(0.0, 1.06)
+        ax_bot.text(k_v - 0.035, y, f"{k_v:.3f} - {sc}", ha="right", va="center", fontsize=4.7)
+    ax_bot.set_xlim(0.0, 1.08)
     ax_bot.set_yticks(y_pos)
     ax_bot.set_yticklabels(df["comparison"].tolist(), fontsize=5.7)
     ax_bot.set_ylim(-2.1, n_rows - 0.3)

@@ -210,6 +210,75 @@ def _derive_integron_and_tn21(
     }
 
 
+def build_tn21_flag_breakdown(
+    ctx_df: pd.DataFrame,
+    hits_df: pd.DataFrame,
+    tn21_mer_max_dist_kb: float = 25.0,
+) -> pd.DataFrame:
+    """Break down plasmids carrying the Tn21/Tn402-like heuristic flag by criterion and group."""
+    cols = [
+        "plasmid_accession",
+        "isolation_group",
+        "host_family",
+        "length_bp",
+        "integron_class1_structure",
+        "min_dist_inti1_mer_kb",
+        "mer_linked_le25kb",
+        "complete_integron_plus_is",
+        "flag_category",
+    ]
+    if ctx_df.empty:
+        return pd.DataFrame(columns=cols)
+    flagged = ctx_df[ctx_df["tn21_tn402_like_backbone"].astype(bool)].copy()
+    if flagged.empty:
+        return pd.DataFrame(columns=cols)
+
+    out_rows: list[dict[str, Any]] = []
+    for _, row in flagged.iterrows():
+        acc = str(row["plasmid_accession"])
+        length_bp = int(row["length_bp"])
+        h_acc = hits_df[hits_df["plasmid_accession"] == acc]
+        inti = h_acc[h_acc["gene_class"] == "INTI1"]
+        mer = h_acc[
+            (h_acc["gene_class"] == "MRG")
+            & (h_acc["gene_symbol"].astype(str).str.lower().str.startswith("mer"))
+        ]
+        min_mer_d: float | None = None
+        for _, ih in inti.iterrows():
+            for _, mh in mer.iterrows():
+                d_kb = circular_midpoint_distance_kb(
+                    float(ih["midpoint_bp"]), float(mh["midpoint_bp"]), length_bp
+                )
+                min_mer_d = d_kb if min_mer_d is None else min(min_mer_d, d_kb)
+
+        mer_linked = bool(min_mer_d is not None and min_mer_d <= tn21_mer_max_dist_kb)
+        int_plus_is = bool(
+            str(row["integron_class1_structure"]) == "complete_intI1_3cs"
+            and (int(row["is_element_count_isfinder"]) > 0 or int(row["transposase_cds_count"]) > 0)
+        )
+        if mer_linked and int_plus_is:
+            category = "both_mer_linked_and_complete_integron_is"
+        elif mer_linked:
+            category = "mer_linked_only"
+        else:
+            category = "complete_integron_plus_is_only"
+
+        out_rows.append(
+            {
+                "plasmid_accession": acc,
+                "isolation_group": str(row["isolation_group"]),
+                "host_family": str(row["host_family"]),
+                "length_bp": length_bp,
+                "integron_class1_structure": str(row["integron_class1_structure"]),
+                "min_dist_inti1_mer_kb": round(min_mer_d, 3) if min_mer_d is not None else None,
+                "mer_linked_le25kb": mer_linked,
+                "complete_integron_plus_is": int_plus_is,
+                "flag_category": category,
+            }
+        )
+    return pd.DataFrame(out_rows, columns=cols)
+
+
 def _extract_gbk_synteny_features(
     df_selected: pd.DataFrame,
 ) -> tuple[dict[str, int], list[dict[str, Any]]]:
@@ -503,6 +572,14 @@ def run_phase2b_context(config_path: Path) -> dict[str, Any]:
     ctx_path = results_dir / "plasmid_context.csv"
     ctx_df.to_csv(ctx_path, index=False)
 
+    tn21_bd_df = build_tn21_flag_breakdown(
+        ctx_df=ctx_df,
+        hits_df=hits_df,
+        tn21_mer_max_dist_kb=float(ctx_cfg["tn21_mer_max_dist_kb"]),
+    )
+    tn21_bd_path = results_dir / "tn21_flag_breakdown.csv"
+    tn21_bd_df.to_csv(tn21_bd_path, index=False)
+
     summary: dict[str, Any] = {
         "generated_utc": utc_now_iso(),
         "is_annotation_method": is_method,
@@ -535,6 +612,8 @@ def run_phase2b_context(config_path: Path) -> dict[str, Any]:
                 "plasmid_context_sha256": sha256_file(ctx_path),
                 "plasmid_synteny_features_csv": str(syn_path),
                 "plasmid_synteny_features_sha256": sha256_file(syn_path),
+                "tn21_flag_breakdown_csv": str(tn21_bd_path),
+                "tn21_flag_breakdown_sha256": sha256_file(tn21_bd_path),
             },
         },
     )

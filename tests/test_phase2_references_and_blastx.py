@@ -317,3 +317,99 @@ ORIGIN
     assert ("tnpA", "TRANSPOSASE") in classes_by_label
     assert ("mobA", "RELAXASE") in classes_by_label
     assert sum(1 for r in feat_rows if r["feature_class"] == "TRANSPOSASE") == counts["DUALTEST.1"]
+
+
+def test_build_tn21_flag_breakdown_categories() -> None:
+    """build_tn21_flag_breakdown separates mer-linked, both, and integron+IS-only flags."""
+    mod = importlib.import_module("02b_mobility_context")
+    ctx_df = pd.DataFrame(
+        [
+            {
+                "plasmid_accession": "P_BOTH",
+                "isolation_group": "Group_A_Polluted_Aquatic_Wastewater",
+                "host_family": "Enterobacteriaceae",
+                "length_bp": 100000,
+                "integron_class1_structure": "complete_intI1_3cs",
+                "is_element_count_isfinder": 2,
+                "transposase_cds_count": 1,
+                "tn21_tn402_like_backbone": True,
+            },
+            {
+                "plasmid_accession": "P_MER",
+                "isolation_group": "Group_B_Baseline",
+                "host_family": "Enterobacteriaceae",
+                "length_bp": 100000,
+                "integron_class1_structure": "intI1_only",
+                "is_element_count_isfinder": 1,
+                "transposase_cds_count": 0,
+                "tn21_tn402_like_backbone": True,
+            },
+            {
+                "plasmid_accession": "P_INT",
+                "isolation_group": "Group_A_Polluted_Aquatic_Wastewater",
+                "host_family": "Moraxellaceae",
+                "length_bp": 100000,
+                "integron_class1_structure": "complete_intI1_3cs",
+                "is_element_count_isfinder": 1,
+                "transposase_cds_count": 1,
+                "tn21_tn402_like_backbone": True,
+            },
+            {
+                "plasmid_accession": "P_NONE",
+                "isolation_group": "Group_B_Baseline",
+                "host_family": "Pseudomonadaceae",
+                "length_bp": 50000,
+                "integron_class1_structure": "none",
+                "is_element_count_isfinder": 0,
+                "transposase_cds_count": 0,
+                "tn21_tn402_like_backbone": False,
+            },
+        ]
+    )
+    hits_df = pd.DataFrame(
+        [
+            {
+                "plasmid_accession": "P_BOTH",
+                "gene_class": "INTI1",
+                "gene_symbol": "intI1",
+                "midpoint_bp": 1000.0,
+            },
+            {
+                "plasmid_accession": "P_BOTH",
+                "gene_class": "MRG",
+                "gene_symbol": "merA",
+                "midpoint_bp": 8000.0,
+            },
+            {
+                "plasmid_accession": "P_MER",
+                "gene_class": "INTI1",
+                "gene_symbol": "intI1",
+                "midpoint_bp": 2000.0,
+            },
+            {
+                "plasmid_accession": "P_MER",
+                "gene_class": "MRG",
+                "gene_symbol": "merT",
+                "midpoint_bp": 15000.0,
+            },
+            {
+                "plasmid_accession": "P_INT",
+                "gene_class": "INTI1",
+                "gene_symbol": "intI1",
+                "midpoint_bp": 5000.0,
+            },
+            {
+                "plasmid_accession": "P_INT",
+                "gene_class": "MRG",
+                "gene_symbol": "merA",
+                "midpoint_bp": 55000.0,
+            },
+        ]
+    )
+    bd = mod.build_tn21_flag_breakdown(ctx_df, hits_df, tn21_mer_max_dist_kb=25.0).set_index(
+        "plasmid_accession"
+    )
+    assert list(bd.index) == ["P_BOTH", "P_MER", "P_INT"]
+    assert bd.loc["P_BOTH", "flag_category"] == "both_mer_linked_and_complete_integron_is"
+    assert bd.loc["P_MER", "flag_category"] == "mer_linked_only"
+    assert bd.loc["P_INT", "flag_category"] == "complete_integron_plus_is_only"

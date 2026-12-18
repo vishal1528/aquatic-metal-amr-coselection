@@ -78,6 +78,15 @@ def _write_synthetic_results(res_dir: Path) -> None:
                 "abs_smd": 0.0,
             },
             {
+                "covariate": "length_bp",
+                "level": "mean",
+                "type": "continuous",
+                "group_a_value": 50000.0,
+                "group_b_value": 48000.0,
+                "smd": 0.04,
+                "abs_smd": 0.04,
+            },
+            {
                 "covariate": "region",
                 "level": "East Asia",
                 "type": "categorical_prop",
@@ -88,6 +97,21 @@ def _write_synthetic_results(res_dir: Path) -> None:
             },
         ]
     ).to_csv(res_dir / "balance_table.csv", index=False)
+    pd.DataFrame(
+        [
+            {
+                "plasmid_accession": "ACC1",
+                "isolation_group": GROUP_A_KEY,
+                "host_family": "Enterobacteriaceae",
+                "length_bp": 50000,
+                "integron_class1_structure": "complete_intI1_3cs",
+                "min_dist_inti1_mer_kb": 2.7,
+                "mer_linked_le25kb": True,
+                "complete_integron_plus_is": True,
+                "flag_category": "both_mer_linked_and_complete_integron_is",
+            }
+        ]
+    ).to_csv(res_dir / "tn21_flag_breakdown.csv", index=False)
 
     # 2. phase2_screen_summary.json & gene_hits.csv & plasmid_synteny_features.csv
     p2 = {
@@ -689,6 +713,8 @@ def test_all_figure_loaders_and_render_synthetic(tmp_path: Path) -> None:
 
     fig6 = load_fig6_synteny_data(res_dir, top_n=4)
     assert len(fig6.plasmids) == 1
+    assert fig6.tn21_breakdown_summary["total"] == 1
+    assert fig6.tn21_breakdown_summary["mer_linked"] == 1
     assert set(fig6.plasmids[0].features_df["feature_class"]) == {
         "MRG",
         "ARG",
@@ -701,9 +727,14 @@ def test_all_figure_loaders_and_render_synthetic(tmp_path: Path) -> None:
     assert len(sens_df) == 1
     bal_df = load_supplement_balance(res_dir)
     assert (
-        bool(bal_df.loc[bal_df["covariate"] == "host_family", "matched_covariate"].iloc[0]) is True
+        bal_df.loc[bal_df["covariate"] == "host_family", "balance_tier"].iloc[0]
+        == "Matched by design"
     )
-    assert bool(bal_df.loc[bal_df["covariate"] == "region", "matched_covariate"].iloc[0]) is False
+    assert (
+        bal_df.loc[bal_df["covariate"] == "length_bp", "balance_tier"].iloc[0]
+        == "Balanced incidentally (not matched)"
+    )
+    assert bal_df.loc[bal_df["covariate"] == "region", "balance_tier"].iloc[0] == "Not balanced"
 
     pg = load_supplement_per_gene_hits(res_dir)
     assert list(pg.arg_primary_df["gene_symbol"]) == ["sul1"]

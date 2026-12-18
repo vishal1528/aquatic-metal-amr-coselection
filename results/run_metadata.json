@@ -1,5 +1,5 @@
 {
-  "last_updated_utc": "2026-12-17T19:48:18Z",
+  "last_updated_utc": "2026-12-18T14:47:54Z",
   "phase1": {
     "timestamp_utc": "2026-12-17T19:40:35Z",
     "tools": {
@@ -646,7 +646,7 @@
     }
   },
   "phase2b_context": {
-    "timestamp_utc": "2026-12-17T19:48:18Z",
+    "timestamp_utc": "2026-12-18T14:47:54Z",
     "is_annotation_method": "ISfinder_DIAMOND_blastx",
     "isfinder_command_template": [
       "C:\\Users\\Acer\\AppData\\Local\\bio_tools\\diamond\\diamond.exe",
@@ -693,7 +693,9 @@
       "plasmid_context_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\plasmid_context.csv",
       "plasmid_context_sha256": "814a7989cb425c94e8659f5819ba9f2a6988a292a05dd73edad360d0bcb6f731",
       "plasmid_synteny_features_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\plasmid_synteny_features.csv",
-      "plasmid_synteny_features_sha256": "31813ebec932cda2ba65a8852df507c0e45dacf87d8f13a3391bd3ff657dd963"
+      "plasmid_synteny_features_sha256": "31813ebec932cda2ba65a8852df507c0e45dacf87d8f13a3391bd3ff657dd963",
+      "tn21_flag_breakdown_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\tn21_flag_breakdown.csv",
+      "tn21_flag_breakdown_sha256": "568ea7a02486c9d1a835b3b8aa23c730078997e4b139b2100686104b28151cc3"
     }
   },
   "phase3_statistics": {
