@@ -61,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
         else resolve_path(str(paths_cfg.get("paper", "paper")))
     )
 
-    macros = compute_paper_macros(results_dir)
+    macros = compute_paper_macros(results_dir, config_path=args.config)
     macros_path = write_macros_tex(macros, paper_dir / "macros.tex")
     print(f"Wrote {macros_path} ({len(macros)} macros)")
 

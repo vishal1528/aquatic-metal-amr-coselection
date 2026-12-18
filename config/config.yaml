@@ -229,3 +229,8 @@ phylogeny:
     - "BAC0032"
     - "BAC0580"
     - "BAC0581"
+
+paper:
+  author_name: "vishaanc"
+  author_affiliation: "Independent Research (set affiliation in config/config.yaml)"
+  author_email: "vp6345980@gmail.com"

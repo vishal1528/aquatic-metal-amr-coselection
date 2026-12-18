@@ -551,6 +551,7 @@ def render_html_report(ctx: ReportContext, figures_dir: Path) -> str:
         "figS2": "figS2_covariate_balance.svg",
         "figS3": "figS3_per_gene_hits.svg",
         "figS4": "figS4_concordance.svg",
+        "figS7": "figS7_arsC_phylogeny.svg",
     }
     svg_uris = {k: encode_svg_data_uri(figures_dir / fname) for k, fname in fig_files.items()}
 
@@ -1231,7 +1232,8 @@ footer {{
       </div>
     </div>
     {h4_table}
-    {_figure_card("fig4-main", svg_uris["fig3"], "Figure 4 (merA & arsC Phylogenies and Catalytic Motifs)", "IQ-TREE2 maximum-likelihood trees with broken-stem ingroup zoom, group/region/host strips, collapsed-tip counts, and motif conservation.")}
+    {_figure_card("fig4-main", svg_uris["fig3"], "Figure 4 (merA Phylogeny and Catalytic Motifs)", "IQ-TREE2 maximum-likelihood tree of primary merA sequences with broken-stem ingroup zoom, group/region/host strips, collapsed-tip counts, and motif conservation.")}
+    {_figure_card("figS7-supp", svg_uris["figS7"], "Figure S7 (arsC Secondary Phylogeny and Catalytic Motifs)", "IQ-TREE2 maximum-likelihood tree of secondary arsC sequences with broken-stem ingroup zoom, group/region/host strips, and Grx/GSH catalytic motif conservation.")}
     {_figure_card("figS6-supp", svg_uris["fig6"], "Figure S6 (Linear Maps of Top Dual-Carrier Plasmids)", "Top 6 dual-carrier plasmids selected by a fixed rule defined after Phase 3 (not representative), showing MRG, ARG, intI1, IS, and relaxase positions on a unified kb scale.")}
   </section>
 

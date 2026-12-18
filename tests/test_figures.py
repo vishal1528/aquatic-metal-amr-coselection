@@ -746,5 +746,5 @@ def test_all_figure_loaders_and_render_synthetic(tmp_path: Path) -> None:
 
     make_mod = importlib.import_module("05_make_figures")
     written = make_mod.generate_all_figures(res_dir, out_dir)
-    assert len(written) == 30
+    assert len(written) == 33
     assert all(p.exists() and p.stat().st_size > 0 for p in written)

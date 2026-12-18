@@ -12,6 +12,7 @@ from typing import Any
 
 import pandas as pd
 
+from amrlib.config import load_config
 from amrlib.figures import GROUP_A_KEY, GROUP_B_KEY
 
 _MACRO_DEF_RE = re.compile(r"^\\newcommand\{\\([A-Za-z]+)\}\{(.*)\}$")
@@ -65,8 +66,17 @@ def format_tex_ci(low: float, high: float, digits: int = 2) -> str:
     return f"{low:.{digits}f}--{high:.{digits}f}"
 
 
-def compute_paper_macros(results_dir: Path) -> dict[str, str]:
-    """Derive every numeric and categorical macro strictly from ``results/``."""
+def compute_paper_macros(results_dir: Path, config_path: Path | None = None) -> dict[str, str]:
+    """Derive every numeric and categorical macro strictly from ``results/`` and config."""
+    cfg: dict[str, Any] = {}
+    if config_path is not None:
+        cfg = load_config(config_path)
+    elif Path("config/config.yaml").exists():
+        cfg = load_config(Path("config/config.yaml"))
+
+    paper_cfg = cfg.get("paper", {})
+    derep_cfg = cfg.get("selection", {}).get("dereplication", {})
+
     p1 = _read_json(results_dir / "phase1_summary.json")
     p2 = _read_json(results_dir / "phase2_screen_summary.json")
     p2b = _read_json(results_dir / "phase2b_context_summary.json")
@@ -220,6 +230,21 @@ def compute_paper_macros(results_dir: Path) -> dict[str, str]:
     g_mrg_fa = ge["has_mrg"]["firth_adjusted"]["terms"]["group_is_A"]
 
     return {
+        "ValAuthorName": tex_escape(str(paper_cfg.get("author_name", "vishaanc"))),
+        "ValAuthorAffiliation": tex_escape(
+            str(
+                paper_cfg.get(
+                    "author_affiliation",
+                    "Independent Research (set affiliation in config/config.yaml)",
+                )
+            )
+        ),
+        "ValAuthorEmail": tex_escape(str(paper_cfg.get("author_email", "vp6345980@gmail.com"))),
+        "ValMashThresh": str(
+            p1.get("sourmash_threshold", derep_cfg.get("mash_distance_threshold", 0.001))
+        ),
+        "ValSourmashK": str(int(derep_cfg.get("sourmash_ksize", 21))),
+        "ValSourmashAni": f"{100.0 * float(derep_cfg.get('sourmash_ani_threshold', 0.999)):.1f}\\%",
         "ValPlsdbVersion": tex_escape(str(p1["plsdb_release_version"])),
         "ValFunnelRaw": f"{funnel_map['0_raw_plsdb_nuccore']:,}",
         "ValFunnelActive": f"{funnel_map['1_active_plasmid_status']:,}",
@@ -242,6 +267,8 @@ def compute_paper_macros(results_dir: Path) -> dict[str, str]:
         "ValFamEntero": str(int(fams.get("Enterobacteriaceae", 0))),
         "ValFamMorax": str(int(fams.get("Moraxellaceae", 0))),
         "ValFamPseudo": str(int(fams.get("Pseudomonadaceae", 0))),
+        "ValFamAero": str(int(fams.get("Aeromonadaceae", 0))),
+        "ValFamVibrio": str(int(fams.get("Vibrionaceae", 0))),
         "ValEaA": str(ea_a),
         "ValPctEaA": f"{(100.0 * ea_a / n_a) if n_a else 0.0:.1f}\\%",
         "ValEaB": str(ea_b),
@@ -268,7 +295,9 @@ def compute_paper_macros(results_dir: Path) -> dict[str, str]:
         "ValHOneAdjOR": f"{float(h1_arg['odds_ratio']):.3f}",
         "ValHOneAdjCI": format_tex_ci(float(h1_arg["ci_low_or"]), float(h1_arg["ci_high_or"]), 3),
         "ValHOneAdjP": format_tex_p(float(h1_arg["pvalue_plr"])),
+        "ValHOneRawPVal": format_tex_p(float(holm_map["H1"]["raw_pvalue"]), False),
         "ValHOneHolmP": format_tex_p(float(holm_map["H1"]["holm_pvalue"])),
+        "ValHOneHolmPVal": format_tex_p(float(holm_map["H1"]["holm_pvalue"]), False),
         "ValHOneEPV": f"{float(h1_firth['epv']):.2f}",
         "ValLadOneOR": f"{float(s1['arg_aor']):.2f}",
         "ValLadOneCI": format_tex_ci(float(s1["arg_ci_low"]), float(s1["arg_ci_high"])),
@@ -320,13 +349,18 @@ def compute_paper_macros(results_dir: Path) -> dict[str, str]:
             float(h3b_crude["ci_low_display"]), float(h3b_crude["ci_high_display"])
         ),
         "ValHThreeBFisherP": format_tex_p(float(h3b_crude["pvalue"])),
+        "ValHThreeBRawPVal": format_tex_p(float(holm_map["H3b"]["raw_pvalue"]), False),
         "ValHThreeBHolmP": format_tex_p(float(holm_map["H3b"]["holm_pvalue"])),
+        "ValHThreeBHolmPVal": format_tex_p(float(holm_map["H3b"]["holm_pvalue"]), False),
         "ValHThreeBAdjOR": f"{float(b_ii_fa['terms']['has_inti1']['odds_ratio']):.2f}",
         "ValHThreeBAdjCI": format_tex_ci(
             float(b_ii_fa["terms"]["has_inti1"]["ci_low_or"]),
             float(b_ii_fa["terms"]["has_inti1"]["ci_high_or"]),
         ),
         "ValHThreeBAdjP": format_tex_p(float(b_ii_fa["terms"]["has_inti1"]["pvalue_plr"])),
+        "ValHThreeBAdjPVal": format_tex_p(
+            float(b_ii_fa["terms"]["has_inti1"]["pvalue_plr"]), False
+        ),
         "ValHThreeBEPV": f"{float(b_ii_fa['epv']):.2f}",
         "ValHThreeBExclTnFisherOR": f"{float(b_i['fisher']['odds_ratio_display']):.2f}",
         "ValHThreeBExclTnAdjOR": f"{float(b_i_fa['terms']['has_inti1']['odds_ratio']):.2f}",
@@ -335,6 +369,9 @@ def compute_paper_macros(results_dir: Path) -> dict[str, str]:
             float(b_i_fa["terms"]["has_inti1"]["ci_high_or"]),
         ),
         "ValHThreeBExclTnAdjP": format_tex_p(float(b_i_fa["terms"]["has_inti1"]["pvalue_plr"])),
+        "ValHThreeBExclTnAdjPVal": format_tex_p(
+            float(b_i_fa["terms"]["has_inti1"]["pvalue_plr"]), False
+        ),
         "ValHThreeBExclTnEPV": f"{float(b_i_fa['epv']):.1f}",
         "ValHThreeBGtTenARG": str(int(h3b_dec["gt10kb_non_integron_arg_plasmid_count"])),
         "ValHThreeBGtTenDual": str(int(h3b_dec["gt10kb_dual_plasmid_count"])),
@@ -345,6 +382,9 @@ def compute_paper_macros(results_dir: Path) -> dict[str, str]:
             float(b_arg_fa["terms"]["has_inti1"]["ci_high_or"]),
         ),
         "ValHThreeBArgAloneAdjP": format_tex_p(float(b_arg_fa["terms"]["has_inti1"]["pvalue_plr"])),
+        "ValHThreeBArgAloneAdjPVal": format_tex_p(
+            float(b_arg_fa["terms"]["has_inti1"]["pvalue_plr"]), False
+        ),
         "ValHThreeBArgAloneEPV": f"{float(b_arg_fa['epv']):.2f}",
         "ValHThreeBMrgAloneFisherOR": f"{float(b_mrg['fisher']['odds_ratio_display']):.2f}",
         "ValHThreeBMrgAloneAdjOR": f"{float(b_mrg_fa['terms']['has_inti1']['odds_ratio']):.2f}",
@@ -353,6 +393,9 @@ def compute_paper_macros(results_dir: Path) -> dict[str, str]:
             float(b_mrg_fa["terms"]["has_inti1"]["ci_high_or"]),
         ),
         "ValHThreeBMrgAloneAdjP": format_tex_p(float(b_mrg_fa["terms"]["has_inti1"]["pvalue_plr"])),
+        "ValHThreeBMrgAloneAdjPVal": format_tex_p(
+            float(b_mrg_fa["terms"]["has_inti1"]["pvalue_plr"]), False
+        ),
         "ValHThreeBMrgAloneEPV": f"{float(b_mrg_fa['epv']):.2f}",
         "ValTnTotal": str(tn21_total),
         "ValTnA": str(tn21_a),
@@ -379,7 +422,9 @@ def compute_paper_macros(results_dir: Path) -> dict[str, str]:
         "ValHFourObsMed": f"{float(h4_n1['obs_median_min_d_kb']):.2f}",
         "ValHFourNullOneMed": f"{float(h4_n1['null_mean_median_d_kb']):.2f}",
         "ValHFourNullOneP": format_tex_p(float(h4_n1["p_median_closer"])),
+        "ValHFourRawPVal": format_tex_p(float(holm_map["H4_median_null1"]["raw_pvalue"]), False),
         "ValHFourHolmP": format_tex_p(float(holm_map["H4_median_null1"]["holm_pvalue"])),
+        "ValHFourHolmPVal": format_tex_p(float(holm_map["H4_median_null1"]["holm_pvalue"]), False),
         "ValHFourNullTwoMed": f"{float(h4_n2['null_mean_median_d_kb']):.2f}",
         "ValHFourNullTwoP": format_tex_p(float(h4_n2["p_median_closer"])),
         "ValHFourLtTenPct": f"{100.0 * float(h4_n1['obs_frac_lt_window']):.1f}\\%",
@@ -391,7 +436,9 @@ def compute_paper_macros(results_dir: Path) -> dict[str, str]:
         "ValHTwoRatioOR": f"{float(h2_term['odds_ratio']):.3f}",
         "ValHTwoCI": format_tex_ci(float(h2_term["ci_low_or"]), float(h2_term["ci_high_or"]), 3),
         "ValHTwoP": format_tex_p(float(h2_term["pvalue_plr"])),
+        "ValHTwoRawPVal": format_tex_p(float(holm_map["H2_exploratory"]["raw_pvalue"]), False),
         "ValHTwoHolmP": format_tex_p(float(holm_map["H2_exploratory"]["holm_pvalue"])),
+        "ValHTwoHolmPVal": format_tex_p(float(holm_map["H2_exploratory"]["holm_pvalue"]), False),
         "ValHTwoMinOR": f"{float(h2_pow['min_detectable_interaction_or_gt1']):.2f}",
         "ValMerANSeq": str(int(mera["n_cohort_sequences"])),
         "ValMerANClusters": str(int(mera_c["n_clusters_in_permutation_test"])),
@@ -411,6 +458,7 @@ def compute_paper_macros(results_dir: Path) -> dict[str, str]:
             float(g_arg_fa["ci_low_or"]), float(g_arg_fa["ci_high_or"])
         ),
         "ValGrpArgAdjP": format_tex_p(float(g_arg_fa["pvalue_plr"])),
+        "ValGrpArgAdjPVal": format_tex_p(float(g_arg_fa["pvalue_plr"]), False),
         "ValGrpIntA": str(int(g_int_fc["a"])),
         "ValGrpIntB": str(int(g_int_fc["c"])),
         "ValGrpIntCrudeOR": f"{float(g_int_fc['odds_ratio_display']):.2f}",
@@ -419,6 +467,7 @@ def compute_paper_macros(results_dir: Path) -> dict[str, str]:
             float(g_int_fa["ci_low_or"]), float(g_int_fa["ci_high_or"])
         ),
         "ValGrpIntAdjP": format_tex_p(float(g_int_fa["pvalue_plr"])),
+        "ValGrpIntAdjPVal": format_tex_p(float(g_int_fa["pvalue_plr"]), False),
         "ValGrpMrgA": str(int(g_mrg_fc["a"])),
         "ValGrpMrgB": str(int(g_mrg_fc["c"])),
         "ValGrpMrgCrudeOR": f"{float(g_mrg_fc['odds_ratio_display']):.2f}",
@@ -427,6 +476,7 @@ def compute_paper_macros(results_dir: Path) -> dict[str, str]:
             float(g_mrg_fa["ci_low_or"]), float(g_mrg_fa["ci_high_or"])
         ),
         "ValGrpMrgAdjP": format_tex_p(float(g_mrg_fa["pvalue_plr"])),
+        "ValGrpMrgAdjPVal": format_tex_p(float(g_mrg_fa["pvalue_plr"]), False),
     }
 
 

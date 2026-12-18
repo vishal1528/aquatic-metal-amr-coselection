@@ -127,10 +127,10 @@ def _write_synthetic_paper_inputs(res_dir: Path, *, include_year_bin: bool = Tru
         "multiplicity": {
             "primary_holm_m4": {
                 "tests": [
-                    {"id": "H1", "holm_pvalue": 1.0},
-                    {"id": "H3b", "holm_pvalue": 6e-12},
-                    {"id": "H4_median_null1", "holm_pvalue": 1.0},
-                    {"id": "H2_exploratory", "holm_pvalue": 1.0},
+                    {"id": "H1", "raw_pvalue": 0.92, "holm_pvalue": 1.0},
+                    {"id": "H3b", "raw_pvalue": 1.5e-12, "holm_pvalue": 6e-12},
+                    {"id": "H4_median_null1", "raw_pvalue": 0.35, "holm_pvalue": 1.0},
+                    {"id": "H2_exploratory", "raw_pvalue": 0.55, "holm_pvalue": 1.0},
                 ]
             }
         },
@@ -383,7 +383,14 @@ def test_paper_helpers_and_error_branches(tmp_path: Path, monkeypatch: pytest.Mo
         compute_paper_macros(res_dir)
 
     _write_synthetic_paper_inputs(res_dir, include_year_bin=False)
-    macros = compute_paper_macros(res_dir)
+    cfg = tmp_path / "config.yaml"
+    cfg.write_text(
+        f"paths:\n  results: {res_dir.as_posix()}\n  paper: {(tmp_path / 'paper').as_posix()}\n"
+        "paper:\n  author_name: vishaanc\n",
+        encoding="utf-8",
+    )
+    macros = compute_paper_macros(res_dir, config_path=cfg)
+    assert macros["ValAuthorName"] == "vishaanc"
     assert macros["ValYbSixteenA"] == "0.0\\%"
     assert macros["ValLadFiveLenP"] == "$p < 2.2\\times 10^{-16}$"
     assert macros["ValLadFiveLenPRaw"] == "$< 2.2\\times 10^{-16}$"
@@ -403,11 +410,6 @@ def test_paper_helpers_and_error_branches(tmp_path: Path, monkeypatch: pytest.Mo
     assert len(warns) == 1
 
     # Test 07_build_paper CLI with --skip-compile and mocked compile error/success paths
-    cfg = tmp_path / "config.yaml"
-    cfg.write_text(
-        f"paths:\n  results: {res_dir.as_posix()}\n  paper: {(tmp_path / 'paper').as_posix()}\n",
-        encoding="utf-8",
-    )
     mod = importlib.import_module("07_build_paper")
     assert mod.main(["--config", str(cfg), "--skip-compile"]) == 0
     assert (tmp_path / "paper" / "macros.tex").exists()
@@ -461,7 +463,9 @@ def test_real_paper_macros_bib_and_pdf_consistency() -> None:
     assert log_path.exists()
 
     # Every macro in macros.tex equals freshly computed results/ values
-    expected_macros = compute_paper_macros(results_dir)
+    expected_macros = compute_paper_macros(
+        results_dir, config_path=repo_root / "config" / "config.yaml"
+    )
     actual_macros = parse_macros_tex(macros_path)
     assert actual_macros == expected_macros
 
@@ -472,6 +476,20 @@ def test_real_paper_macros_bib_and_pdf_consistency() -> None:
     used_macros = set(re.findall(r"\\(Val[A-Za-z0-9]+)\b", tex_src))
     assert used_macros.issubset(actual_macros.keys())
     assert len(used_macros) >= 140
+    assert "\\ValAuthorName" in tex_src
+    assert "\\ValAuthorAffiliation" in tex_src
+    assert "\\ValSourmashAni" in tex_src
+    assert "\\ValFamAero" in tex_src
+    assert "\\ValFamVibrio" in tex_src
+    assert "Jaccard" not in tex_src
+    assert "Addendum~2" in tex_src
+    assert "did not change the dual-carrier set" in tex_src
+    assert "descriptive, sparse cells" in tex_src
+    assert "did not differ from" in tex_src
+    assert "no evidence of difference (power limited)" in tex_src
+    assert "explains most of the crude MRG--ARG co-occurrence" in tex_src
+    assert "higher prevalence (exploratory)" in tex_src
+    assert "may be partly explained by" in tex_src
 
     # Zero literal "p = 0.0" anywhere
     for content in (macros_path.read_text(encoding="utf-8"), tex_src):

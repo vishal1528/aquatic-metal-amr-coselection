@@ -497,6 +497,7 @@ def _write_synthetic_report_inputs(
         "figS2_covariate_balance.svg",
         "figS3_per_gene_hits.svg",
         "figS4_concordance.svg",
+        "figS7_arsC_phylogeny.svg",
     ]
     for name in svg_names:
         (fig_dir / name).write_text(
@@ -718,7 +719,7 @@ def test_real_index_html_consistency_with_results() -> None:
     parser.feed(raw_html)
     assert len(parser.ids) == len(set(parser.ids)), "Duplicate HTML IDs found"
     id_set = set(parser.ids)
-    assert len(parser.images) == 10
+    assert len(parser.images) == 11
     for src in parser.images:
         assert src.startswith("data:image/svg+xml;base64,")
         decoded = base64.b64decode(src.split(",", 1)[1]).decode("utf-8", errors="replace")
@@ -734,7 +735,7 @@ def test_real_index_html_consistency_with_results() -> None:
     readme_text = (repo_root / "README.md").read_text(encoding="utf-8")
     for fig_tok in ["Main Fig 1", "Main Fig 2", "Main Fig 3", "Main Fig 4"]:
         assert fig_tok in readme_text
-    for fig_tok in ["Fig S1", "Fig S2", "Fig S3", "Fig S4", "Fig S5", "Fig S6"]:
+    for fig_tok in ["Fig S1", "Fig S2", "Fig S3", "Fig S4", "Fig S5", "Fig S6", "Fig S7"]:
         assert fig_tok in readme_text
     for caption_prefix in [
         "Figure 1 (",
@@ -747,6 +748,7 @@ def test_real_index_html_consistency_with_results() -> None:
         "Figure S4 (",
         "Figure S5 (",
         "Figure S6 (",
+        "Figure S7 (",
     ]:
         assert caption_prefix in raw_html, f"Missing aligned figure label: {caption_prefix}"
 
@@ -770,7 +772,7 @@ def test_real_index_html_consistency_with_results() -> None:
     ]:
         assert f'id="{sec_id}"' in raw_html
 
-    assert raw_html.count("data:image/svg+xml;base64,") == 10
+    assert raw_html.count("data:image/svg+xml;base64,") == 11
     assert (
         f"{ctx.metrics['tn21_mer']} are <code>mer</code>-linked "
         f"({ctx.metrics['tn21_mer_a']} Group A"

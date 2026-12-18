@@ -40,7 +40,7 @@ python src/01_fetch_plasmids.py --config config/config.yaml
   - **Main Fig 1** (`fig4_cohort_overview`): Cohort curation funnel (`72,556 → 500`) and region × ecological group breakdown.
   - **Main Fig 2** (`fig5_h1_ladder_group_effects`): H1 Firth adjustment ladder (`log2` length confounding), exploratory ecological group effects, and exploratory H3b `intI1` component decomposition.
   - **Main Fig 3** (`fig2_h4_spatial_proximity`): H4 circular MRG–ARG proximity against uniform and CDS-start nulls (`n = 31` dual carriers).
-  - **Main Fig 4** (`fig3_phylogeny_motifs`): `merA` (primary) and `arsC` (secondary) phylogenies with group/region/host strips, collapsed-tip counts, and catalytic motif summaries.
+  - **Main Fig 4** (`fig3_phylogeny_motifs`): `merA` primary phylogeny with group/region/host strips, collapsed-tip counts, and catalytic motif summary.
 - **Supplementary Figures (`results/figures/`)**:
   - **Fig S1** (`figS1_sensitivity_forest`): Sensitivity analysis forest (`31` specifications).
   - **Fig S2** (`figS2_covariate_balance`): Covariate balance Love plot (`|SMD|`).
@@ -48,6 +48,7 @@ python src/01_fetch_plasmids.py --config config/config.yaml
   - **Fig S4** (`figS4_concordance`): PLSDB and `blastx`/`blastp` concordance summary.
   - **Fig S5** (`fig1_metal_arg_matrix`): 3-panel metal × antibiotic matrix (crude, `Tn21/Tn402`-excluded, and length+family adjusted).
   - **Fig S6** (`fig6_plasmid_synteny_maps`): Linear maps of top 6 dual-carrier plasmids.
+  - **Fig S7** (`figS7_arsC_phylogeny`): `arsC` secondary phylogeny with group/region/host strips and Grx/GSH motif conservation.
 
 See the interactive offline report at [docs/index.html](docs/index.html) (with downloadable CSVs packaged under `docs/data/` for GitHub Pages).
 

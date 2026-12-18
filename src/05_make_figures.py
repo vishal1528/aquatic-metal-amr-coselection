@@ -426,8 +426,15 @@ def _draw_phylo_segments(
                             sup_txt,
                             ha="right",
                             va="bottom",
-                            fontsize=4.7,
-                            color="#444444",
+                            fontsize=4.9,
+                            color="#333333",
+                            zorder=7,
+                            bbox={
+                                "boxstyle": "square,pad=0.05",
+                                "facecolor": "#FFFFFF",
+                                "edgecolor": "none",
+                                "alpha": 0.85,
+                            },
                         )
 
 
@@ -620,57 +627,33 @@ def _draw_phylo_panel(
             str(row["short_label"]),
             ha="left",
             va="center",
-            fontsize=5.8,
+            fontsize=6.3,
             fontweight="bold" if is_cohort else "normal",
             color="#111111" if is_cohort else "#555555",
         )
 
-    ax_main.set_xlim(x_start_right, bar_x0 + bar_max_w + 0.92 * ing_span)
+    ax_main.set_xlim(x_start_right, bar_x0 + bar_max_w + 0.98 * ing_span)
     y_pad = -0.7
     ax_main.set_ylim(y_pad, n_tips + 0.5)
     ax_main.set_xlabel(
         "Substitutions per site" + (" (broken stem; ingroup zoomed)" if panel.axis_break else ""),
-        fontsize=6.8,
+        fontsize=7.2,
     )
 
     role_lbl = "Primary" if panel.gene == "merA" else "Secondary"
     model_lbl = str(panel.summary.get("tree", {}).get("best_fit_model", ""))
+    prefix = f"{panel_letter}. " if panel_letter else ""
     ax_title.set_title(
-        f"{panel_letter}. {panel.gene} ({role_lbl}, IQ-TREE2 {model_lbl})",
+        f"{prefix}{panel.gene} ({role_lbl}, IQ-TREE2 {model_lbl})",
         loc="left",
-        fontsize=8.3,
+        fontsize=8.8,
         pad=6,
     )
-    # Compact motif summary placed cleanly in upper-left/lower-left margin of right panel or dedicated subtitle
-    summary_txt = (
-        "  |  ".join(panel.motif_summary_lines[:2])
-        + "\n"
-        + "  |  ".join(panel.motif_summary_lines[2:])
-    )
-    ax_main.text(
-        0.0,
-        -0.25 if panel.gene == "merA" else -0.17,
-        summary_txt,
-        transform=ax_main.transAxes,
-        ha="left",
-        va="top",
-        fontsize=5.4,
-        color="#333333",
-        bbox={"boxstyle": "round,pad=0.25", "facecolor": "#F8F9FA", "edgecolor": "#D0D0D0"},
-    )
 
 
-def render_fig3_phylogeny(panels: list[PhyloTreePanelData], out_dir: Path) -> list[Path]:
-    """Render Figure 3: merA primary & arsC secondary phylogenies + strips + motifs (2-col, 7.2 in)."""
-    fig = plt.figure(figsize=(7.2, 8.3))
-    n_tips_top = len(panels[0].tip_order)
-    n_tips_bot = len(panels[1].tip_order)
-    gs = fig.add_gridspec(2, 1, height_ratios=[n_tips_top + 2.8, n_tips_bot + 2.8], hspace=0.52)
-
-    for idx, (panel, letter) in enumerate(zip(panels, ("A", "B"), strict=True)):
-        _draw_phylo_panel(fig, gs[idx, 0], panel, letter)
-
-    legend_handles = [
+def _phylo_legend_handles() -> list[Any]:
+    """Build shared colorblind-safe legend handles for phylogenetic strips."""
+    return [
         mpatches.Patch(color=OKABE_ITO["vermilion"], label="Grp: A (Wastewater)"),
         mpatches.Patch(color=OKABE_ITO["blue"], label="Grp: B (Baseline)"),
         mpatches.Patch(color=OKABE_ITO["purple"], label="Grp: Mixed A/B"),
@@ -694,31 +677,74 @@ def render_fig3_phylogeny(panels: list[PhyloTreePanelData], out_dir: Path) -> li
             label="Truncated/pseudogene",
         ),
     ]
+
+
+def _render_single_phylo_figure(
+    panel: PhyloTreePanelData,
+    out_dir: Path,
+    stem: str,
+    fig_height: float,
+    panel_letter: str = "",
+) -> list[Path]:
+    """Render one standalone legible phylogenetic figure (2-column, 7.2 in)."""
+    fig = plt.figure(figsize=(7.2, fig_height))
+    gs = fig.add_gridspec(1, 1)
+    _draw_phylo_panel(fig, gs[0, 0], panel, panel_letter)
+    summary_txt = (
+        "  |  ".join(panel.motif_summary_lines[:2])
+        + "\n"
+        + "  |  ".join(panel.motif_summary_lines[2:])
+    )
+    fig.text(
+        0.5,
+        -0.045 if panel.gene == "merA" else -0.040,
+        summary_txt,
+        ha="center",
+        va="top",
+        fontsize=5.9,
+        color="#333333",
+        bbox={"boxstyle": "round,pad=0.28", "facecolor": "#F8F9FA", "edgecolor": "#D0D0D0"},
+    )
     fig.legend(
-        handles=legend_handles,
-        loc="lower center",
+        handles=_phylo_legend_handles(),
+        loc="upper center",
         ncol=5,
         frameon=True,
-        fontsize=5.6,
-        bbox_to_anchor=(0.5, -0.065),
+        fontsize=6.0,
+        bbox_to_anchor=(0.5, -0.155 if panel.gene == "merA" else -0.125),
     )
-    all_trunc = [n for p in panels for n in p.trunc_member_notes]
     trunc_line = (
-        f"[trunc] denotes a collapsed lineage with a truncated/pseudogene member ({'; '.join(all_trunc)}).\n"
-        if all_trunc
+        f"[trunc] denotes a collapsed lineage with a truncated/pseudogene member ({'; '.join(panel.trunc_member_notes)}).\n"
+        if panel.trunc_member_notes
         else ""
     )
     fig.text(
         0.5,
-        -0.082,
+        -0.325 if panel.gene == "merA" else -0.265,
         f"{trunc_line}Support labels show SH-aLRT/UFBoot (lenient threshold: UFBoot >= 70 or SH-aLRT >= 80, not strong-support claims;\n"
         "overlapping labels suppressed). Tip labels include GenBank locus_tag.",
         ha="center",
         va="top",
-        fontsize=5.5,
+        fontsize=5.8,
         color="#444444",
     )
-    return _save_figure(fig, out_dir, "fig3_phylogeny_motifs")
+    return _save_figure(fig, out_dir, stem)
+
+
+def render_fig3_phylogeny(panels: list[PhyloTreePanelData], out_dir: Path) -> list[Path]:
+    """Render Main Fig 4 (merA primary, fig3_phylogeny_motifs) and Fig S7 (arsC secondary)."""
+    written: list[Path] = []
+    if panels:
+        written.extend(
+            _render_single_phylo_figure(
+                panels[0], out_dir, "fig3_phylogeny_motifs", fig_height=4.45
+            )
+        )
+    if len(panels) > 1:
+        written.extend(
+            _render_single_phylo_figure(panels[1], out_dir, "figS7_arsC_phylogeny", fig_height=5.25)
+        )
+    return written
 
 
 def render_fig4_cohort_overview(data: Fig4CohortData, out_dir: Path) -> list[Path]:
