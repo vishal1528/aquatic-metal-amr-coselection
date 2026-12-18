@@ -29,6 +29,7 @@ from amrlib.config import load_config, resolve_path
 from amrlib.figures import (
     GROUP_A_KEY,
     OKABE_ITO,
+    SYNTENY_PALETTE,
     Fig1MatrixBundle,
     Fig2H4Data,
     Fig4CohortData,
@@ -36,7 +37,6 @@ from amrlib.figures import (
     Fig6SyntenyData,
     PhyloTreePanelData,
     SupplementPerGeneData,
-    format_p_display,
     load_fig1_matrix_data,
     load_fig2_h4_data,
     load_fig3_phylo_data,
@@ -64,12 +64,12 @@ def _configure_matplotlib() -> None:
             "font.family": "sans-serif",
             "font.sans-serif": ["DejaVu Sans", "Arial", "Helvetica"],
             "font.size": 8.0,
-            "axes.titlesize": 9.0,
+            "axes.titlesize": 8.8,
             "axes.titleweight": "bold",
             "axes.labelsize": 8.0,
             "xtick.labelsize": 7.0,
             "ytick.labelsize": 7.0,
-            "legend.fontsize": 7.0,
+            "legend.fontsize": 6.8,
             "axes.spines.top": False,
             "axes.spines.right": False,
             "svg.fonttype": "none",
@@ -96,8 +96,8 @@ def _save_figure(fig: Figure, out_dir: Path, stem: str) -> list[Path]:
 
 def render_fig1_matrix(bundle: Fig1MatrixBundle, out_dir: Path) -> list[Path]:
     """Render Figure 1: 3-panel metal x antibiotic co-occurrence matrix (2-column, 7.2 in)."""
-    fig = plt.figure(figsize=(7.2, 4.4))
-    gs = fig.add_gridspec(1, 4, width_ratios=[1.0, 1.0, 1.0, 0.055], wspace=0.14)
+    fig = plt.figure(figsize=(7.2, 4.55))
+    gs = fig.add_gridspec(1, 4, width_ratios=[1.0, 1.0, 1.0, 0.055], wspace=0.22)
     axes = [fig.add_subplot(gs[0, idx]) for idx in range(3)]
     cax = fig.add_subplot(gs[0, 3])
 
@@ -143,7 +143,7 @@ def render_fig1_matrix(bundle: Fig1MatrixBundle, out_dir: Path) -> list[Path]:
                     txt,
                     ha="center",
                     va="center",
-                    fontsize=6.5,
+                    fontsize=6.4,
                     color=txt_color,
                     fontweight="bold" if "*" in txt else "normal",
                 )
@@ -156,7 +156,7 @@ def render_fig1_matrix(bundle: Fig1MatrixBundle, out_dir: Path) -> list[Path]:
         else:
             ax.set_yticklabels([])
             ax.tick_params(axis="y", length=0)
-        ax.set_title(panel.title, fontsize=8.0, pad=6)
+        ax.set_title(panel.title, fontsize=6.2, pad=6)
         ax.set_xticks(np.arange(-0.5, n_cols, 1), minor=True)
         ax.set_yticks(np.arange(-0.5, n_rows, 1), minor=True)
         ax.grid(which="minor", color="#FFFFFF", linewidth=0.8)
@@ -174,13 +174,15 @@ def render_fig1_matrix(bundle: Fig1MatrixBundle, out_dir: Path) -> list[Path]:
         cbar.set_label("Odds Ratio (log2 scale)", fontsize=7.5)
         cbar.ax.tick_params(labelsize=6.5)
 
+    inv_note = bundle.inverse_metals_label or "inverse"
     fig.text(
         0.5,
         -0.02,
-        "Cell numbers = dual-carrier plasmid count; * q < 0.05, ** q < 0.01, *** q < 0.001 (BH within panel); grey = ineligible (expected < 1 or < 5 carriers).",
+        f"Cell numbers = dual-carrier count; * q < 0.05, ** q < 0.01, *** q < 0.001 (BH within panel: Panel B uses separate m={bundle.panel_b_m} family).\n"
+        f"Grey = ineligible (expected < 1 or < 5 carriers). Panel C inverse associations ({inv_note}, aOR < 1) are descriptive only.",
         ha="center",
         va="top",
-        fontsize=6.5,
+        fontsize=6.2,
         color="#444444",
     )
     return _save_figure(fig, out_dir, "fig1_metal_arg_matrix")
@@ -188,8 +190,8 @@ def render_fig1_matrix(bundle: Fig1MatrixBundle, out_dir: Path) -> list[Path]:
 
 def render_fig2_h4_proximity(data: Fig2H4Data, out_dir: Path) -> list[Path]:
     """Render Figure 2: H4 observed circular distances vs both nulls (1-column, 3.5 in)."""
-    fig = plt.figure(figsize=(3.5, 4.9))
-    gs = fig.add_gridspec(2, 1, height_ratios=[1.15, 1.0], hspace=0.44)
+    fig = plt.figure(figsize=(3.5, 5.15))
+    gs = fig.add_gridspec(2, 1, height_ratios=[1.15, 1.0], hspace=0.46)
     ax_top = fig.add_subplot(gs[0, 0])
     ax_bot = fig.add_subplot(gs[1, 0])
 
@@ -264,20 +266,18 @@ def render_fig2_h4_proximity(data: Fig2H4Data, out_dir: Path) -> list[Path]:
     ax_top.set_xlabel("Min MRG-ARG midpoint distance (kb)")
     ax_top.set_ylabel("Dual-carrier plasmids")
     ax_top.set_title(
-        f"A. Observed Circular Distances (n={data.n_dual} dual carriers)", fontsize=8.5
+        f"A. Observed Circular Distances (n={data.n_dual} dual carriers)", fontsize=8.3
     )
-    ax_top.legend(loc="upper right", frameon=True, framealpha=0.9, fontsize=6.0)
+    ax_top.legend(loc="upper right", frameon=True, framealpha=0.92, fontsize=5.8)
 
-    # Bottom panel: 2 sub-comparisons (Median distance kb + <10 kb %)
     ax_bot.set_axis_off()
-    gs_sub = gs[1, 0].subgridspec(1, 2, wspace=0.35)
+    gs_sub = gs[1, 0].subgridspec(1, 2, wspace=0.36)
     ax_d = fig.add_subplot(gs_sub[0, 0])
     ax_f = fig.add_subplot(gs_sub[0, 1])
 
     models = ["Null 1\n(Uniform)", "Null 2\n(CDS-start)"]
     y_pos = np.array([1.0, 0.0])
 
-    # Left subpanel: Median min distance (kb)
     for y, n_dict, col in (
         (1.0, data.null1, OKABE_ITO["purple"]),
         (0.0, data.null2, OKABE_ITO["green"]),
@@ -295,18 +295,23 @@ def render_fig2_h4_proximity(data: Fig2H4Data, out_dir: Path) -> list[Path]:
             capsize=3,
             markersize=4.5,
         )
-        p_txt = format_p_display(float(n_dict["p_median_closer"]))
-        ax_d.text(hi_v + 0.5, y, f"p={p_txt}", va="center", ha="left", fontsize=6.0)
+        ax_d.text(
+            hi_v + 0.5,
+            y,
+            f"p={float(n_dict['p_median_closer']):.3f}",
+            va="center",
+            ha="left",
+            fontsize=5.9,
+        )
     ax_d.axvline(data.obs_median_kb, color="#111111", linestyle="--", linewidth=1.2)
     ax_d.scatter([data.obs_median_kb], [0.5], marker="D", s=26, color="#111111", zorder=5)
     ax_d.set_yticks(y_pos)
-    ax_d.set_yticklabels(models, fontsize=6.5)
+    ax_d.set_yticklabels(models, fontsize=6.4)
     ax_d.set_ylim(-0.55, 1.55)
-    ax_d.set_xlim(4.0, 29.0)
+    ax_d.set_xlim(4.0, 29.5)
     ax_d.set_xlabel("Median min d (kb)", fontsize=7.0)
     ax_d.set_title("B. Median Distance", fontsize=8.0)
 
-    # Right subpanel: Fraction < 10 kb (%)
     obs_pct = 100.0 * data.obs_frac_lt_window
     for y, n_dict, col in (
         (1.0, data.null1, OKABE_ITO["purple"]),
@@ -325,37 +330,114 @@ def render_fig2_h4_proximity(data: Fig2H4Data, out_dir: Path) -> list[Path]:
             capsize=3,
             markersize=4.5,
         )
-        p_txt = format_p_display(float(n_dict["p_frac_enriched"]))
-        ax_f.text(hi_p + 1.5, y, f"p={p_txt}", va="center", ha="left", fontsize=6.0)
+        ax_f.text(
+            hi_p + 1.5,
+            y,
+            f"p={float(n_dict['p_frac_enriched']):.3f}",
+            va="center",
+            ha="left",
+            fontsize=5.9,
+        )
     ax_f.axvline(obs_pct, color="#111111", linestyle="--", linewidth=1.2)
     ax_f.scatter([obs_pct], [0.5], marker="D", s=26, color="#111111", zorder=5)
     ax_f.set_yticks(y_pos)
     ax_f.set_yticklabels([])
     ax_f.set_ylim(-0.55, 1.55)
     ax_f.set_xlim(10.0, 88.0)
-    ax_f.set_xlabel(f"<{data.window_kb:.0f} kb (%) ", fontsize=7.0)
+    ax_f.set_xlabel(f"<{data.window_kb:.0f} kb (%)", fontsize=7.0)
     ax_f.set_title(f"C. <{data.window_kb:.0f} kb Fraction", fontsize=8.0)
 
+    tn21_excl_line = ""
+    if data.tn21_excluded_n > 0 and math.isfinite(data.tn21_excluded_median_kb):
+        tn21_excl_line = (
+            f"\nTn21/Tn402-like carriers sit at short distances; median is "
+            f"{data.tn21_excluded_median_kb:.1f} kb with them excluded (n={data.tn21_excluded_n})."
+        )
     fig.text(
         0.5,
         -0.01,
         f"Black diamond/dashed = observed (n={data.n_dual}, median={data.obs_median_kb:.2f} kb, {obs_pct:.1f}% <{data.window_kb:.0f} kb); "
-        f"circles = 95% null intervals ({data.n_permutations:,} perms). Limited power at n={data.n_dual}; no spatial clustering detected.",
+        f"circles = 95% null intervals ({data.n_permutations:,} perms).\n"
+        f"No evidence of tighter-than-random proximity; limited power at n={data.n_dual}.{tn21_excl_line}",
         ha="center",
         va="top",
-        fontsize=5.8,
+        fontsize=5.6,
         color="#444444",
-        wrap=True,
     )
     return _save_figure(fig, out_dir, "fig2_h4_spatial_proximity")
 
 
-def _draw_phylo_panel(
+def _parse_support_label(name: str | None) -> tuple[str, bool]:
+    """Return support text if UFBoot >= 70 or SH-aLRT >= 80, else ('', False)."""
+    if not name or "/" not in str(name):
+        return ("", False)
+    parts = str(name).split("/")
+    try:
+        sh = float(parts[0])
+        ufb = float(parts[-1])
+    except ValueError:
+        return ("", False)
+    if ufb >= 70.0 or sh >= 80.0:
+        return (f"{sh:.0f}/{ufb:.0f}" if sh >= 10 else str(name), True)
+    return ("", False)
+
+
+def _draw_phylo_segments(
     ax: Axes,
+    tree: Any,
+    x_coords: dict[Any, float],
+    y_coords: dict[Any, float],
+    x_lo: float,
+    x_hi: float,
+    show_support: bool,
+    placed_labels: list[tuple[float, float]],
+) -> None:
+    """Draw tree branches and non-overlapping support labels inside [x_lo, x_hi]."""
+    span = max(1e-6, x_hi - x_lo)
+    for cl in tree.find_clades(order="preorder"):
+        xc = x_coords[cl]
+        yc = y_coords[cl]
+        if cl.clades:
+            ys = [y_coords[ch] for ch in cl.clades]
+            if x_lo - 1e-9 <= xc <= x_hi + 1e-9:
+                ax.plot([xc, xc], [min(ys), max(ys)], color="#333333", linewidth=0.95)
+            for ch in cl.clades:
+                xch = x_coords[ch]
+                ych = y_coords[ch]
+                if xch >= x_lo and xc <= x_hi:
+                    ax.plot(
+                        [max(xc, x_lo), min(xch, x_hi)],
+                        [ych, ych],
+                        color="#333333",
+                        linewidth=0.95,
+                    )
+            if show_support and cl is not tree.root and x_lo <= xc <= x_hi:
+                sup_txt, ok = _parse_support_label(cl.name)
+                if ok:
+                    collide = any(
+                        abs(yc - py) < 1.15 and abs(xc - px) < 0.20 * span
+                        for px, py in placed_labels
+                    )
+                    if not collide:
+                        placed_labels.append((xc, yc))
+                        ax.text(
+                            xc - 0.018 * span,
+                            yc + 0.14,
+                            sup_txt,
+                            ha="right",
+                            va="bottom",
+                            fontsize=4.9,
+                            color="#444444",
+                        )
+
+
+def _draw_phylo_panel(
+    fig: Figure,
+    sub_gs: Any,
     panel: PhyloTreePanelData,
     panel_letter: str,
 ) -> None:
-    """Draw one phylogenetic tree panel with aligned group/region/host strips & counts."""
+    """Draw one phylogenetic tree panel with optional broken-axis ingroup zoom and metadata strips."""
     tree = panel.tree
     terminals = tree.get_terminals()
     n_tips = len(terminals)
@@ -383,34 +465,49 @@ def _draw_phylo_panel(
     if max_x <= 0.0:
         max_x = 1.0
 
-    # Draw tree branches
-    for cl in tree.find_clades(order="preorder"):
-        xc = x_coords[cl]
-        yc = y_coords[cl]
-        if cl.clades:
-            ys = [y_coords[ch] for ch in cl.clades]
-            ax.plot([xc, xc], [min(ys), max(ys)], color="#333333", linewidth=0.9)
-            for ch in cl.clades:
-                ax.plot(
-                    [xc, x_coords[ch]], [y_coords[ch], y_coords[ch]], color="#333333", linewidth=0.9
-                )
-            if cl is not tree.root and cl.name and "/" in str(cl.name):
-                parts = str(cl.name).split("/")
-                try:
-                    ufb = float(parts[-1])
-                    if ufb >= 70.0:
-                        ax.text(
-                            xc - 0.01 * max_x,
-                            yc + 0.15,
-                            str(cl.name),
-                            ha="right",
-                            va="bottom",
-                            fontsize=5.2,
-                            color="#555555",
-                        )
-                except ValueError:
-                    pass
+    placed_labels: list[tuple[float, float]] = []
+    if panel.axis_break is not None:
+        brk_lo, brk_hi = panel.axis_break
+        inner = sub_gs.subgridspec(1, 2, width_ratios=[0.22, 0.78], wspace=0.05)
+        ax_l = fig.add_subplot(inner[0, 0])
+        ax_r = fig.add_subplot(inner[0, 1], sharey=ax_l)
+        _draw_phylo_segments(ax_l, tree, x_coords, y_coords, 0.0, brk_lo, True, placed_labels)
+        _draw_phylo_segments(ax_r, tree, x_coords, y_coords, brk_hi, max_x, True, placed_labels)
+        ax_l.set_xlim(-0.02 * brk_lo, brk_lo)
+        ax_l.spines["left"].set_visible(False)
+        ax_l.set_yticks([])
+        # Diagonal break marks
+        d_sz = 0.02
+        ax_l.plot(
+            [1 - d_sz, 1 + d_sz],
+            [-0.02, 0.02],
+            transform=ax_l.transAxes,
+            color="#333333",
+            clip_on=False,
+            lw=1.0,
+        )
+        ax_r.plot(
+            [-d_sz, d_sz],
+            [-0.02, 0.02],
+            transform=ax_r.transAxes,
+            color="#333333",
+            clip_on=False,
+            lw=1.0,
+        )
+        ax_r.spines["left"].set_visible(False)
+        ax_r.tick_params(axis="y", left=False, labelleft=False)
+        x_start_right = brk_hi
+        ax_main = ax_r
+        ax_title = ax_l
+    else:
+        ax_main = fig.add_subplot(sub_gs)
+        _draw_phylo_segments(ax_main, tree, x_coords, y_coords, 0.0, max_x, True, placed_labels)
+        ax_main.spines["left"].set_visible(False)
+        ax_main.set_yticks([])
+        x_start_right = 0.0
+        ax_title = ax_main
 
+    ing_span = max(0.25, max_x - x_start_right)
     group_colors = {
         "Group_A": OKABE_ITO["vermilion"],
         "Group_B": OKABE_ITO["blue"],
@@ -440,23 +537,24 @@ def _draw_phylo_panel(
     }
 
     tip_meta = panel.tip_df.set_index("tip_id")
-    strip_w = 0.068 * max_x
-    strip_gap = 0.025 * max_x
-    s0 = max_x * 1.03
+    strip_w = 0.072 * ing_span
+    strip_gap = 0.032 * ing_span
+    s0 = max_x + 0.06 * ing_span
     s1 = s0 + strip_w + strip_gap
     s2 = s1 + strip_w + strip_gap
-    bar_x0 = s2 + strip_w + 0.04 * max_x
+    bar_x0 = s2 + strip_w + 0.045 * ing_span
     max_n = max(1, int(panel.tip_df["n_sequences"].max()))
-    bar_max_w = 0.16 * max_x
+    bar_max_w = 0.16 * ing_span
 
     for hdr_x, hdr_txt in ((s0, "Grp"), (s1, "Reg"), (s2, "Host"), (bar_x0, "n")):
-        ax.text(
-            hdr_x + (strip_w / 2.0 if hdr_txt != "n" else 0.0),
-            n_tips - 0.15,
+        ax_main.text(
+            hdr_x + (strip_w * 0.3 if hdr_txt != "n" else 0.0),
+            n_tips - 0.12,
             hdr_txt,
-            ha="center" if hdr_txt != "n" else "left",
+            ha="left",
             va="bottom",
-            fontsize=6.0,
+            rotation=38 if hdr_txt != "n" else 0,
+            fontsize=5.8,
             fontweight="bold",
             color="#222222",
         )
@@ -466,16 +564,26 @@ def _draw_phylo_panel(
         y = y_coords[cl]
         xt = x_coords[cl]
         row = tip_meta.loc[tid]
-        # Dashed connector from branch tip to strip
-        if xt < s0 - 0.01 * max_x:
-            ax.plot([xt, s0 - 0.008 * max_x], [y, y], color="#BBBBBB", linestyle=":", linewidth=0.6)
+        # Dotted connector across right axis (or left axis if tip is in left segment)
+        if xt >= x_start_right:
+            ax_main.plot(
+                [xt, s0 - 0.015 * ing_span], [y, y], color="#C8C8C8", linestyle=":", linewidth=0.6
+            )
+        else:
+            ax_main.plot(
+                [x_start_right, s0 - 0.015 * ing_span],
+                [y, y],
+                color="#C8C8C8",
+                linestyle=":",
+                linewidth=0.6,
+            )
 
         for sx, col_val in (
             (s0, group_colors.get(str(row["group_strip"]), "#DDDDDD")),
             (s1, region_colors.get(str(row["region_strip"]), "#DDDDDD")),
             (s2, host_colors.get(str(row["host_strip"]), "#DDDDDD")),
         ):
-            ax.add_patch(
+            ax_main.add_patch(
                 mpatches.Rectangle(
                     (sx, y - 0.36),
                     strip_w,
@@ -490,7 +598,7 @@ def _draw_phylo_panel(
         is_cohort = str(row["tip_type"]) == "Cohort_Representative"
         if is_cohort:
             bw = (n_seq / max_n) * bar_max_w
-            ax.add_patch(
+            ax_main.add_patch(
                 mpatches.Rectangle(
                     (bar_x0, y - 0.28),
                     bw,
@@ -499,70 +607,76 @@ def _draw_phylo_panel(
                     edgecolor="none",
                 )
             )
-            lbl_x = bar_x0 + bw + 0.012 * max_x
+            lbl_x = bar_x0 + bw + 0.015 * ing_span
         else:
             lbl_x = bar_x0
 
-        if bool(row["has_truncated_or_pseudo"]):
-            ax.scatter([xt], [y], marker="^", s=22, color=OKABE_ITO["vermilion"], zorder=6)
+        if bool(row["has_truncated_or_pseudo"]) and xt >= x_start_right:
+            ax_main.scatter([xt], [y], marker="^", s=24, color=OKABE_ITO["vermilion"], zorder=6)
 
-        ax.text(
+        ax_main.text(
             lbl_x,
             y,
             str(row["short_label"]),
             ha="left",
             va="center",
-            fontsize=6.0,
+            fontsize=5.8,
             fontweight="bold" if is_cohort else "normal",
             color="#111111" if is_cohort else "#555555",
         )
 
-    ax.set_xlim(-0.02 * max_x, bar_x0 + bar_max_w + 0.72 * max_x)
-    ax.set_ylim(-5.4 if panel.gene == "merA" else -4.6, n_tips + 0.6)
-    ax.set_yticks([])
-    ax.spines["left"].set_visible(False)
-    ax.set_xlabel("Substitutions per site", fontsize=7.0)
-    role_lbl = "Primary" if panel.gene == "merA" else "Secondary"
-    model_lbl = str(panel.summary.get("tree", {}).get("best_fit_model", ""))
-    ax.set_title(
-        f"{panel_letter}. {panel.gene} ({role_lbl}, IQ-TREE2 {model_lbl})",
-        loc="left",
-        fontsize=8.5,
+    ax_main.set_xlim(x_start_right, bar_x0 + bar_max_w + 1.12 * ing_span)
+    y_pad = -0.8
+    ax_main.set_ylim(y_pad, n_tips + 0.6)
+    ax_main.set_xlabel(
+        "Substitutions per site" + (" (broken stem; ingroup zoomed)" if panel.axis_break else ""),
+        fontsize=6.8,
     )
 
-    summary_txt = "\n".join(panel.motif_summary_lines)
-    ax.text(
-        0.01,
-        0.015,
+    role_lbl = "Primary" if panel.gene == "merA" else "Secondary"
+    model_lbl = str(panel.summary.get("tree", {}).get("best_fit_model", ""))
+    ax_title.set_title(
+        f"{panel_letter}. {panel.gene} ({role_lbl}, IQ-TREE2 {model_lbl})",
+        loc="left",
+        fontsize=8.3,
+        pad=6,
+    )
+    # Compact motif summary placed cleanly in upper-left/lower-left margin of right panel or dedicated subtitle
+    summary_txt = (
+        "  |  ".join(panel.motif_summary_lines[:2])
+        + "\n"
+        + "  |  ".join(panel.motif_summary_lines[2:])
+    )
+    ax_main.text(
+        0.0,
+        -0.25 if panel.gene == "merA" else -0.17,
         summary_txt,
-        transform=ax.transAxes,
+        transform=ax_main.transAxes,
         ha="left",
-        va="bottom",
-        fontsize=5.6,
-        bbox={
-            "boxstyle": "round,pad=0.32",
-            "facecolor": "#F8F9FA",
-            "edgecolor": "#CCCCCC",
-            "alpha": 0.96,
-        },
+        va="top",
+        fontsize=5.4,
+        color="#333333",
+        bbox={"boxstyle": "round,pad=0.25", "facecolor": "#F8F9FA", "edgecolor": "#D0D0D0"},
     )
 
 
 def render_fig3_phylogeny(panels: list[PhyloTreePanelData], out_dir: Path) -> list[Path]:
     """Render Figure 3: merA primary & arsC secondary phylogenies + strips + motifs (2-col, 7.2 in)."""
-    fig = plt.figure(figsize=(7.2, 8.0))
+    fig = plt.figure(figsize=(7.2, 8.7))
     n_tips_top = len(panels[0].tip_order)
     n_tips_bot = len(panels[1].tip_order)
-    gs = fig.add_gridspec(2, 1, height_ratios=[n_tips_top + 4.8, n_tips_bot + 4.8], hspace=0.26)
+    gs = fig.add_gridspec(2, 1, height_ratios=[n_tips_top + 3.0, n_tips_bot + 3.0], hspace=0.56)
 
     for idx, (panel, letter) in enumerate(zip(panels, ("A", "B"), strict=True)):
-        ax = fig.add_subplot(gs[idx, 0])
-        _draw_phylo_panel(ax, panel, letter)
+        _draw_phylo_panel(fig, gs[idx, 0], panel, letter)
 
     legend_handles = [
         mpatches.Patch(color=OKABE_ITO["vermilion"], label="Grp: A (Wastewater)"),
         mpatches.Patch(color=OKABE_ITO["blue"], label="Grp: B (Baseline)"),
         mpatches.Patch(color=OKABE_ITO["purple"], label="Grp: Mixed A/B"),
+        mpatches.Patch(color="#999999", label="BacMet reference"),
+        mpatches.Patch(color="#555555", label="UniProt reference"),
+        mpatches.Patch(color="#CCCCCC", label="Outgroup"),
         mpatches.Patch(color=OKABE_ITO["green"], label="Reg: East Asia"),
         mpatches.Patch(color=OKABE_ITO["sky"], label="Reg: Europe"),
         mpatches.Patch(color="#AA4499", label="Reg: Mixed"),
@@ -583,22 +697,36 @@ def render_fig3_phylogeny(panels: list[PhyloTreePanelData], out_dir: Path) -> li
     fig.legend(
         handles=legend_handles,
         loc="lower center",
-        ncol=4,
+        ncol=5,
         frameon=True,
-        fontsize=6.0,
-        bbox_to_anchor=(0.5, -0.055),
+        fontsize=5.7,
+        bbox_to_anchor=(0.5, -0.075),
+    )
+    all_trunc = [n for p in panels for n in p.trunc_member_notes]
+    trunc_txt = (
+        f"[trunc] denotes collapsed lineage with truncated/pseudogene member ({'; '.join(all_trunc)}). "
+        if all_trunc
+        else ""
+    )
+    fig.text(
+        0.5,
+        -0.095,
+        f"{trunc_txt}Node labels shown where UFBoot >= 70 or SH-aLRT >= 80 (suppressed if overlapping). Tip labels include GenBank locus_tag.",
+        ha="center",
+        va="top",
+        fontsize=5.7,
+        color="#444444",
     )
     return _save_figure(fig, out_dir, "fig3_phylogeny_motifs")
 
 
 def render_fig4_cohort_overview(data: Fig4CohortData, out_dir: Path) -> list[Path]:
-    """Render Figure 4: cohort selection funnel + region x ecological group (2-column, 7.2 in)."""
-    fig = plt.figure(figsize=(7.2, 3.8))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.1, 1.0], wspace=0.42)
+    """Render Figure 4: linear labelled-dot cohort funnel + region x group (2-column, 7.2 in)."""
+    fig = plt.figure(figsize=(7.2, 3.95))
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.12, 1.0], wspace=0.44)
     ax_f = fig.add_subplot(gs[0, 0])
     ax_r = fig.add_subplot(gs[0, 1])
 
-    # Panel A: Funnel
     f_df = data.funnel_df.copy()
     step_labels = {
         "0_raw_plsdb_nuccore": "0. Raw PLSDB",
@@ -615,20 +743,31 @@ def render_fig4_cohort_overview(data: Fig4CohortData, out_dir: Path) -> list[Pat
     rem = f_df["remaining"].to_numpy(dtype=float)
     exc = f_df["excluded"].to_numpy(dtype=int)
     y_pos = np.arange(len(f_df))[::-1]
+    max_rem = max(1.0, float(rem.max()))
 
-    bars = ax_f.barh(y_pos, rem, color=OKABE_ITO["blue"], alpha=0.88, height=0.68)
-    bars[-1].set_color(OKABE_ITO["green"])
-    ax_f.set_xscale("log")
-    ax_f.set_xlim(100.0, max(rem) * 14.0)
+    ax_f.hlines(y_pos, 0.0, rem, color="#CBD5E1", linewidth=2.2, zorder=2)
+    ax_f.scatter(rem[:-1], y_pos[:-1], s=36, color=OKABE_ITO["blue"], zorder=4)
+    ax_f.scatter([rem[-1]], [y_pos[-1]], s=46, marker="D", color=OKABE_ITO["green"], zorder=5)
+    ax_f.set_xlim(0.0, max_rem * 1.40)
+    tick_step = 20000.0
+    ticks = np.arange(0.0, max_rem * 1.25, tick_step)
+    ax_f.set_xticks(ticks)
+    ax_f.set_xticklabels([f"{int(t / 1000)}k" if t > 0 else "0" for t in ticks], fontsize=6.8)
     ax_f.set_yticks(y_pos)
     ax_f.set_yticklabels(labels, fontsize=6.8)
-    ax_f.set_xlabel("Remaining plasmids (log10 scale)")
+    ax_f.set_xlabel("Remaining plasmids (linear scale from 0)")
     ax_f.set_title("A. Cohort Selection Funnel", fontsize=8.5)
     for y, r_val, e_val in zip(y_pos, rem, exc, strict=True):
         suffix = f" (-{e_val:,})" if e_val > 0 else ""
-        ax_f.text(r_val * 1.15, y, f"{int(r_val):,}{suffix}", va="center", ha="left", fontsize=6.2)
+        ax_f.text(
+            r_val + max_rem * 0.025,
+            y,
+            f"{int(r_val):,}{suffix}",
+            va="center",
+            ha="left",
+            fontsize=6.1,
+        )
 
-    # Panel B: Region x Group grouped horizontal bars
     r_df = data.region_group_df.copy()
     ry = np.arange(len(r_df))[::-1]
     h = 0.36
@@ -656,17 +795,36 @@ def render_fig4_cohort_overview(data: Fig4CohortData, out_dir: Path) -> list[Pat
     ax_r.set_title(f"B. Region x Ecological Group (n={data.final_total})", fontsize=8.5)
     for y, a_v, b_v in zip(ry, ga, gb, strict=True):
         ax_r.text(max(a_v, b_v) + 2.5, y, f"A={a_v}, B={b_v}", va="center", ha="left", fontsize=6.0)
-    ax_r.legend(loc="lower right", frameon=True, fontsize=6.2)
+    ax_r.legend(loc="lower right", frameon=True, fontsize=6.1)
 
+    fam_txt = ", ".join(f"{k} n={v}" for k, v in data.counts_by_family.items())
+    fb_txt = (
+        "Pre-specified fallback families (Moraxellaceae, Vibrionaceae) triggered (<150 primary pairs); "
+        "Aeromonadaceae and Vibrionaceae dropped to n=0 at matching."
+        if data.used_fallback_families
+        else ""
+    )
+    fig.text(
+        0.5,
+        -0.02,
+        f"Source: PLSDB {data.plsdb_version}. {fb_txt}\nFinal matched cohort: {fam_txt}.",
+        ha="center",
+        va="top",
+        fontsize=6.0,
+        color="#444444",
+    )
     return _save_figure(fig, out_dir, "fig4_cohort_overview")
 
 
 def render_fig5_ladder_and_groups(data: Fig5LadderAndGroupData, out_dir: Path) -> list[Path]:
-    """Render Figure 5: H1 adjustment ladder + exploratory group effects (2-column, 7.2 in)."""
-    fig = plt.figure(figsize=(7.2, 3.8))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.15, 1.0], wspace=0.45)
+    """Render Figure 5: H1 ladder, exploratory group effects, and H3b decomposition (2-col, 7.2 in)."""
+    fig = plt.figure(figsize=(7.2, 6.2))
+    gs = fig.add_gridspec(
+        2, 2, height_ratios=[1.05, 0.95], width_ratios=[1.18, 1.0], wspace=0.58, hspace=0.44
+    )
     ax_l = fig.add_subplot(gs[0, 0])
     ax_g = fig.add_subplot(gs[0, 1])
+    ax_c = fig.add_subplot(gs[1, :])
 
     # Panel A: H1 Adjustment Ladder
     lad = data.ladder_df
@@ -680,7 +838,7 @@ def render_fig5_ladder_and_groups(data: Fig5LadderAndGroupData, out_dir: Path) -
         color=OKABE_ITO["blue"],
         capsize=3,
         markersize=5,
-        label="Primary ARG aOR (MRG outcome)",
+        label="Primary ARG OR / aOR (MRG outcome)",
     )
     has_len = lad["len_doubling_aor"].notna()
     if has_len.any():
@@ -688,7 +846,7 @@ def render_fig5_ladder_and_groups(data: Fig5LadderAndGroupData, out_dir: Path) -
         y_sub = y_idx[has_len.to_numpy()]
         ax_l.errorbar(
             sub_l["len_doubling_aor"],
-            y_sub - 0.14,
+            y_sub - 0.16,
             xerr=[
                 sub_l["len_doubling_aor"] - sub_l["len_doubling_ci_low"],
                 sub_l["len_doubling_ci_high"] - sub_l["len_doubling_aor"],
@@ -700,23 +858,34 @@ def render_fig5_ladder_and_groups(data: Fig5LadderAndGroupData, out_dir: Path) -
             label="Length doubling OR (log2 len)",
         )
     ax_l.set_xscale("log")
-    ax_l.set_xlim(0.28, 140.0)
+    ax_l.set_xlim(0.28, 420.0)
     ax_l.set_yticks(y_idx)
-    ax_l.set_yticklabels(lad["step_label"].tolist(), fontsize=6.8)
-    ax_l.set_ylim(-1.25, len(lad) - 0.35)
+    ax_l.set_yticklabels(lad["step_label"].tolist(), fontsize=6.7)
+    ax_l.set_ylim(-1.35, len(lad) - 0.35)
     ax_l.set_xlabel("Odds Ratio (95% profile CI, log scale)")
-    ax_l.set_title(f"A. H1 Firth Adjustment Ladder (n={data.n_plasmids})", fontsize=8.5)
+    ax_l.set_title(f"A. H1 Firth Adjustment Ladder (n={data.n_plasmids})", fontsize=8.3)
     for y, row in zip(y_idx, lad.itertuples(), strict=True):
+        prefix = "OR" if bool(row.is_crude) else "aOR"
         ax_l.text(
-            125.0,
+            380.0,
             y + 0.14,
-            f"aOR={row.arg_aor:.2f}, EPV={row.epv:.1f}",
+            f"{prefix}={row.arg_aor:.2f}, EPV={row.epv:.1f}",
             ha="right",
             va="center",
-            fontsize=5.8,
+            fontsize=5.4,
             color=OKABE_ITO["blue"],
         )
-    ax_l.legend(loc="lower left", frameon=True, fontsize=5.8)
+        if pd.notna(row.len_doubling_aor):
+            ax_l.text(
+                380.0,
+                y - 0.16,
+                f"len OR={row.len_doubling_aor:.2f} ({row.len_p_eq})",
+                ha="right",
+                va="center",
+                fontsize=5.2,
+                color=OKABE_ITO["vermilion"],
+            )
+    ax_l.legend(loc="lower left", frameon=True, fontsize=5.6)
 
     # Panel B: Exploratory Group Effects
     ge = data.group_effects_df
@@ -751,27 +920,102 @@ def render_fig5_ladder_and_groups(data: Fig5LadderAndGroupData, out_dir: Path) -
             label="Adjusted Firth aOR" if idx == 0 else None,
         )
         ax_g.text(
-            135.0,
+            180.0,
             yb - 0.14,
-            f"aOR={a_row['or_val']:.2f} (p={a_row['pvalue_display']})",
+            f"aOR={a_row['or_val']:.2f} ({a_row['pvalue_eq']})",
             ha="right",
             va="center",
-            fontsize=5.8,
+            fontsize=5.6,
             color="#111111",
         )
 
     ax_g.set_xscale("log")
-    ax_g.set_xlim(0.4, 155.0)
+    ax_g.set_xlim(0.4, 210.0)
     ax_g.set_yticks(y_base)
-    ax_g.set_yticklabels(endpoints, fontsize=7.0)
+    ax_g.set_yticklabels(endpoints, fontsize=6.9)
     ax_g.set_ylim(-0.95, len(endpoints) - 0.3)
-    ax_g.set_xlabel("Group A vs. Group B Odds Ratio (log scale)")
+    ax_g.set_xlabel("Group A vs. Group B OR (log scale)")
     ax_g.set_title(
         "B. Ecological Group Effects\n[EXPLORATORY / RESULTS-INFORMED]",
-        fontsize=8.0,
+        fontsize=7.9,
         color=OKABE_ITO["vermilion"],
     )
-    ax_g.legend(loc="lower left", frameon=True, fontsize=5.8)
+    ax_g.legend(loc="lower left", frameon=True, fontsize=5.6)
+
+    # Panel C: H3b Decomposition Forest
+    h3b = data.h3b_decomp_df
+    h3_labels = h3b["label"].drop_duplicates().tolist()
+    y_h3 = np.arange(len(h3_labels))[::-1]
+    ax_c.axvline(1.0, color="#666666", linestyle="--", linewidth=1.0)
+    for idx, lbl in enumerate(h3_labels):
+        yh = y_h3[idx]
+        c_row = h3b[(h3b["label"] == lbl) & (h3b["model_type"] == "Crude Fisher")].iloc[0]
+        a_row = h3b[(h3b["label"] == lbl) & (h3b["model_type"] == "Adjusted Firth")].iloc[0]
+        ax_c.errorbar(
+            c_row["or_val"],
+            yh + 0.14,
+            xerr=[[c_row["or_val"] - c_row["ci_low"]], [c_row["ci_high"] - c_row["or_val"]]],
+            fmt="o",
+            mfc="white",
+            color=OKABE_ITO["grey"],
+            ecolor=OKABE_ITO["grey"],
+            capsize=3,
+            markersize=5,
+            label="Crude Fisher OR" if idx == 0 else None,
+        )
+        ax_c.errorbar(
+            a_row["or_val"],
+            yh - 0.14,
+            xerr=[[a_row["or_val"] - a_row["ci_low"]], [a_row["ci_high"] - a_row["or_val"]]],
+            fmt="s",
+            color=OKABE_ITO["purple"],
+            ecolor=OKABE_ITO["purple"],
+            capsize=3,
+            markersize=5,
+            label="Adjusted Firth aOR" if idx == 0 else None,
+        )
+        ax_c.text(
+            4.5e4,
+            yh + 0.14,
+            f"OR={c_row['or_val']:.2f} ({c_row['pvalue_eq']})",
+            ha="right",
+            va="center",
+            fontsize=5.6,
+            color="#555555",
+        )
+        ax_c.text(
+            4.5e4,
+            yh - 0.14,
+            f"aOR={a_row['or_val']:.2f} ({a_row['pvalue_eq']}, EPV={a_row['epv']:.1f})",
+            ha="right",
+            va="center",
+            fontsize=5.6,
+            color="#111111",
+        )
+
+    ax_c.set_xscale("log")
+    ax_c.set_xlim(0.35, 5.5e4)
+    ax_c.set_yticks(y_h3)
+    ax_c.set_yticklabels(h3_labels, fontsize=6.8)
+    ax_c.set_ylim(-1.15, len(h3_labels) - 0.3)
+    ax_c.set_xlabel("Odds Ratio for intI1 Presence (95% profile CI, log scale)")
+    ax_c.set_title(
+        "C. H3b Component Decomposition & Robustness [EXPLORATORY / RESULTS-INFORMED]",
+        fontsize=8.2,
+        color=OKABE_ITO["vermilion"],
+    )
+    ax_c.legend(loc="lower left", ncol=2, frameon=True, fontsize=5.8)
+    ax_c.text(
+        0.99,
+        0.04,
+        "Low EPV (2.0-3.2 for dual-carriage models), wide CIs",
+        transform=ax_c.transAxes,
+        ha="right",
+        va="bottom",
+        fontsize=5.8,
+        style="italic",
+        color="#444444",
+    )
 
     return _save_figure(fig, out_dir, "fig5_h1_ladder_group_effects")
 
@@ -779,18 +1023,17 @@ def render_fig5_ladder_and_groups(data: Fig5LadderAndGroupData, out_dir: Path) -
 def render_fig6_synteny_maps(data: Fig6SyntenyData, out_dir: Path) -> list[Path]:
     """Render Figure 6: Linear maps of top dual-carrier plasmids on one kb scale (2-col, 7.2 in)."""
     n_p = len(data.plasmids)
-    fig, ax = plt.subplots(figsize=(7.2, 1.05 + 0.72 * n_p))
+    fig, ax = plt.subplots(figsize=(7.2, 1.25 + 0.72 * n_p))
     x_max = math.ceil(data.max_length_kb / 25.0) * 25.0
 
     for idx, trk in enumerate(data.plasmids):
         y = float(n_p - 1 - idx)
-        # Backbone line
         ax.plot([0.0, trk.length_kb], [y, y], color="#444444", linewidth=2.2, zorder=2)
 
         grp_short = (
             "Group A (Wastewater)" if trk.isolation_group == GROUP_A_KEY else "Group B (Baseline)"
         )
-        tn21_tag = " | Tn21-like" if trk.tn21_like else ""
+        tn21_tag = " | Tn21/Tn402-like" if trk.tn21_like else ""
         hdr = (
             f"{trk.plasmid_accession} | {grp_short} | {trk.host_family} | "
             f"{trk.length_kb:.1f} kb{tn21_tag} | MRG={trk.n_mrg}, ARG={trk.n_arg}, min d={trk.min_midpoint_dist_kb:.1f} kb"
@@ -801,7 +1044,7 @@ def render_fig6_synteny_maps(data: Fig6SyntenyData, out_dir: Path) -> list[Path]
             hdr,
             ha="left",
             va="bottom",
-            fontsize=6.4,
+            fontsize=6.3,
             fontweight="bold",
             color="#222222",
         )
@@ -815,8 +1058,8 @@ def render_fig6_synteny_maps(data: Fig6SyntenyData, out_dir: Path) -> list[Path]
                     np.full(len(is_df), y - 0.14),
                     marker="|",
                     s=36,
-                    color=OKABE_ITO["amber"],
-                    linewidths=1.0,
+                    color=SYNTENY_PALETTE["IS"],
+                    linewidths=1.1,
                     zorder=3,
                 )
             rel_df = fdf[fdf["feature_class"] == "RELAXASE"]
@@ -826,7 +1069,7 @@ def render_fig6_synteny_maps(data: Fig6SyntenyData, out_dir: Path) -> list[Path]
                     np.full(len(rel_df), y - 0.25),
                     marker="v",
                     s=26,
-                    color=OKABE_ITO["purple"],
+                    color=SYNTENY_PALETTE["RELAXASE"],
                     zorder=4,
                 )
             mrg_df = fdf[fdf["feature_class"] == "MRG"]
@@ -836,7 +1079,7 @@ def render_fig6_synteny_maps(data: Fig6SyntenyData, out_dir: Path) -> list[Path]
                     np.full(len(mrg_df), y + 0.13),
                     marker="^",
                     s=24,
-                    color=OKABE_ITO["green"],
+                    color=SYNTENY_PALETTE["MRG"],
                     zorder=4,
                 )
             arg_df = fdf[fdf["feature_class"] == "ARG"]
@@ -846,7 +1089,7 @@ def render_fig6_synteny_maps(data: Fig6SyntenyData, out_dir: Path) -> list[Path]
                     np.full(len(arg_df), y + 0.23),
                     marker="s",
                     s=20,
-                    color=OKABE_ITO["blue"],
+                    color=SYNTENY_PALETTE["ARG"],
                     zorder=4,
                 )
             int_df = fdf[fdf["feature_class"] == "INTI1"]
@@ -856,20 +1099,22 @@ def render_fig6_synteny_maps(data: Fig6SyntenyData, out_dir: Path) -> list[Path]
                     np.full(len(int_df), y + 0.23),
                     marker="D",
                     s=28,
-                    color=OKABE_ITO["vermilion"],
+                    color=SYNTENY_PALETTE["INTI1"],
                     edgecolor="#111111",
                     linewidth=0.5,
                     zorder=5,
                 )
 
     ax.set_xlim(-5.0, x_max + 5.0)
-    ax.set_ylim(-1.05, n_p - 0.15)
+    ax.set_ylim(-1.1, n_p - 0.15)
     ax.set_yticks([])
     ax.spines["left"].set_visible(False)
-    ax.set_xlabel("Plasmid coordinate (kb, shared linear scale)")
+    ax.set_xlabel(
+        "Plasmid coordinate (kb, shared linear scale; 0 kb and L kb ends are circularly adjacent)"
+    )
     ax.set_title(
         f"Linear Maps of Top {n_p} Dual-Carrier Plasmids (MRG, ARG, intI1, IS, Relaxase)",
-        fontsize=8.8,
+        fontsize=8.6,
         pad=8,
     )
     legend_handles = [
@@ -878,7 +1123,7 @@ def render_fig6_synteny_maps(data: Fig6SyntenyData, out_dir: Path) -> list[Path]
             [0],
             marker="^",
             color="w",
-            markerfacecolor=OKABE_ITO["green"],
+            markerfacecolor=SYNTENY_PALETTE["MRG"],
             markersize=6,
             label="MRG",
         ),
@@ -887,7 +1132,7 @@ def render_fig6_synteny_maps(data: Fig6SyntenyData, out_dir: Path) -> list[Path]
             [0],
             marker="s",
             color="w",
-            markerfacecolor=OKABE_ITO["blue"],
+            markerfacecolor=SYNTENY_PALETTE["ARG"],
             markersize=5.5,
             label="ARG",
         ),
@@ -896,7 +1141,7 @@ def render_fig6_synteny_maps(data: Fig6SyntenyData, out_dir: Path) -> list[Path]
             [0],
             marker="D",
             color="w",
-            markerfacecolor=OKABE_ITO["vermilion"],
+            markerfacecolor=SYNTENY_PALETTE["INTI1"],
             markeredgecolor="#111111",
             markersize=5.5,
             label="intI1",
@@ -905,7 +1150,7 @@ def render_fig6_synteny_maps(data: Fig6SyntenyData, out_dir: Path) -> list[Path]
             [0],
             [0],
             marker="|",
-            color=OKABE_ITO["amber"],
+            color=SYNTENY_PALETTE["IS"],
             markersize=8,
             linestyle="None",
             markeredgewidth=1.4,
@@ -916,23 +1161,66 @@ def render_fig6_synteny_maps(data: Fig6SyntenyData, out_dir: Path) -> list[Path]
             [0],
             marker="v",
             color="w",
-            markerfacecolor=OKABE_ITO["purple"],
+            markerfacecolor=SYNTENY_PALETTE["RELAXASE"],
             markersize=6,
             label="Relaxase (GenBank CDS)",
         ),
     ]
     ax.legend(handles=legend_handles, loc="lower center", ncol=5, frameon=True, fontsize=6.3)
+
+    fig.text(
+        0.5,
+        -0.02,
+        f"Selection rule (pre-specified): top {n_p} dual-carrier plasmids in h4_dual_carrier_distances.csv ranked by (n_mrg + n_arg) descending, n_arg descending, accession ascending.\n"
+        "Circular plasmids are linearized at bp 0 (0 kb and L kb ends are adjacent). Tn21/Tn402-like tag = intI1 <=25 kb of mer OR complete intI1-qacE/qacEdelta1-sul1 + transposase/IS\n"
+        "(NZ_CP029396.2 qualifies via complete intI1-3'-CS at ~81-84 kb + IS, whereas its mer operon lies at ~297-311 kb, ~128 kb away across the circular junction).",
+        ha="center",
+        va="top",
+        fontsize=5.6,
+        color="#444444",
+    )
     return _save_figure(fig, out_dir, "fig6_plasmid_synteny_maps")
 
 
 def render_figs1_sensitivity_forest(df: pd.DataFrame, out_dir: Path) -> list[Path]:
-    """Render Supplement Figure S1: Sensitivity forest plot across all grid/jackknife checks (2-col)."""
+    """Render Supplement Figure S1: Sensitivity forest grouped into clean readable blocks (2-col)."""
     n_rows = len(df)
-    fig, ax = plt.subplots(figsize=(7.2, max(4.5, 0.23 * n_rows + 1.1)))
+    fig, ax = plt.subplots(figsize=(7.2, max(4.8, 0.25 * n_rows + 1.3)))
     y_pos = np.arange(n_rows)[::-1]
 
-    ax.axvline(1.0, color="#666666", linestyle="--", linewidth=1.0)
+    # Shade grouped category blocks & highlight primary row
+    blocks = df["group_block"].tolist()
+    start_i = 0
+    block_idx = 0
+    while start_i < n_rows:
+        blk = blocks[start_i]
+        end_i = start_i
+        while end_i + 1 < n_rows and blocks[end_i + 1] == blk:
+            end_i += 1
+        y_top = float(y_pos[start_i]) + 0.45
+        y_bot = float(y_pos[end_i]) - 0.45
+        if block_idx % 2 == 1:
+            ax.axhspan(y_bot, y_top, color="#F4F6F8", zorder=0)
+        if start_i > 0:
+            ax.axhline(y_top, color="#DDDDDD", linewidth=0.7, zorder=1)
+        ax.text(
+            42.0,
+            (y_top + y_bot) / 2.0,
+            blk,
+            ha="right",
+            va="center",
+            fontsize=5.5,
+            fontweight="bold",
+            color="#666666",
+            zorder=2,
+        )
+        start_i = end_i + 1
+        block_idx += 1
+
+    ax.axvline(1.0, color="#666666", linestyle="--", linewidth=1.0, zorder=2)
     for y, row in zip(y_pos, df.itertuples(), strict=True):
+        if bool(row.is_primary):
+            ax.axhspan(y - 0.45, y + 0.45, color="#FFF7CC", alpha=0.8, zorder=1)
         f_or = float(row.fisher_or_display)
         if np.isfinite(f_or) and f_or > 0.0:
             ax.scatter(
@@ -953,19 +1241,23 @@ def render_figs1_sensitivity_forest(df: pd.DataFrame, out_dir: Path) -> list[Pat
                 y - 0.10,
                 xerr=[[max(0.0, adj_or - lo)], [max(0.0, hi - adj_or)]],
                 fmt="o",
-                color=OKABE_ITO["blue"],
-                ecolor=OKABE_ITO["blue"],
+                color=OKABE_ITO["vermilion"] if bool(row.is_primary) else OKABE_ITO["blue"],
+                ecolor=OKABE_ITO["vermilion"] if bool(row.is_primary) else OKABE_ITO["blue"],
                 capsize=2,
-                markersize=3.8,
+                markersize=4.2 if bool(row.is_primary) else 3.6,
                 zorder=4,
             )
 
-    labels = [f"{r.analysis} (n={int(r.n_plasmids)})" for r in df.itertuples()]
+    labels = [f"{r.clean_label} (n={int(r.n_plasmids)})" for r in df.itertuples()]
     ax.set_xscale("log")
-    ax.set_xlim(0.2, 28.0)
+    ax.set_xlim(0.19, 46.0)
     ax.set_yticks(y_pos)
-    ax.set_yticklabels(labels, fontsize=6.0)
-    ax.set_ylim(-2.2, n_rows - 0.2)
+    ax.set_yticklabels(labels, fontsize=5.8)
+    for tick, is_prim in zip(ax.get_yticklabels(), df["is_primary"].tolist(), strict=True):
+        if is_prim:
+            tick.set_fontweight("bold")
+            tick.set_color("#111111")
+    ax.set_ylim(-3.6, n_rows - 0.2)
     ax.set_xlabel("Odds Ratio for MRG ~ Primary ARG (95% profile CI, log scale)")
     n_sig = int(df["significant_bh"].sum())
     ax.set_title(
@@ -991,15 +1283,33 @@ def render_figs1_sensitivity_forest(df: pd.DataFrame, out_dir: Path) -> list[Pat
             markersize=5,
             label="Adjusted Firth aOR (95% CI)",
         ),
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            color=OKABE_ITO["vermilion"],
+            markersize=5,
+            label="Primary specification",
+        ),
     ]
-    ax.legend(handles=legend_handles, loc="lower right", frameon=True, fontsize=6.5)
+    ax.legend(handles=legend_handles, loc="lower right", frameon=True, fontsize=6.2)
+
+    fig.text(
+        0.5,
+        -0.015,
+        "Note: 'Primary + 19 zero-CDS records (Pyrodigal, crude only)' reports crude Fisher OR only; excluded 0-CDS records lack matched GenBank covariates for adjusted Firth regression.",
+        ha="center",
+        va="top",
+        fontsize=5.8,
+        color="#444444",
+    )
     return _save_figure(fig, out_dir, "figS1_sensitivity_forest")
 
 
 def render_figs2_balance(df: pd.DataFrame, out_dir: Path, smd_thresh: float = 0.10) -> list[Path]:
     """Render Supplement Figure S2: Covariate balance Love plot (1-column, 3.5 in)."""
     n_rows = len(df)
-    fig, ax = plt.subplots(figsize=(3.5, 5.1))
+    fig, ax = plt.subplots(figsize=(3.5, 5.25))
     y_pos = np.arange(n_rows)[::-1]
 
     ax.axvline(
@@ -1017,7 +1327,7 @@ def render_figs2_balance(df: pd.DataFrame, out_dir: Path, smd_thresh: float = 0.
         y_pos[matched],
         s=24,
         color=OKABE_ITO["blue"],
-        label="Matched / cohort-balanced",
+        label="Matching covariates",
         zorder=4,
     )
     ax.scatter(
@@ -1026,25 +1336,35 @@ def render_figs2_balance(df: pd.DataFrame, out_dir: Path, smd_thresh: float = 0.
         s=24,
         marker="^",
         color=OKABE_ITO["vermilion"],
-        label="Unmatched observational",
+        label="Not matched on (residual imbalance)",
         zorder=4,
     )
     ax.hlines(y_pos, 0.0, smds, color="#CCCCCC", linewidth=0.8, zorder=2)
 
     ax.set_xlim(0.0, max(1.02, float(smds.max()) * 1.15))
-    ax.set_ylim(-1.2, n_rows - 0.3)
     ax.set_yticks(y_pos)
     ax.set_yticklabels(df["display_label"].tolist(), fontsize=5.8)
+    ax.set_ylim(-3.1, n_rows - 0.3)
     ax.set_xlabel("|Standardized Mean Difference|")
     ax.set_title("Figure S2. Covariate Balance (Love Plot)", fontsize=8.3)
-    ax.legend(loc="lower right", frameon=True, fontsize=5.8)
+    ax.legend(loc="lower right", frameon=True, fontsize=5.4)
+
+    fig.text(
+        0.5,
+        -0.015,
+        "Group A vs. Group B |SMD|. Cohort matching balanced host family and size bin;\nyear bin and region were included as covariates in multivariable Firth models.",
+        ha="center",
+        va="top",
+        fontsize=5.5,
+        color="#444444",
+    )
     return _save_figure(fig, out_dir, "figS2_covariate_balance")
 
 
 def render_figs3_per_gene_hits(data: SupplementPerGeneData, out_dir: Path) -> list[Path]:
     """Render Supplement Figure S3: Per-gene hits by ecological group (2-column, 7.2 in)."""
     fig = plt.figure(figsize=(7.2, 5.4))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.0, 1.0, 0.85], wspace=0.45)
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.0, 1.0, 0.85], wspace=0.48)
     panels = [
         (fig.add_subplot(gs[0, 0]), data.mrg_df, "A. Top MRG Symbols"),
         (fig.add_subplot(gs[0, 1]), data.arg_primary_df, "B. Top Primary ARG Symbols"),
@@ -1071,7 +1391,7 @@ def render_figs3_per_gene_hits(data: SupplementPerGeneData, out_dir: Path) -> li
         ax.set_xlim(0.0, max_tot * 1.38)
         ax.set_yticks(y_pos)
         ax.set_yticklabels(sub["gene_symbol"].tolist(), fontsize=6.4)
-        ax.set_xlabel("Hit count")
+        ax.set_xlabel("hits (not plasmids)")
         ax.set_title(title, fontsize=8.0)
         for y, tot, nt in zip(y_pos, ga + gb, sub["n_trunc"].to_numpy(dtype=int), strict=True):
             t_note = f" ({nt}*)" if nt > 0 else ""
@@ -1088,10 +1408,10 @@ def render_figs3_per_gene_hits(data: SupplementPerGeneData, out_dir: Path) -> li
     fig.text(
         0.5,
         -0.06,
-        "* Parenthetical count denotes truncated/pseudogene hits.",
+        "* Parenthetical count denotes truncated/pseudogene hits. Multiple gene copies per plasmid are counted separately.",
         ha="center",
         va="top",
-        fontsize=6.2,
+        fontsize=6.1,
         color="#444444",
     )
     return _save_figure(fig, out_dir, "figS3_per_gene_hits")
@@ -1099,8 +1419,8 @@ def render_figs3_per_gene_hits(data: SupplementPerGeneData, out_dir: Path) -> li
 
 def render_figs4_concordance(df: pd.DataFrame, out_dir: Path) -> list[Path]:
     """Render Supplement Figure S4: PLSDB & blastx/blastp concordance (1-column, 3.5 in)."""
-    fig = plt.figure(figsize=(3.5, 4.7))
-    gs = fig.add_gridspec(2, 1, height_ratios=[1.15, 1.0], hspace=0.50)
+    fig = plt.figure(figsize=(3.5, 4.95))
+    gs = fig.add_gridspec(2, 1, height_ratios=[1.15, 1.0], hspace=0.52)
     ax_top = fig.add_subplot(gs[0, 0])
     ax_bot = fig.add_subplot(gs[1, 0])
 
@@ -1122,23 +1442,31 @@ def render_figs4_concordance(df: pd.DataFrame, out_dir: Path) -> list[Path]:
 
     kappas = df["kappa"].to_numpy(dtype=float)
     agrees = df["agreement"].to_numpy(dtype=float)
-    ax_bot.hlines(y_pos, 0.7, kappas, color="#BBBBBB", linewidth=1.0)
+    ax_bot.hlines(y_pos, 0.0, kappas, color="#C8C8C8", linewidth=1.0)
     ax_bot.scatter(kappas, y_pos, s=26, color=OKABE_ITO["blue"], label="Cohen's kappa", zorder=4)
     ax_bot.scatter(
         agrees, y_pos, s=22, marker="^", color=OKABE_ITO["amber"], label="Agreement", zorder=4
     )
     for y, k_v, sc in zip(y_pos, kappas, df["scope"].tolist(), strict=True):
-        ax_bot.text(
-            k_v - 0.015, y, f"{k_v:.3f} ({sc.split()[0]})", ha="right", va="center", fontsize=5.2
-        )
-    ax_bot.set_xlim(0.68, 1.03)
+        ax_bot.text(k_v - 0.03, y, f"{k_v:.3f} - {sc}", ha="right", va="center", fontsize=5.0)
+    ax_bot.set_xlim(0.0, 1.06)
     ax_bot.set_yticks(y_pos)
     ax_bot.set_yticklabels(df["comparison"].tolist(), fontsize=5.7)
-    ax_bot.set_ylim(-2.0, n_rows - 0.3)
-    ax_bot.set_xlabel("Score")
+    ax_bot.set_ylim(-2.1, n_rows - 0.3)
+    ax_bot.set_xlabel("Score (full 0-1 scale)")
     ax_bot.set_title("B. Cohen's Kappa & Agreement", fontsize=8.0)
     ax_bot.legend(loc="lower left", ncol=2, frameon=True, fontsize=5.2)
 
+    fig.text(
+        0.5,
+        -0.015,
+        "blastx vs. CDS blastp is an internal sensitivity check against the same reference DB,\n"
+        "not independent validation. ARG vs. PLSDB is same-catalog (DB version mismatch); MRG is cross-catalog.",
+        ha="center",
+        va="top",
+        fontsize=5.4,
+        color="#444444",
+    )
     return _save_figure(fig, out_dir, "figS4_concordance")
 
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
@@ -38,6 +39,15 @@ OKABE_ITO = {
     "darkgrey": "#404040",
 }
 
+# Distinct gene-class palette for Fig 6 that does not clash with Group A/B colours
+SYNTENY_PALETTE = {
+    "MRG": "#117733",
+    "ARG": "#332288",
+    "INTI1": "#AA4499",
+    "IS": "#B8860B",
+    "RELAXASE": "#44AA99",
+}
+
 
 def _read_json(path: Path) -> dict[str, Any]:
     """Load a JSON file into a dictionary."""
@@ -57,16 +67,24 @@ def _read_csv(path: Path) -> pd.DataFrame:
 
 
 def format_p_display(p_val: float) -> str:
-    """Format a p-value safely without ever printing literal 'p = 0.0'."""
+    """Format a p-value uniformly without ever printing literal 'p = 0.0'."""
     if not math.isfinite(p_val):
         return "NA"
     if p_val < 2.2e-16:
         return "< 2.2e-16"
     if p_val < 1e-3:
         return f"{p_val:.2e}"
-    if p_val < 0.01:
-        return f"{p_val:.4f}"
     return f"{p_val:.3f}"
+
+
+def format_p_eq(p_val: float) -> str:
+    """Format a p-value with leading 'p =' or 'p <' for figure annotations."""
+    txt = format_p_display(p_val)
+    if txt == "NA":
+        return "p = NA"
+    if txt.startswith("<"):
+        return f"p {txt}"
+    return f"p = {txt}"
 
 
 def bh_stars(q_val: float, significant: bool) -> str:
@@ -99,6 +117,60 @@ def clean_arg_class_label(raw: str) -> str:
     return raw.replace("_", " ").title()
 
 
+def restore_amrfinder_symbol(raw: str) -> str:
+    """Restore AMRFinder gene symbol parentheses sanitized to underscores during DB build."""
+    out_parts: list[str] = []
+    for part in str(raw).split("/"):
+        p = re.sub(r"_(\d+)___-", r"(\1'')-", part)
+        p = re.sub(r"_(\d+)__-", r"(\1')-", p)
+        p = re.sub(r"_([A-Za-z0-9]+)_(-|$)", r"(\1)\2", p)
+        p = re.sub(r"__$", "''", p)
+        out_parts.append(p)
+    return "/".join(out_parts)
+
+
+def clean_sensitivity_label(analysis: str) -> str:
+    """Convert sensitivity analysis identifier into a clean publication label."""
+    fixed = {
+        "primary_80id_70scov_excl_biocide": "Primary: >=80% id, >=70% scov (excl. QAC/biocide)",
+        "primary_80id_70scov_incl_biocide_qac": "Include QAC/biocide ARGs (80% id, 70% scov)",
+        "firth_using_size_bin": "Firth adjusted with categorical size_bin",
+        "blastp_annotated_cds_excl_biocide": "Annotated-CDS blastp sensitivity (80% id, 70% qcov)",
+        "exclude_intI1_positive_plasmids": "Exclude intI1-positive plasmids",
+        "exclude_top_5_mob_clusters": "Exclude top 5 largest MOB clusters",
+        "per_country_cap_30": "Cap over-represented countries at <=30 plasmids",
+        "main_plus_19_pyrodigal_zero_cds": "Primary + 19 zero-CDS records (Pyrodigal, crude only)",
+    }
+    if analysis in fixed:
+        return fixed[analysis]
+    m_thr = re.match(r"^blastx_id(\d+)_scov(\d+)_excl_biocide$", analysis)
+    if m_thr:
+        return f"blastx >={m_thr.group(1)}% id, >={m_thr.group(2)}% scov"
+    if analysis.startswith("drop_family_"):
+        return f"Leave out {analysis.removeprefix('drop_family_')}"
+    if analysis.startswith("drop_country_"):
+        return f"Leave out {analysis.removeprefix('drop_country_')}"
+    return analysis.replace("_", " ")
+
+
+def sensitivity_group_block(category: str) -> str:
+    """Map raw sensitivity category into grouped plot blocks."""
+    mapping = {
+        "reference": "Reference & Spec",
+        "biocide_scope": "Reference & Spec",
+        "regression_spec": "Reference & Spec",
+        "threshold_grid": "Alignment Threshold Grid",
+        "screen_mode": "Screen & Cohort Exclusions",
+        "integron_exclusion": "Screen & Cohort Exclusions",
+        "clonal_cluster_exclusion": "Screen & Cohort Exclusions",
+        "geographic_cap": "Screen & Cohort Exclusions",
+        "leave_one_family_out": "Leave-One-Family-Out",
+        "leave_one_country_out": "Leave-One-Country-Out",
+        "zero_cds_supplementary": "Zero-CDS Supplementary",
+    }
+    return mapping.get(category, category.replace("_", " ").title())
+
+
 @dataclass(frozen=True)
 class MatrixPanelData:
     """Prepared data for one panel of Figure 1."""
@@ -114,12 +186,14 @@ class MatrixPanelData:
 
 @dataclass(frozen=True)
 class Fig1MatrixBundle:
-    """All three matrix panels plus shared axis labels for Figure 1."""
+    """All three matrix panels plus shared axis labels and inverse-hit metadata."""
 
     metal_classes: list[str]
     arg_classes: list[str]
     arg_labels: list[str]
     panels: list[MatrixPanelData]
+    panel_b_m: int
+    inverse_metals_label: str
 
 
 def load_fig1_matrix_data(results_dir: Path) -> Fig1MatrixBundle:
@@ -154,7 +228,7 @@ def load_fig1_matrix_data(results_dir: Path) -> Fig1MatrixBundle:
 
     def _build_panel(
         sub: pd.DataFrame,
-        title_prefix: str,
+        title: str,
         n_plasmids: int,
         elig_col: str,
         or_col: str,
@@ -187,7 +261,6 @@ def load_fig1_matrix_data(results_dir: Path) -> Fig1MatrixBundle:
 
         m_elig = m_override if m_override is not None else int(sub[elig_col].sum())
         n_sig = sig_override if sig_override is not None else int(sub["significant_bh"].sum())
-        title = f"{title_prefix}\n(n={n_plasmids}, m={m_elig}, sig={n_sig})"
         return MatrixPanelData(
             title=title,
             n_plasmids=n_plasmids,
@@ -200,14 +273,16 @@ def load_fig1_matrix_data(results_dir: Path) -> Fig1MatrixBundle:
 
     n_all = int(stats["n_plasmids"])
     mat_meta = stats["metal_arg_matrix"]
+    m_a = int(mat_meta["m_tested"])
+    sig_a = int(mat_meta["significant_bh_count"])
     p_crude = _build_panel(
         mat_df,
-        "A. Crude Fisher",
+        f"A. Crude Fisher\n(n={n_all}, m={m_a}, {sig_a} BH-sig)",
         n_all,
         elig_col="eligible_for_inference",
         or_col="odds_ratio_display",
-        m_override=int(mat_meta["m_tested"]),
-        sig_override=int(mat_meta["significant_bh_count"]),
+        m_override=m_a,
+        sig_override=sig_a,
     )
 
     v1_df = rob_df[rob_df["variant"] == "v1_fisher_excl_tn21"].copy()
@@ -215,27 +290,41 @@ def load_fig1_matrix_data(results_dir: Path) -> Fig1MatrixBundle:
     n_excl = (
         int(v1_df["n_plasmids"].iloc[0]) if not v1_df.empty else int(v1_meta.get("n_plasmids", 0))
     )
+    m_b = int(v1_meta["m_eligible"])
+    sig_b = int(v1_meta["n_bh_significant_total"])
     p_tn21 = _build_panel(
         v1_df,
-        "B. Tn21/Tn402 Excluded",
+        f"B. Tn21/Tn402 Excluded\n(n={n_excl}, m={m_b} [sep. BH],\n{sig_b} BH-sig)",
         n_excl,
         elig_col="eligible",
         or_col="odds_ratio",
-        m_override=int(v1_meta["m_eligible"]),
-        sig_override=int(v1_meta["n_bh_significant_total"]),
+        m_override=m_b,
+        sig_override=sig_b,
     )
 
     v2_df = rob_df[rob_df["variant"] == "v2_firth_adj_length_family"].copy()
     v2_meta = p3b["matrix_robustness"]["variants"]["v2_firth_adj_length_family"]
     n_adj = int(v2_df["n_plasmids"].iloc[0]) if not v2_df.empty else n_all
+    m_c = int(v2_meta["m_eligible"])
+    sig_c = int(v2_meta["n_bh_significant_total"])
+    sig_v2 = v2_df[v2_df["significant_bh"].astype(bool)]
+    n_pos = int((sig_v2["odds_ratio"].astype(float) > 1.0).sum())
+    inv_df = sig_v2[sig_v2["odds_ratio"].astype(float) < 1.0]
+    n_inv = len(inv_df)
+    inv_metals = ", ".join(sorted(inv_df["metal_class"].astype(str).unique().tolist()))
+    inv_tag = f" ({inv_metals})" if inv_metals else ""
+    c_title = (
+        f"C. Length + Family Adjusted\n(n={n_adj}, m={m_c}): {n_pos} positive,\n"
+        f"{n_inv} inverse{inv_tag} of {sig_c} BH-sig"
+    )
     p_adj = _build_panel(
         v2_df,
-        "C. Length + Family Adjusted",
+        c_title,
         n_adj,
         elig_col="eligible",
         or_col="odds_ratio",
-        m_override=int(v2_meta["m_eligible"]),
-        sig_override=int(v2_meta["n_bh_significant_total"]),
+        m_override=m_c,
+        sig_override=sig_c,
     )
 
     return Fig1MatrixBundle(
@@ -243,6 +332,8 @@ def load_fig1_matrix_data(results_dir: Path) -> Fig1MatrixBundle:
         arg_classes=arg_order,
         arg_labels=arg_labels,
         panels=[p_crude, p_tn21, p_adj],
+        panel_b_m=m_b,
+        inverse_metals_label=inv_metals,
     )
 
 
@@ -260,6 +351,8 @@ class Fig2H4Data:
     null2: dict[str, Any]
     edge_null1: dict[str, Any]
     edge_null2: dict[str, Any]
+    tn21_excluded_n: int
+    tn21_excluded_median_kb: float
 
 
 def load_fig2_h4_data(results_dir: Path) -> Fig2H4Data:
@@ -269,6 +362,7 @@ def load_fig2_h4_data(results_dir: Path) -> Fig2H4Data:
     h4 = stats["h4_circular_proximity"]
     n1 = h4["primary_midpoint_null1_uniform"]
     n2 = h4["primary_midpoint_null2_cds_start"]
+    tn21_excl = h4.get("sensitivity_tn21_excluded_null1", {})
     return Fig2H4Data(
         distances_df=dist_df,
         n_dual=int(h4["n_dual_carriers"]),
@@ -280,12 +374,14 @@ def load_fig2_h4_data(results_dir: Path) -> Fig2H4Data:
         null2=n2,
         edge_null1=h4["sensitivity_edge_to_edge_null1"],
         edge_null2=h4["sensitivity_edge_to_edge_null2"],
+        tn21_excluded_n=int(tn21_excl.get("n_plasmids", 0)),
+        tn21_excluded_median_kb=float(tn21_excl.get("obs_median_min_d_kb", float("nan"))),
     )
 
 
 @dataclass(frozen=True)
 class PhyloTreePanelData:
-    """Prepared tree, tip metadata strips, and motif summary for one gene in Figure 3."""
+    """Prepared tree, tip metadata strips, broken-axis bounds, and motif summary."""
 
     gene: str
     tree: Any
@@ -293,18 +389,51 @@ class PhyloTreePanelData:
     tip_df: pd.DataFrame
     summary: dict[str, Any]
     motif_summary_lines: list[str]
+    axis_break: tuple[float, float] | None
+    trunc_member_notes: list[str]
+
+
+def compute_tree_axis_break(tree: Any) -> tuple[float, float] | None:
+    """Identify an empty stem gap between outgroup/stem and ingroup nodes for broken-axis zoom."""
+    depths: dict[Any, float] = tree.depths()
+    terminals = tree.get_terminals()
+    term_depths = [float(depths[cl]) for cl in terminals]
+    if len(term_depths) < 6:
+        return None
+    all_depths = sorted({float(v) for v in depths.values()})
+    if len(all_depths) < 4:
+        return None
+
+    best_gap: tuple[float, float] | None = None
+    for idx in range(len(all_depths) - 1):
+        d_lo = all_depths[idx]
+        d_hi = all_depths[idx + 1]
+        gap = d_hi - d_lo
+        if gap < 0.35:
+            continue
+        n_left = sum(1 for td in term_depths if td <= d_lo + 1e-9)
+        n_right = sum(1 for td in term_depths if td >= d_hi - 1e-9)
+        if n_left >= 2 and n_right >= max(4, len(term_depths) // 2):
+            best_gap = (d_lo, d_hi)
+
+    if best_gap is None:
+        return None
+    d_lo, d_hi = best_gap
+    pad = min(0.08, 0.15 * (d_hi - d_lo))
+    return (d_lo + pad, d_hi - pad)
 
 
 def _aggregate_tip_metadata(
     ann_df: pd.DataFrame,
     cmap_df: pd.DataFrame,
     mot_df: pd.DataFrame,
-) -> pd.DataFrame:
-    """Merge tree tip annotations with member-level regions and truncation flags."""
+) -> tuple[pd.DataFrame, list[str]]:
+    """Merge tree tip annotations with member regions, locus tags, and truncation provenance."""
     mot_idx = mot_df.set_index("seq_id")
     cmap_lookup = {str(r["rep_seq_id"]): r for _, r in cmap_df.iterrows()}
 
     records: list[dict[str, Any]] = []
+    trunc_notes: list[str] = []
     for _, row in ann_df.iterrows():
         tid = str(row["tip_id"])
         ttype = str(row["tip_type"])
@@ -315,6 +444,11 @@ def _aggregate_tip_metadata(
         fam = str(row["host_family"]) if pd.notna(row["host_family"]) else ttype
         region_val = ttype
         has_trunc = False
+        locus_tag = ""
+        if tid in mot_idx.index and "matched_locus_tag" in mot_idx.columns:
+            raw_lt = mot_idx.loc[tid, "matched_locus_tag"]
+            if pd.notna(raw_lt):
+                locus_tag = str(raw_lt).strip()
 
         if ttype == "Cohort_Representative" and tid in cmap_lookup:
             mids = [
@@ -324,9 +458,21 @@ def _aggregate_tip_metadata(
             if not sub.empty:
                 regs = sorted(sub["region"].dropna().astype(str).unique().tolist())
                 region_val = regs[0] if len(regs) == 1 else "Mixed"
-                has_trunc = bool(
-                    (sub["is_truncated"].astype(bool) | sub["is_pseudogene"].astype(bool)).any()
-                )
+                trunc_mask = sub["is_truncated"].astype(bool) | sub["is_pseudogene"].astype(bool)
+                has_trunc = bool(trunc_mask.any())
+                if has_trunc and "plasmid_accession" in sub.columns:
+                    rep_acc = (
+                        str(row["plasmid_accession"]) if pd.notna(row["plasmid_accession"]) else tid
+                    )
+                    t_accs = [
+                        str(a)
+                        for a in sub.loc[trunc_mask, "plasmid_accession"].tolist()
+                        if str(a) != rep_acc
+                    ]
+                    if t_accs:
+                        trunc_notes.append(
+                            f"{', '.join(sorted(set(t_accs)))} collapsed into {rep_acc}"
+                        )
         elif ttype == "Cohort_Representative" and tid in mot_idx.index:
             sub_r = mot_idx.loc[tid]
             region_val = str(sub_r["region"])
@@ -334,7 +480,8 @@ def _aggregate_tip_metadata(
 
         if ttype == "Cohort_Representative":
             acc = str(row["plasmid_accession"]) if pd.notna(row["plasmid_accession"]) else tid
-            short_lbl = f"{acc} (n={n_seq}: {n_a}A/{n_b}B)"
+            lt_part = f" [{locus_tag}]" if locus_tag else ""
+            short_lbl = f"{acc}{lt_part} (n={n_seq}: {n_a}A/{n_b}B)"
             if has_trunc:
                 short_lbl += " [trunc]"
         else:
@@ -356,7 +503,7 @@ def _aggregate_tip_metadata(
                 "clade": str(row["clade"]),
             }
         )
-    return pd.DataFrame(records)
+    return pd.DataFrame(records), trunc_notes
 
 
 def _build_motif_summary_lines(gene: str, gene_sum: dict[str, Any]) -> list[str]:
@@ -367,7 +514,7 @@ def _build_motif_summary_lines(gene: str, gene_sum: dict[str, Any]) -> list[str]
     n_col = int(gene_sum["n_collapsed_near_identical"])
     n_trunc = int(gene_sum["n_truncated_or_pseudogene"])
     clade_test = gene_sum["clade_permutation_exploratory"]
-    p_str = format_p_display(float(clade_test["permutation_pvalue"]))
+    p_str = format_p_eq(float(clade_test["permutation_pvalue"]))
     lines = [
         f"Cohort seqs: n={n_seq} -> {n_rep} tips ({n_col} collapsed >=99.5% aa)",
         f"Truncated/pseudogene: {n_trunc}/{n_seq}",
@@ -383,7 +530,7 @@ def _build_motif_summary_lines(gene: str, gene_sum: dict[str, Any]) -> list[str]
             f"Grx/GSH C12+Arg triad: {mot['intact_grx_catalytic_cys12_and_arg_triad']}/{n_seq}"
         )
     lines.append(
-        f"Cluster clade perm (exploratory): n={clade_test['n_clusters_in_permutation_test']} clusters, p={p_str}"
+        f"Cluster clade perm (exploratory): n={clade_test['n_clusters_in_permutation_test']} clusters, {p_str}"
     )
     return lines
 
@@ -399,8 +546,8 @@ def load_fig3_phylo_data(results_dir: Path) -> list[PhyloTreePanelData]:
         ann_df = _read_csv(results_dir / f"{gene}_tree_annotations.csv")
         cmap_df = _read_csv(results_dir / f"{gene}_collapsed_map.csv")
         mot_df = _read_csv(results_dir / f"{gene}_sequences_motifs.csv")
-        tip_df = _aggregate_tip_metadata(ann_df, cmap_df, mot_df).set_index("tip_id")
-        tip_df = tip_df.loc[tip_order].reset_index()
+        tip_df_raw, trunc_notes = _aggregate_tip_metadata(ann_df, cmap_df, mot_df)
+        tip_df = tip_df_raw.set_index("tip_id").loc[tip_order].reset_index()
         gene_sum = p4[sum_key]
         panels.append(
             PhyloTreePanelData(
@@ -410,6 +557,8 @@ def load_fig3_phylo_data(results_dir: Path) -> list[PhyloTreePanelData]:
                 tip_df=tip_df,
                 summary=gene_sum,
                 motif_summary_lines=_build_motif_summary_lines(gene, gene_sum),
+                axis_break=compute_tree_axis_break(tree),
+                trunc_member_notes=trunc_notes,
             )
         )
     return panels
@@ -417,13 +566,16 @@ def load_fig3_phylo_data(results_dir: Path) -> list[PhyloTreePanelData]:
 
 @dataclass(frozen=True)
 class Fig4CohortData:
-    """Prepared funnel and region x group counts for Figure 4."""
+    """Prepared funnel, region x group counts, and PLSDB/family provenance for Figure 4."""
 
     funnel_df: pd.DataFrame
     region_group_df: pd.DataFrame
     final_total: int
     final_n_group_a: int
     final_n_group_b: int
+    plsdb_version: str
+    used_fallback_families: bool
+    counts_by_family: dict[str, int]
 
 
 def load_fig4_cohort_data(results_dir: Path) -> Fig4CohortData:
@@ -451,27 +603,32 @@ def load_fig4_cohort_data(results_dir: Path) -> Fig4CohortData:
         final_total=int(p1["final_total"]),
         final_n_group_a=int(p1["final_n_group_a"]),
         final_n_group_b=int(p1["final_n_group_b"]),
+        plsdb_version=str(p1.get("plsdb_release_version", "")),
+        used_fallback_families=bool(p1.get("used_fallback_families", False)),
+        counts_by_family={str(k): int(v) for k, v in p1.get("counts_by_family", {}).items()},
     )
 
 
 @dataclass(frozen=True)
 class Fig5LadderAndGroupData:
-    """Prepared H1 adjustment ladder and exploratory group effects for Figure 5."""
+    """Prepared H1 adjustment ladder, exploratory group effects, and H3b decomposition."""
 
     ladder_df: pd.DataFrame
     group_effects_df: pd.DataFrame
+    h3b_decomp_df: pd.DataFrame
     n_plasmids: int
     label: str
 
 
 def load_fig5_ladder_and_group_data(results_dir: Path) -> Fig5LadderAndGroupData:
-    """Load H1 Firth adjustment ladder and exploratory group-effect contrasts."""
+    """Load H1 Firth ladder, exploratory group-effect contrasts, and H3b decomposition."""
     lad_df = _read_csv(results_dir / "phase3b_h1_ladder.csv")
     p3b = _read_json(results_dir / "phase3b_exploratory.json")
     ge_raw = p3b["descriptive_group_effects_exploratory"]
+    h3b_raw = p3b["h3b_robustness_and_decomposition"]
 
     step_labels = {
-        "1_crude_arg": "1. Crude ARG",
+        "1_crude_arg": "1. Crude ARG (OR)",
         "2_plus_host_family": "2. + Host family",
         "3_plus_log2_length_doubling": "3. + log2(Length)",
         "4_plus_host_family_and_log2_length": "4. + Family + log2(Len)",
@@ -479,6 +636,9 @@ def load_fig5_ladder_and_group_data(results_dir: Path) -> Fig5LadderAndGroupData
     }
     lad_df = lad_df.copy()
     lad_df["step_label"] = lad_df["step"].map(lambda s: step_labels.get(str(s), str(s)))
+    lad_df["is_crude"] = lad_df["step"].astype(str) == "1_crude_arg"
+    lad_df["arg_p_eq"] = lad_df["arg_pvalue"].astype(float).map(format_p_eq)
+    lad_df["len_p_eq"] = lad_df["len_doubling_pvalue"].astype(float).map(format_p_eq)
 
     endpoint_labels = {
         "has_mrg": "MRG carriage",
@@ -498,7 +658,7 @@ def load_fig5_ladder_and_group_data(results_dir: Path) -> Fig5LadderAndGroupData
                 "or_val": float(fc["odds_ratio_display"]),
                 "ci_low": float(fc["ci_low_display"]),
                 "ci_high": float(fc["ci_high_display"]),
-                "pvalue_display": str(fc["pvalue_display"]),
+                "pvalue_eq": format_p_eq(float(fc["pvalue"])),
                 "n_a_pos": int(fc["a"]),
                 "n_b_pos": int(fc["c"]),
                 "n_total": int(fc["n"]),
@@ -512,15 +672,57 @@ def load_fig5_ladder_and_group_data(results_dir: Path) -> Fig5LadderAndGroupData
                 "or_val": float(fa["odds_ratio"]),
                 "ci_low": float(fa["ci_low_or"]),
                 "ci_high": float(fa["ci_high_or"]),
-                "pvalue_display": str(fa["pvalue_display"]),
+                "pvalue_eq": format_p_eq(float(fa["pvalue_plr"])),
                 "n_a_pos": int(fc["a"]),
                 "n_b_pos": int(fc["c"]),
                 "n_total": int(fc["n"]),
             }
         )
+
+    h3b_specs = (
+        ("b_iv_decomp_inti1_vs_mrg_alone", "intI1 ~ MRG alone"),
+        ("b_iv_decomp_inti1_vs_non_integron_arg_alone", "intI1 ~ non-integron ARG alone"),
+        ("b_ii_full_firth_adjusted", "intI1 ~ dual carriage (full)"),
+        ("b_i_excl_tn21", "intI1 ~ dual (Tn21/Tn402 excl.)"),
+    )
+    h3b_rows: list[dict[str, Any]] = []
+    for key, label in h3b_specs:
+        block = h3b_raw[key]
+        fc = block["fisher"]
+        f_adj = block["firth_adjusted"]
+        ft = f_adj["terms"]["has_inti1"]
+        n_obs = int(fc["n"])
+        h3b_rows.append(
+            {
+                "spec_key": key,
+                "label": f"{label} (n={n_obs})",
+                "model_type": "Crude Fisher",
+                "or_val": float(fc["odds_ratio_display"]),
+                "ci_low": float(fc["ci_low_display"]),
+                "ci_high": float(fc["ci_high_display"]),
+                "pvalue_eq": format_p_eq(float(fc["pvalue"])),
+                "epv": float(f_adj["epv"]),
+                "n_total": n_obs,
+            }
+        )
+        h3b_rows.append(
+            {
+                "spec_key": key,
+                "label": f"{label} (n={n_obs})",
+                "model_type": "Adjusted Firth",
+                "or_val": float(ft["odds_ratio"]),
+                "ci_low": float(ft["ci_low_or"]),
+                "ci_high": float(ft["ci_high_or"]),
+                "pvalue_eq": format_p_eq(float(ft["pvalue_plr"])),
+                "epv": float(f_adj["epv"]),
+                "n_total": n_obs,
+            }
+        )
+
     return Fig5LadderAndGroupData(
         ladder_df=lad_df,
         group_effects_df=pd.DataFrame(ge_rows),
+        h3b_decomp_df=pd.DataFrame(h3b_rows),
         n_plasmids=int(p3b["n_plasmids"]),
         label=str(p3b.get("label", "EXPLORATORY / RESULTS-INFORMED")),
     )
@@ -617,15 +819,17 @@ def load_fig6_synteny_data(results_dir: Path, top_n: int = 6) -> Fig6SyntenyData
 
 
 def load_supplement_sensitivity(results_dir: Path) -> pd.DataFrame:
-    """Load sensitivity forest table from results/sensitivity.csv."""
-    df = _read_csv(results_dir / "sensitivity.csv")
-    return df.copy()
+    """Load sensitivity forest table with human-readable labels and grouped blocks."""
+    df = _read_csv(results_dir / "sensitivity.csv").copy()
+    df["clean_label"] = df["analysis"].astype(str).map(clean_sensitivity_label)
+    df["group_block"] = df["category"].astype(str).map(sensitivity_group_block)
+    df["is_primary"] = df["analysis"].astype(str) == "primary_80id_70scov_excl_biocide"
+    return df
 
 
 def load_supplement_balance(results_dir: Path) -> pd.DataFrame:
     """Load covariate balance Love-plot table from results/balance_table.csv."""
-    df = _read_csv(results_dir / "balance_table.csv")
-    df = df.copy()
+    df = _read_csv(results_dir / "balance_table.csv").copy()
     df["matched_covariate"] = df["covariate"].isin(
         ["host_family", "size_bin", "length_bp", "log10_length_bp", "gc_pct"]
     )
@@ -649,7 +853,7 @@ def load_supplement_per_gene_hits(results_dir: Path, top_k: int = 15) -> Supplem
         hits["metal_or_drug_class"].astype(str) == "QUATERNARY_AMMONIUM"
     )
 
-    def _agg(sub: pd.DataFrame, limit: int | None) -> pd.DataFrame:
+    def _agg(sub: pd.DataFrame, limit: int | None, restore_parens: bool) -> pd.DataFrame:
         if sub.empty:
             return pd.DataFrame(columns=["gene_symbol", "group_a", "group_b", "total", "n_trunc"])
         tmp = sub.assign(
@@ -663,13 +867,15 @@ def load_supplement_per_gene_hits(results_dir: Path, top_k: int = 15) -> Supplem
             .assign(total=lambda d: d["group_a"] + d["group_b"])
             .sort_values(["total", "gene_symbol"], ascending=[False, True])
         )
+        if restore_parens:
+            grp["gene_symbol"] = grp["gene_symbol"].astype(str).map(restore_amrfinder_symbol)
         if limit is not None:
             grp = grp.head(limit)
         return grp.reset_index(drop=True)
 
-    mrg_df = _agg(hits[hits["gene_class"] == "MRG"], top_k)
-    arg_df = _agg(hits[(hits["gene_class"] == "ARG") & (~is_qac)], top_k)
-    int_bio_df = _agg(hits[(hits["gene_class"] == "INTI1") | is_qac], None)
+    mrg_df = _agg(hits[hits["gene_class"] == "MRG"], top_k, restore_parens=False)
+    arg_df = _agg(hits[(hits["gene_class"] == "ARG") & (~is_qac)], top_k, restore_parens=True)
+    int_bio_df = _agg(hits[(hits["gene_class"] == "INTI1") | is_qac], None, restore_parens=True)
     return SupplementPerGeneData(
         mrg_df=mrg_df,
         arg_primary_df=arg_df,
@@ -710,7 +916,7 @@ def load_supplement_concordance(results_dir: Path) -> pd.DataFrame:
         rows.append(
             {
                 "comparison": f"{cls}: blastx vs CDS blastp",
-                "scope": "Circular nucleotide vs CDS",
+                "scope": "internal (same reference DB)",
                 "both_pos": int(d["both_pos"]),
                 "ours_only": int(d["a_only"]),
                 "comp_only": int(d["b_only"]),

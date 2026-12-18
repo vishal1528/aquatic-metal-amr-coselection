@@ -34,6 +34,16 @@ python src/01_fetch_plasmids.py --config config/config.yaml
 
 *(DAG diagram `results/pipeline_dag.png` generated in Phase 5.)*
 
+### Figure Role Mapping (Technical Note vs. Supplement)
+
+- **Main Figures (`results/figures/`)**:
+  - **Main Fig 1** (`fig4_cohort_overview`): Cohort curation funnel (`72,556 → 500`) and region × ecological group breakdown.
+  - **Main Fig 2** (`fig5_h1_ladder_group_effects`): H1 Firth adjustment ladder (`log2` length confounding), exploratory ecological group effects, and exploratory H3b `intI1` component decomposition.
+  - **Main Fig 3** (`fig2_h4_spatial_proximity`): H4 circular MRG–ARG proximity against uniform and CDS-start nulls (`n = 31` dual carriers).
+  - **Main Fig 4** (`fig3_phylogeny_motifs`): `merA` (primary) and `arsC` (secondary) phylogenies with group/region/host strips, collapsed-tip counts, and catalytic motif summaries.
+- **Supplementary Figures (`results/figures/`)**:
+  - `fig1_metal_arg_matrix` (3-panel metal × antibiotic matrix: crude, `Tn21/Tn402`-excluded, and length+family adjusted), `fig6_plasmid_synteny_maps` (linear maps of top 6 dual-carrier plasmids), plus `figS1_sensitivity_forest`, `figS2_covariate_balance`, `figS3_per_gene_hits`, and `figS4_concordance`.
+
 ## Scientific Integrity & Limitations
 
 All analyses follow pre-registered statistical plans ([docs/ANALYSIS_PLAN.md](docs/ANALYSIS_PLAN.md)), preserve negative/null findings alongside positive associations, and distinguish **statistical co-occurrence / homology-based sequence prediction** from **phenotypic MIC resistance or causal experimental selection**.

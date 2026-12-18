@@ -10,13 +10,17 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+from Bio import Phylo
 
 from amrlib.figures import (
     GROUP_A_KEY,
     GROUP_B_KEY,
     bh_stars,
     clean_arg_class_label,
+    clean_sensitivity_label,
+    compute_tree_axis_break,
     format_p_display,
+    format_p_eq,
     load_fig1_matrix_data,
     load_fig2_h4_data,
     load_fig3_phylo_data,
@@ -27,6 +31,8 @@ from amrlib.figures import (
     load_supplement_concordance,
     load_supplement_per_gene_hits,
     load_supplement_sensitivity,
+    restore_amrfinder_symbol,
+    sensitivity_group_block,
 )
 
 
@@ -36,6 +42,9 @@ def _write_synthetic_results(res_dir: Path) -> None:
 
     # 1. phase1_summary.json & balance_table.csv
     p1 = {
+        "plsdb_release_version": "2024_05_31_v2",
+        "used_fallback_families": True,
+        "counts_by_family": {"Enterobacteriaceae": 4},
         "final_total": 4,
         "final_n_group_a": 2,
         "final_n_group_b": 2,
@@ -345,6 +354,7 @@ def _write_synthetic_results(res_dir: Path) -> None:
             },
             "sensitivity_edge_to_edge_null1": {"obs_median_min_d_kb": 2.5},
             "sensitivity_edge_to_edge_null2": {"obs_median_min_d_kb": 2.5},
+            "sensitivity_tn21_excluded_null1": {"n_plasmids": 1, "obs_median_min_d_kb": 19.4},
         },
     }
     (res_dir / "coselection_stats.json").write_text(json.dumps(cs), encoding="utf-8")
@@ -365,6 +375,7 @@ def _write_synthetic_results(res_dir: Path) -> None:
                 "len_doubling_aor": float("nan"),
                 "len_doubling_ci_low": float("nan"),
                 "len_doubling_ci_high": float("nan"),
+                "len_doubling_pvalue": float("nan"),
             },
             {
                 "step": "3_plus_log2_length_doubling",
@@ -380,6 +391,7 @@ def _write_synthetic_results(res_dir: Path) -> None:
                 "len_doubling_aor": 3.2,
                 "len_doubling_ci_low": 1.1,
                 "len_doubling_ci_high": 9.5,
+                "len_doubling_pvalue": 0.0,
             },
         ]
     ).to_csv(res_dir / "phase3b_h1_ladder.csv", index=False)
@@ -392,6 +404,7 @@ def _write_synthetic_results(res_dir: Path) -> None:
             "odds_ratio_display": 2.0,
             "ci_low_display": 0.5,
             "ci_high_display": 8.0,
+            "pvalue": 0.5,
             "pvalue_display": "0.5",
         },
         "firth_adjusted": {
@@ -400,9 +413,30 @@ def _write_synthetic_results(res_dir: Path) -> None:
                     "odds_ratio": 1.8,
                     "ci_low_or": 0.4,
                     "ci_high_or": 7.5,
+                    "pvalue_plr": 0.6,
                     "pvalue_display": "0.6",
                 }
             }
+        },
+    }
+    h3b_entry = {
+        "fisher": {
+            "n": 4,
+            "odds_ratio_display": 4.0,
+            "ci_low_display": 1.1,
+            "ci_high_display": 14.0,
+            "pvalue": 0.04,
+        },
+        "firth_adjusted": {
+            "epv": 2.5,
+            "terms": {
+                "has_inti1": {
+                    "odds_ratio": 3.1,
+                    "ci_low_or": 0.9,
+                    "ci_high_or": 12.0,
+                    "pvalue_plr": 0.08,
+                }
+            },
         },
     }
     p3b = {
@@ -418,6 +452,12 @@ def _write_synthetic_results(res_dir: Path) -> None:
             "has_mrg": ge_entry,
             "has_arg_primary": ge_entry,
             "has_inti1": ge_entry,
+        },
+        "h3b_robustness_and_decomposition": {
+            "b_iv_decomp_inti1_vs_mrg_alone": h3b_entry,
+            "b_iv_decomp_inti1_vs_non_integron_arg_alone": h3b_entry,
+            "b_ii_full_firth_adjusted": h3b_entry,
+            "b_i_excl_tn21": h3b_entry,
         },
     }
     (res_dir / "phase3b_exploratory.json").write_text(json.dumps(p3b), encoding="utf-8")
@@ -482,25 +522,31 @@ def _write_synthetic_results(res_dir: Path) -> None:
                 },
             ]
         ).to_csv(res_dir / f"{gene}_tree_annotations.csv", index=False)
-        pd.DataFrame([{"rep_seq_id": "TIP_1", "member_seq_ids": "SEQ_1;SEQ_2"}]).to_csv(
+        pd.DataFrame([{"rep_seq_id": "TIP_1", "member_seq_ids": "TIP_1;SEQ_2"}]).to_csv(
             res_dir / f"{gene}_collapsed_map.csv", index=False
         )
         pd.DataFrame(
             [
                 {
-                    "seq_id": "SEQ_1",
+                    "seq_id": "TIP_1",
+                    "plasmid_accession": "ACC1",
+                    "matched_locus_tag": "LT_001",
                     "region": "East Asia",
                     "is_truncated": False,
                     "is_pseudogene": False,
                 },
                 {
                     "seq_id": "SEQ_2",
+                    "plasmid_accession": "ACC_TRUNC",
+                    "matched_locus_tag": "LT_002",
                     "region": "Europe",
                     "is_truncated": gene == "merA",
                     "is_pseudogene": False,
                 },
                 {
                     "seq_id": "TIP_2",
+                    "plasmid_accession": "ACC2",
+                    "matched_locus_tag": "LT_003",
                     "region": "Europe",
                     "is_truncated": False,
                     "is_pseudogene": False,
@@ -542,12 +588,16 @@ def _write_synthetic_results(res_dir: Path) -> None:
 
 
 def test_formatting_and_error_helpers(tmp_path: Path) -> None:
-    """format_p_display, bh_stars, clean_arg_class_label, and missing-file checks work properly."""
+    """Formatting, symbol restoration, sensitivity label, tree break, and missing-file checks."""
     assert format_p_display(float("nan")) == "NA"
     assert format_p_display(1e-20) == "< 2.2e-16"
     assert format_p_display(5e-5) == "5.00e-05"
-    assert format_p_display(0.0042) == "0.0042"
+    assert format_p_display(0.0042) == "0.004"
     assert format_p_display(0.256) == "0.256"
+
+    assert format_p_eq(float("nan")) == "p = NA"
+    assert format_p_eq(0.0) == "p < 2.2e-16"
+    assert format_p_eq(0.0121) == "p = 0.012"
 
     assert bh_stars(0.0005, True) == "***"
     assert bh_stars(0.005, True) == "**"
@@ -556,6 +606,29 @@ def test_formatting_and_error_helpers(tmp_path: Path) -> None:
 
     assert clean_arg_class_label("BETA-LACTAM") == "Beta-lactam"
     assert clean_arg_class_label("CUSTOM_CLASS") == "Custom Class"
+
+    assert restore_amrfinder_symbol("aph_6_-Id") == "aph(6)-Id"
+    assert restore_amrfinder_symbol("aph_3___-Ib") == "aph(3'')-Ib"
+    assert restore_amrfinder_symbol("aph_3__-Ia") == "aph(3')-Ia"
+    assert restore_amrfinder_symbol("tet_A_") == "tet(A)"
+    assert restore_amrfinder_symbol("aac_3_-IId") == "aac(3)-IId"
+
+    assert "Primary:" in clean_sensitivity_label("primary_80id_70scov_excl_biocide")
+    assert (
+        clean_sensitivity_label("blastx_id90_scov50_excl_biocide") == "blastx >=90% id, >=50% scov"
+    )
+    assert clean_sensitivity_label("drop_family_Moraxellaceae") == "Leave out Moraxellaceae"
+    assert clean_sensitivity_label("drop_country_China") == "Leave out China"
+    assert sensitivity_group_block("threshold_grid") == "Alignment Threshold Grid"
+
+    nwk = tmp_path / "gap.nwk"
+    nwk.write_text(
+        "((O1:0.2,O2:0.3):0.1,(I1:0.1,I2:0.1,I3:0.1,I4:0.1):1.5);\n",
+        encoding="utf-8",
+    )
+    tr = Phylo.read(str(nwk), "newick")
+    brk = compute_tree_axis_break(tr)
+    assert brk is not None and brk[0] < brk[1]
 
     with pytest.raises(FileNotFoundError):
         load_fig4_cohort_data(tmp_path)
@@ -575,12 +648,15 @@ def test_all_figure_loaders_and_render_synthetic(tmp_path: Path) -> None:
 
     fig1 = load_fig1_matrix_data(res_dir)
     assert len(fig1.panels) == 3
+    assert fig1.panel_b_m == 1
     assert fig1.panels[0].annot_text[0][0] == "2**"
     assert math.isclose(fig1.panels[0].log2_or[0, 0], 2.0)
     assert np.isnan(fig1.panels[1].log2_or[0, 1])  # missing As x SULFONAMIDE in v1
 
     fig2 = load_fig2_h4_data(res_dir)
     assert fig2.n_dual == 1
+    assert fig2.tn21_excluded_n == 1
+    assert math.isclose(fig2.tn21_excluded_median_kb, 19.4)
     assert math.isclose(fig2.obs_median_kb, 3.65)
 
     fig3 = load_fig3_phylo_data(res_dir)
@@ -588,10 +664,13 @@ def test_all_figure_loaders_and_render_synthetic(tmp_path: Path) -> None:
     mera_df = fig3[0].tip_df.set_index("tip_id")
     assert mera_df.loc["TIP_1", "region_strip"] == "Mixed"
     assert bool(mera_df.loc["TIP_1", "has_truncated_or_pseudo"]) is True
+    assert "[LT_001]" in str(mera_df.loc["TIP_1", "short_label"])
     assert "[trunc]" in str(mera_df.loc["TIP_1", "short_label"])
+    assert fig3[0].trunc_member_notes == ["ACC_TRUNC collapsed into ACC1"]
 
     fig4 = load_fig4_cohort_data(res_dir)
     assert fig4.final_total == 4
+    assert fig4.plsdb_version == "2024_05_31_v2"
     assert (
         int(
             fig4.region_group_df.loc[
@@ -603,7 +682,9 @@ def test_all_figure_loaders_and_render_synthetic(tmp_path: Path) -> None:
 
     fig5 = load_fig5_ladder_and_group_data(res_dir)
     assert len(fig5.ladder_df) == 2
+    assert fig5.ladder_df.loc[1, "len_p_eq"] == "p < 2.2e-16"
     assert len(fig5.group_effects_df) == 6
+    assert len(fig5.h3b_decomp_df) == 8
     assert "EXPLORATORY" in fig5.label
 
     fig6 = load_fig6_synteny_data(res_dir, top_n=4)
@@ -630,6 +711,7 @@ def test_all_figure_loaders_and_render_synthetic(tmp_path: Path) -> None:
 
     conc = load_supplement_concordance(res_dir)
     assert len(conc) == 7
+    assert "internal (same reference DB)" in set(conc["scope"])
 
     make_mod = importlib.import_module("05_make_figures")
     written = make_mod.generate_all_figures(res_dir, out_dir)
