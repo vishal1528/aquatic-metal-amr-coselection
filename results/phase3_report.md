@@ -1,6 +1,6 @@
 # Phase 3 Statistical Report: Co-Selection, Multivariable Control, H4 Proximity, & Sensitivities
 
-- **Generated (UTC)**: 2026-12-17T19:09:13Z
+- **Generated (UTC)**: 2026-12-18T16:06:59Z
 - **Cohort size**: `n = 500`
 
 ## 1. Primary Confirmatory Family (Holm-Bonferroni, Pre-Registered)

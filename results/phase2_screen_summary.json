@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-17T18:44:08Z",
+  "generated_utc": "2026-12-18T16:01:19Z",
   "primary_screen": "DIAMOND blastx on circular-padded .fna",
   "sensitivity_screen": "DIAMOND blastp on GenBank-annotated CDS .faa",
   "thresholds": {
@@ -72,8 +72,8 @@
     ],
     "total_queries": 500,
     "n_batches": 20,
-    "batches_cached": 0,
-    "batches_executed": 20,
+    "batches_cached": 20,
+    "batches_executed": 0,
     "rationale": "Positive-control benchmarking on AF071413.3 + U12338.3 verified 22/22 identical loci vs exhaustive search while reducing 10-plasmid runtime 31x (242.6s -> 7.8s)."
   },
   "diamond_blastp_execution": {
@@ -114,8 +114,8 @@
     ],
     "total_queries": 39860,
     "n_batches": 10,
-    "batches_cached": 0,
-    "batches_executed": 10
+    "batches_cached": 10,
+    "batches_executed": 0
   },
   "references": {
     "amrfinder_db_version": "2026-10-29.1",
@@ -128,7 +128,7 @@
         "bytes": 390211,
         "sha256": "e62756aafc1c653cdd1408fdbf558fd396ce1ef7ad99f2af50b0a6b67d00dd45",
         "cached": true,
-        "downloaded_utc": "2026-12-17T18:40:35Z"
+        "downloaded_utc": "2026-12-18T16:00:50Z"
       },
       "bacmet2_mapping": {
         "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\BacMet2_EXP.753.mapping.txt",
@@ -136,7 +136,7 @@
         "bytes": 117790,
         "sha256": "d7f18a9a2b9bb5ae12a906dd37bef43147158e8ec43ecbe300f2c6776f374f8e",
         "cached": true,
-        "downloaded_utc": "2026-12-17T18:40:35Z"
+        "downloaded_utc": "2026-12-18T16:00:50Z"
       },
       "amrfinder_amrprot": {
         "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\AMRProt.fa",
@@ -144,7 +144,7 @@
         "bytes": 4732322,
         "sha256": "c60040cddf242e012601cc50beb295bcb4e721d290b8d9fe9e1992034902319f",
         "cached": true,
-        "downloaded_utc": "2026-12-17T18:40:35Z"
+        "downloaded_utc": "2026-12-18T16:00:50Z"
       },
       "amrfinder_catalog": {
         "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\ReferenceGeneCatalog.txt",
@@ -152,7 +152,7 @@
         "bytes": 2350805,
         "sha256": "396ccc7b02ad9e56219abed6da513648b5f08259878ab3f8fdc3a6558ad55592",
         "cached": true,
-        "downloaded_utc": "2026-12-17T18:40:35Z"
+        "downloaded_utc": "2026-12-18T16:00:50Z"
       },
       "amrfinder_version": {
         "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\amrfinder_version.txt",
@@ -160,7 +160,7 @@
         "bytes": 13,
         "sha256": "c1a62817c6022142cdeb7c2e746759059f24538795e29609af3e718ec02de8f0",
         "cached": true,
-        "downloaded_utc": "2026-12-17T18:40:35Z"
+        "downloaded_utc": "2026-12-18T16:00:50Z"
       },
       "isfinder_faa": {
         "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\ISfinder_IS.faa",
@@ -168,7 +168,7 @@
         "bytes": 3324545,
         "sha256": "7672fecd114c962c2d8640b70324e10b9a2f111c9ad6d40112800fdb65213b12",
         "cached": true,
-        "downloaded_utc": "2026-12-17T18:40:35Z"
+        "downloaded_utc": "2026-12-18T16:00:50Z"
       }
     },
     "bacmet2_metal_only": {
@@ -220,6 +220,8 @@
   },
   "concordance_vs_plsdb_amrfinder": {
     "label": "ARG: same-catalog (AMRFinderPlus DB 2026-10-29.1 vs PLSDB AMRFinderPlus v3.12.8 / DB 2024-01-31.1, version mismatch); MRG: cross-catalog (BacMet2 vs PLSDB AMRFinderPlus metal DB 2024-01-31.1)",
+    "arg_concordance_type": "same-catalog concordance (DB version mismatch: 2026-10-29.1 vs 2024-01-31.1)",
+    "mrg_concordance_type": "cross-catalog concordance (BacMet2_EXP vs AMRFinderPlus metal DB 2024-01-31.1)",
     "plsdb_amrfinder_cutoffs": "identity >= 95%, coverage >= 90%",
     "per_class_primary_80_70": {
       "ARG": {
@@ -260,9 +262,7 @@
         "agreement": 0.998,
         "kappa": 0.9914
       }
-    },
-    "arg_concordance_type": "same-catalog concordance (DB version mismatch: 2026-10-29.1 vs 2024-01-31.1)",
-    "mrg_concordance_type": "cross-catalog concordance (BacMet2_EXP vs AMRFinderPlus metal DB 2024-01-31.1)"
+    }
   },
   "concordance_blastx_vs_blastp": {
     "MRG": {

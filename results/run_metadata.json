@@ -1,7 +1,7 @@
 {
-  "last_updated_utc": "2026-12-18T14:47:54Z",
+  "last_updated_utc": "2026-12-18T16:07:54Z",
   "phase1": {
-    "timestamp_utc": "2026-12-17T19:40:35Z",
+    "timestamp_utc": "2026-12-18T16:00:43Z",
     "tools": {
       "python": {
         "version": "3.13.2",
@@ -112,7 +112,7 @@
         },
         "pdflatex": {
           "available": true,
-          "path": "C:\\Users\\Acer\\AppData\\Local\\Programs\\MiKTeX\\miktex\\bin\\x64\\pdflatex.exe",
+          "path": "C:\\Users\\Acer\\AppData\\Local\\Programs\\MiKTeX\\miktex\\bin\\x64\\pdflatex.EXE",
           "sha256": "de48c5ef651d2ded45e8d82188af22aaeebf0055d679b090609aff1881d97d30",
           "version": "MiKTeX-pdfTeX 4.23 (MiKTeX 25.12)",
           "role": "phase5_paper"
@@ -131,7 +131,7 @@
           "bytes": 12312,
           "sha256": "cf70d546f6f7ebf5e3cfdd8f7979c0f726a1865ec8dbde06f2876ce23f07b789",
           "cached": true,
-          "downloaded_utc": "2026-12-17T19:38:32Z"
+          "downloaded_utc": "2026-12-18T15:58:05Z"
         },
         "nuccore": {
           "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\raw\\plsdb\\nuccore.csv",
@@ -139,7 +139,7 @@
           "bytes": 16972243,
           "sha256": "79125ce87e9802e9fdd2d0ed3017fd9f8fda5b6d871e630dd0736a2982873a70",
           "cached": true,
-          "downloaded_utc": "2026-12-17T19:38:32Z"
+          "downloaded_utc": "2026-12-18T15:58:05Z"
         },
         "biosample": {
           "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\raw\\plsdb\\biosample.csv",
@@ -147,7 +147,7 @@
           "bytes": 11700408,
           "sha256": "3ef01dfc2d3d4d00be74982d6ab4d9b3bedf6519199c3c27f2f3fe68c59d890b",
           "cached": true,
-          "downloaded_utc": "2026-12-17T19:38:32Z"
+          "downloaded_utc": "2026-12-18T15:58:05Z"
         },
         "taxonomy": {
           "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\raw\\plsdb\\taxonomy.csv",
@@ -155,7 +155,7 @@
           "bytes": 2365027,
           "sha256": "92cc8c0288198d61523860ed512e78c5d9a5afe4dcfca368caec2f0b81c1c6f3",
           "cached": true,
-          "downloaded_utc": "2026-12-17T19:38:32Z"
+          "downloaded_utc": "2026-12-18T15:58:05Z"
         },
         "assembly": {
           "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\raw\\plsdb\\assembly.csv",
@@ -163,7 +163,7 @@
           "bytes": 3186926,
           "sha256": "67cb906ad273c278b70606d332d0edcb5c4cbfe8cab027f2887de4c45241dd83",
           "cached": true,
-          "downloaded_utc": "2026-12-17T19:38:32Z"
+          "downloaded_utc": "2026-12-18T15:58:05Z"
         },
         "nucc_identical": {
           "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\raw\\plsdb\\nucc_identical.csv",
@@ -171,7 +171,7 @@
           "bytes": 793612,
           "sha256": "d1aab0ffe99b8f0ee338a252effd6ab743ede850659a19d0395da391747f7bc1",
           "cached": true,
-          "downloaded_utc": "2026-12-17T19:38:32Z"
+          "downloaded_utc": "2026-12-18T15:58:05Z"
         },
         "mash_sim": {
           "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\raw\\plsdb\\plsdb_mashdb_sim.tsv",
@@ -179,7 +179,7 @@
           "bytes": 13731287,
           "sha256": "e5aba1955e25d730bf4957e66dd8f281ef006e5fa9f05c30e7f19c136457d3e0",
           "cached": true,
-          "downloaded_utc": "2026-12-17T19:38:32Z"
+          "downloaded_utc": "2026-12-18T15:58:05Z"
         },
         "typing": {
           "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\raw\\plsdb\\typing.csv",
@@ -187,7 +187,7 @@
           "bytes": 23096978,
           "sha256": "ba1abfff21ca383b1e5967b81a713f01445393aef87d1da4f87f1d0973829164",
           "cached": true,
-          "downloaded_utc": "2026-12-17T19:38:32Z"
+          "downloaded_utc": "2026-12-18T15:58:05Z"
         },
         "plasmidfinder": {
           "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\raw\\plsdb\\plasmidfinder.csv",
@@ -195,7 +195,7 @@
           "bytes": 15688465,
           "sha256": "079ce6cca5acfe1d3f51abeb7c4ab16e82263298caa848812824e806df7d2b04",
           "cached": true,
-          "downloaded_utc": "2026-12-17T19:38:32Z"
+          "downloaded_utc": "2026-12-18T15:58:05Z"
         },
         "amr_tsv": {
           "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\raw\\plsdb\\amr.tsv",
@@ -203,7 +203,7 @@
           "bytes": 37967165,
           "sha256": "dea80560f0b6305b425f870437f2e8cd5adda577952500159196b9593a19a841",
           "cached": true,
-          "downloaded_utc": "2026-12-17T19:38:32Z"
+          "downloaded_utc": "2026-12-18T15:58:05Z"
         },
         "ecopaths": {
           "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\raw\\plsdb\\ecopaths.csv",
@@ -211,7 +211,7 @@
           "bytes": 4926,
           "sha256": "c9889420bcaab2b384cc76c63b1b9b7bcb96a4af66eb2c41206d800c7f250388",
           "cached": true,
-          "downloaded_utc": "2026-12-17T19:38:32Z"
+          "downloaded_utc": "2026-12-18T15:58:05Z"
         }
       }
     },
@@ -361,7 +361,7 @@
     }
   },
   "phase2_screening": {
-    "timestamp_utc": "2026-12-17T18:44:08Z",
+    "timestamp_utc": "2026-12-18T16:01:19Z",
     "tools": {
       "git": {
         "available": true,
@@ -443,7 +443,7 @@
       },
       "pdflatex": {
         "available": true,
-        "path": "C:\\Users\\Acer\\AppData\\Local\\Programs\\MiKTeX\\miktex\\bin\\x64\\pdflatex.exe",
+        "path": "C:\\Users\\Acer\\AppData\\Local\\Programs\\MiKTeX\\miktex\\bin\\x64\\pdflatex.EXE",
         "sha256": "de48c5ef651d2ded45e8d82188af22aaeebf0055d679b090609aff1881d97d30",
         "version": "MiKTeX-pdfTeX 4.23 (MiKTeX 25.12)",
         "role": "phase5_paper"
@@ -537,7 +537,7 @@
           "bytes": 390211,
           "sha256": "e62756aafc1c653cdd1408fdbf558fd396ce1ef7ad99f2af50b0a6b67d00dd45",
           "cached": true,
-          "downloaded_utc": "2026-12-17T18:40:35Z"
+          "downloaded_utc": "2026-12-18T16:00:50Z"
         },
         "bacmet2_mapping": {
           "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\BacMet2_EXP.753.mapping.txt",
@@ -545,7 +545,7 @@
           "bytes": 117790,
           "sha256": "d7f18a9a2b9bb5ae12a906dd37bef43147158e8ec43ecbe300f2c6776f374f8e",
           "cached": true,
-          "downloaded_utc": "2026-12-17T18:40:35Z"
+          "downloaded_utc": "2026-12-18T16:00:50Z"
         },
         "amrfinder_amrprot": {
           "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\AMRProt.fa",
@@ -553,7 +553,7 @@
           "bytes": 4732322,
           "sha256": "c60040cddf242e012601cc50beb295bcb4e721d290b8d9fe9e1992034902319f",
           "cached": true,
-          "downloaded_utc": "2026-12-17T18:40:35Z"
+          "downloaded_utc": "2026-12-18T16:00:50Z"
         },
         "amrfinder_catalog": {
           "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\ReferenceGeneCatalog.txt",
@@ -561,7 +561,7 @@
           "bytes": 2350805,
           "sha256": "396ccc7b02ad9e56219abed6da513648b5f08259878ab3f8fdc3a6558ad55592",
           "cached": true,
-          "downloaded_utc": "2026-12-17T18:40:35Z"
+          "downloaded_utc": "2026-12-18T16:00:50Z"
         },
         "amrfinder_version": {
           "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\amrfinder_version.txt",
@@ -569,7 +569,7 @@
           "bytes": 13,
           "sha256": "c1a62817c6022142cdeb7c2e746759059f24538795e29609af3e718ec02de8f0",
           "cached": true,
-          "downloaded_utc": "2026-12-17T18:40:35Z"
+          "downloaded_utc": "2026-12-18T16:00:50Z"
         },
         "isfinder_faa": {
           "path": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\data\\ref\\ISfinder_IS.faa",
@@ -577,7 +577,7 @@
           "bytes": 3324545,
           "sha256": "7672fecd114c962c2d8640b70324e10b9a2f111c9ad6d40112800fdb65213b12",
           "cached": true,
-          "downloaded_utc": "2026-12-17T18:40:35Z"
+          "downloaded_utc": "2026-12-18T16:00:50Z"
         }
       },
       "bacmet2_metal_only": {
@@ -646,7 +646,7 @@
     }
   },
   "phase2b_context": {
-    "timestamp_utc": "2026-12-18T14:47:54Z",
+    "timestamp_utc": "2026-12-18T16:01:36Z",
     "is_annotation_method": "ISfinder_DIAMOND_blastx",
     "isfinder_command_template": [
       "C:\\Users\\Acer\\AppData\\Local\\bio_tools\\diamond\\diamond.exe",
@@ -699,7 +699,7 @@
     }
   },
   "phase3_statistics": {
-    "timestamp_utc": "2026-12-17T19:09:13Z",
+    "timestamp_utc": "2026-12-18T16:06:59Z",
     "rscript_path": "C:\\Program Files\\R\\R-4.6.2\\bin\\x64\\rscript.exe",
     "firth_primary_engine": "r_logistf_validated_against_python",
     "firth_r_validation": {
@@ -710,7 +710,7 @@
     },
     "outputs": {
       "coselection_stats_json": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\coselection_stats.json",
-      "coselection_stats_sha256": "2b4bc648d9e9abd600ac753af217d1f10b40c83dd514561fddcc6cbc69c7cec4",
+      "coselection_stats_sha256": "67aa5319a73b3f17d7508e45686caafa5df3626d2a3d1cd50d94ede98808f6cf",
       "sensitivity_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\sensitivity.csv",
       "sensitivity_sha256": "699b7c911c073ca0092ab0ed8cf2172626872ca428c0234959a4cafac35cef1d",
       "metal_arg_matrix_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\metal_arg_matrix.csv",
@@ -719,17 +719,17 @@
     }
   },
   "phase3b_exploratory": {
-    "timestamp_utc": "2026-12-17T19:20:33Z",
+    "timestamp_utc": "2026-12-18T16:07:54Z",
     "outputs": {
       "phase3b_exploratory_json": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\phase3b_exploratory.json",
-      "phase3b_exploratory_sha256": "dd69788097bc63e8bc11f94307f5be0938ab9b54b9a54d41dfa0fb75bf20b6a7",
+      "phase3b_exploratory_sha256": "47a2bad20264e236bdbf366709790877c46933be39c94378444612ba3e32a154",
       "phase3b_h1_ladder_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\phase3b_h1_ladder.csv",
       "phase3b_matrix_robustness_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\phase3b_matrix_robustness.csv",
       "phase3b_report_md": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\phase3b_report.md"
     }
   },
   "phase4_phylogeny": {
-    "timestamp_utc": "2026-12-17T19:31:46Z",
+    "timestamp_utc": "2026-12-18T16:04:56Z",
     "tools": {
       "mafft": "C:\\Users\\Acer\\AppData\\Local\\bio_tools\\mafft\\mafft-win\\mafft.bat",
       "iqtree2": "C:\\Users\\Acer\\AppData\\Local\\bio_tools\\iqtree2\\iqtree-2.4.0-Windows\\bin\\iqtree2.exe",
@@ -773,7 +773,7 @@
     },
     "outputs": {
       "phase4_phylo_summary_json": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\phase4_phylo_summary.json",
-      "phase4_phylo_summary_sha256": "16f6919a583051559c58df86a1f354ec43e7be3565a94246a1a228af9d93df4e",
+      "phase4_phylo_summary_sha256": "283f2608502b1dc2f591db09040046ad893bebd6b1c6415fa1f0ccf2daa67a7b",
       "phase4_report_md": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\phase4_report.md",
       "merA_phylogeny_nwk": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\merA_phylogeny.nwk",
       "merA_sequences_motifs_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\merA_sequences_motifs.csv",

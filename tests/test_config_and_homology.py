@@ -222,3 +222,17 @@ def test_process_cached_plasmid_and_fetcher_mock(
     # Second call uses cache
     assert fetcher.fetch_genbank("TEST_PLASMID_1.1", tmp_path / "cache") == fetched
     assert cfg_mod.sha256_file(fetched)
+
+
+def test_update_run_metadata_stale_lock_recovery(tmp_path: Path) -> None:
+    """Verify atomic metadata merge reclaims a stale lock file and cleans up."""
+    meta = tmp_path / "run_metadata.json"
+    stale_lock = meta.with_suffix(".lock")
+    stale_lock.write_text("stale", encoding="utf-8")
+
+    merged = cfg_mod.update_run_metadata(meta, "phase_test", {"ok": True}, lock_timeout_sec=0.05)
+    assert merged["phase_test"] == {"ok": True}
+    assert not stale_lock.exists()
+    merged2 = cfg_mod.update_run_metadata(meta, "phase_second", {"n": 2})
+    assert merged2["phase_test"] == {"ok": True}
+    assert merged2["phase_second"] == {"n": 2}

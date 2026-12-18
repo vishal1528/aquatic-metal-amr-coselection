@@ -1520,6 +1520,102 @@ def render_figs4_concordance(df: pd.DataFrame, out_dir: Path) -> list[Path]:
     return _save_figure(fig, out_dir, "figS4_concordance")
 
 
+def render_pipeline_dag(out_png: Path) -> Path:
+    """Render a publication-clean Snakemake workflow DAG diagram."""
+    _configure_matplotlib()
+    fig, ax = plt.subplots(figsize=(11.2, 4.4))
+    ax.set_xlim(-0.2, 17.7)
+    ax.set_ylim(-0.1, 6.2)
+    ax.axis("off")
+
+    nodes: dict[str, tuple[float, float, str, str]] = {
+        "fetch": (1.35, 2.75, "01_fetch_plasmids\nPLSDB -> matched n=500", OKABE_ITO["sky"]),
+        "screen": (4.30, 2.75, "02_screen_genes\nDIAMOND blastx/p", OKABE_ITO["blue"]),
+        "context": (7.25, 2.75, "02b_mobility_context\nMOB, IS, intI1, Tn21", OKABE_ITO["green"]),
+        "stats": (10.30, 4.55, "03_coselection\nHolm m=4, Firth, H4", OKABE_ITO["vermilion"]),
+        "stats3b": (10.30, 2.75, "03b_exploratory\nH1 ladder, H3b, groups", OKABE_ITO["amber"]),
+        "phylo": (10.30, 0.95, "04_phylo_merA\nmerA/arsC ML + motifs", OKABE_ITO["purple"]),
+        "figs": (13.25, 2.75, "05_make_figures\nFig 1-4 + Fig S1-S7", "#334155"),
+        "report": (16.10, 3.85, "06_build_report\ndocs/index.html", OKABE_ITO["navy"]),
+        "paper": (16.10, 1.65, "07_build_paper\ntechnical_note.pdf", "#0F766E"),
+    }
+    edges: list[tuple[str, str, float]] = [
+        ("fetch", "screen", 0.0),
+        ("screen", "context", 0.0),
+        ("fetch", "stats", -0.24),
+        ("context", "stats", 0.0),
+        ("stats", "stats3b", 0.0),
+        ("context", "stats3b", 0.0),
+        ("context", "phylo", 0.0),
+        ("stats", "figs", 0.0),
+        ("stats3b", "figs", 0.0),
+        ("phylo", "figs", 0.0),
+        ("figs", "report", 0.0),
+        ("figs", "paper", 0.0),
+    ]
+    bw, bh = 2.42, 0.98
+    for src_k, dst_k, rad in edges:
+        x1, y1, _, _ = nodes[src_k]
+        x2, y2, _, _ = nodes[dst_k]
+        dx = x2 - x1
+        dy = y2 - y1
+        if abs(dx) < 0.2:
+            sx, sy = x1, y1 + bh * 0.54 * (-1 if dy < 0 else 1)
+            ex, ey = x2, y2 - bh * 0.54 * (-1 if dy < 0 else 1)
+        elif rad < -0.05:
+            sx, sy = x1, y1 + bh * 0.54
+            ex, ey = x2 - bw * 0.52, y2 + 0.15
+        else:
+            sx, sy = x1 + bw * 0.52, y1
+            ex, ey = x2 - bw * 0.52, y2
+        ax.annotate(
+            "",
+            xy=(ex, ey),
+            xytext=(sx, sy),
+            zorder=2,
+            arrowprops={
+                "arrowstyle": "->,head_width=0.22,head_length=0.28",
+                "color": "#475569",
+                "lw": 1.2,
+                "connectionstyle": f"arc3,rad={rad}",
+            },
+        )
+    for x, y, lbl, col in nodes.values():
+        box = mpatches.FancyBboxPatch(
+            (x - bw / 2.0, y - bh / 2.0),
+            bw,
+            bh,
+            boxstyle="round,pad=0.06,rounding_size=0.12",
+            facecolor=col,
+            edgecolor="#0F172A",
+            linewidth=0.9,
+            alpha=0.94,
+            zorder=3,
+        )
+        ax.add_patch(box)
+        ax.text(
+            x,
+            y,
+            lbl,
+            ha="center",
+            va="center",
+            fontsize=6.1,
+            fontweight="bold",
+            color="#FFFFFF",
+            zorder=4,
+        )
+    ax.set_title(
+        "Reproducible Snakemake Pipeline DAG (aquatic-metal-amr-coselection)",
+        fontsize=10.0,
+        fontweight="bold",
+        pad=6,
+    )
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_png, dpi=300, bbox_inches="tight", pad_inches=0.10)
+    plt.close(fig)
+    return out_png
+
+
 def generate_all_figures(results_dir: Path, out_dir: Path) -> list[Path]:
     """Generate all main (Fig 1-6) and supplement (Fig S1-S4) figures from results/."""
     _configure_matplotlib()
@@ -1575,7 +1671,8 @@ def main() -> None:
     out_dir = args.out_dir.resolve() if args.out_dir is not None else results_dir / "figures"
 
     written = generate_all_figures(results_dir, out_dir)
-    for path in written:
+    dag_png = render_pipeline_dag(results_dir / "pipeline_dag.png")
+    for path in [*written, dag_png]:
         size_kb = path.stat().st_size / 1024.0
         sys.stdout.write(f"{path} ({size_kb:.1f} KB)\n")
 

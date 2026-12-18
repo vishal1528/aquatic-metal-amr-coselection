@@ -1,20 +1,56 @@
 cff-version: 1.2.0
-title: "aquatic-metal-amr-coselection: Plasmid-borne co-selection of metal resistance, antibiotic resistance, and intI1 across polluted aquatic and baseline environments"
-message: "If you use this software or workflow, please cite it using these metadata."
+title: "aquatic-metal-amr-coselection: Plasmid-borne metal resistance, antibiotic resistance, and class 1 integron co-selection across wastewater-associated and baseline environments"
+message: "If you use this software, workflow, curated cohort, or Technical Note, please cite it using these metadata."
 type: software
-version: 1.0.0
-date-released: 2026-12-17
-license: MIT
-repository-code: "https://github.com/example/aquatic-metal-amr-coselection"
+version: "1.0.0"
+date-released: "2026-12-18"
+license: "MIT"
+license-url: "https://opensource.org/licenses/MIT"
+repository-code: "https://github.com/vishaanc/aquatic-metal-amr-coselection"
+abstract: >-
+  Reproducible bioinformatics workflow and pre-registered observational study of 500 covariate-matched
+  complete circular Gammaproteobacteria plasmids from PLSDB v2024_05_31_v2 comparing wastewater-associated
+  plasmids (Group A; 88.0% WWTP/sewage/sludge, 12.0% river/aquatic sediment) against matched environmental
+  baseline plasmids (Group B). Evaluates global metal-antibiotic resistance gene co-occurrence (H1),
+  plasmid size confounding vs. structural mediation, class 1 integron (intI1) linkage to non-integron
+  dual carriage and component decomposition (H3b), circular MRG-ARG proximity permutation nulls (H4),
+  ecological interaction power (H2), merA/arsC phylogenies, interactive offline HTML reporting, and a
+  macro-generated LaTeX Technical Note.
 keywords:
   - antimicrobial-resistance
   - heavy-metal-resistance
   - co-selection
   - plasmids
   - class-1-integron
-  - one-health
+  - intI1
   - wastewater
-  - ecotoxicology
+  - plsdb
+  - reproducible-research
+  - snakemake
 authors:
-  - family-names: "Research Team"
-    given-names: "Aquatic AMR Genomics"
+  - name: "vishaanc"
+    alias: "vishaanc"
+    email: "vp6345980@gmail.com"
+    affiliation: "Independent Research (see config/config.yaml)"
+references:
+  - type: dataset
+    title: "PLSDB (release 2024_05_31_v2): Complete bacterial plasmids resource"
+    authors:
+      - family-names: "Molano"
+        given-names: "Leidy-Alejandra G."
+    year: 2025
+    doi: "10.6084/m9.figshare.27252609.v2"
+  - type: article
+    title: "BacMet: antibacterial biocide and metal resistance genes database"
+    authors:
+      - family-names: "Pal"
+        given-names: "Chandan"
+    year: 2014
+    doi: "10.1093/nar/gkt1252"
+  - type: article
+    title: "AMRFinderPlus and the Reference Gene Catalog facilitate examination of the genomic links among antimicrobial resistance, stress response, and virulence"
+    authors:
+      - family-names: "Feldgarden"
+        given-names: "Michael"
+    year: 2021
+    doi: "10.1038/s41598-021-91456-0"

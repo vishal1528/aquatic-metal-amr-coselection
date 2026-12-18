@@ -1,6 +1,6 @@
 # Phase 4 Report: Phylogenetic & Catalytic Motif Analysis (`merA` Primary, `arsC` Secondary)
 
-- **Generated (UTC)**: 2026-12-17T19:31:46Z
+- **Generated (UTC)**: 2026-12-18T16:04:56Z
 - **Alignment**: MAFFT `--auto` (trimAl not installed; full MAFFT --auto alignment used)
 
 ## Primary: `merA`

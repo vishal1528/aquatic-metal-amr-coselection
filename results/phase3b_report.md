@@ -1,6 +1,6 @@
 # Phase 3b Report (EXPLORATORY / RESULTS-INFORMED)
 
-- **Generated (UTC)**: 2026-12-17T19:20:33Z
+- **Generated (UTC)**: 2026-12-18T16:07:54Z
 - **Cohort**: `n = 500` (`n_excl_tn21 = 478`)
 
 ## 1. H1 Firth Adjustment Ladder (OR per Doubling of Plasmid Length)

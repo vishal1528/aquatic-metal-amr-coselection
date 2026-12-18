@@ -1,38 +1,51 @@
 # aquatic-metal-amr-coselection
 
-[![CI](https://github.com/example/aquatic-metal-amr-coselection/actions/workflows/ci.yml/badge.svg)](https://github.com/example/aquatic-metal-amr-coselection/actions/workflows/ci.yml)
+[![CI](https://github.com/vishaanc/aquatic-metal-amr-coselection/actions/workflows/ci.yml/badge.svg)](https://github.com/vishaanc/aquatic-metal-amr-coselection/actions/workflows/ci.yml)
 [![License: MIT / CC-BY-4.0](https://img.shields.io/badge/License-MIT%20%2F%20CC--BY--4.0-blue.svg)](LICENSE)
 
-Reproducible computational genomics pipeline investigating whether heavy-metal resistance genes (MRGs), antibiotic resistance genes (ARGs), and the class 1 integron integrase marker (`intI1`) are genetically co-selected and spatially clustered on complete circular bacterial plasmids from wastewater-associated environments (Group A; 88% WWTP/sewage/sludge, 12% river/aquatic sediment) relative to matched baseline non-wastewater environmental plasmids (Group B).
+Reproducible computational genomics pipeline investigating whether heavy-metal resistance genes (MRGs), antibiotic resistance genes (ARGs), and the class 1 integron integrase marker (`intI1`) are genetically co-selected and spatially clustered on complete circular bacterial plasmids (`n = 500` from `72,556` PLSDB `2024_05_31_v2` records) from wastewater-associated environments (**Group A**: `250` plasmids; `88.0%` WWTP/sewage/sludge [`220`], `12.0%` river/aquatic sediment [`30`]) relative to matched baseline non-wastewater environmental plasmids (**Group B**: `250` plasmids).
 
-## Pre-registered Hypotheses
+## Key Results Summary
 
-1. **H1**: Plasmid-borne MRG presence is positively associated with ARG presence after controlling for host bacterial family, plasmid size, collection-year bin, and geographic region.
-2. **H2 (exploratory)**: Whether the MRG-ARG association differs in wastewater-associated plasmids (Group A) relative to matched environmental baseline plasmids (Group B), tested via the `ARG * isolation_group` interaction term.
-3. **H3**: `intI1` carriage is associated with dual MRG+ARG carriage.
-4. **H4**: Among dual MRG+ARG plasmids, MRG-ARG pairs exhibit shorter circular physical distances than expected under gene-length-aware and CDS-position-constrained permutation nulls, with enrichment inside `<10 kb` co-selection windows.
+- **H1 (Confirmatory, Holm `m = 4`)**: Crude MRG–ARG co-occurrence (`OR = 2.31`, `p = 0.0016`) attenuates with host family (`aOR = 1.88`, `p = 0.022`) and disappears once plasmid size is controlled (`aOR = 0.971`, `95% CI 0.473–1.975`, raw `p = 0.9365`, Holm `p = 1.000`, `EPV = 7.42`), while each doubling of plasmid length strongly predicts MRG carriage (`OR = 5.82`, `p < 2.2e-16`; observational design cannot separate confounding from structural mediation).
+- **H3b (Confirmatory, Holm `m = 4`)**: `intI1` strongly associates with dual MRG + non-integron ARG carriage (`OR = 36.09`, raw `p = 1.70e-15`, Holm `p = 6.81e-15`; Firth `aOR = 13.59`, `EPV = 3.22`; excluding `22` `Tn21/Tn402-like` flagged plasmids: `aOR = 13.41`, `EPV = 2.00`). Post-hoc decomposition shows `intI1` tracks **non-integron ARGs alone** (`aOR = 64.83`, `p < 2.2e-16`) rather than MRGs alone (`aOR = 1.21`, `p = 0.658`).
+- **H4, H2 & Phylogenetic Clades (Null)**: Circular proximity (`n = 31` dual carriers; observed median `13.44 kb` vs. Null 1 `14.70 kb`, raw `p = 0.350`, Holm `p = 1.000`; `19.39 kb` excluding `Tn21/Tn402-like`), `ARG × Group A` interaction (`ratio OR = 1.628`, raw `p = 0.512`, Holm `p = 1.000`; `80%` power requires `OR >= 7.73`), and MOB-cluster clade permutations (`merA` `n = 35`, `25` clusters, `p = 0.484`; `arsC` `n = 36`, `21` clusters, `p = 0.830`) were all null.
+- **Ecological Group Contrasts (Exploratory / Results-Informed)**: Multivariable models show higher prevalence (exploratory) of primary ARGs (`aOR = 2.81`, `p = 6.35e-05`) and `intI1` (`aOR = 2.79`, `p = 0.012`) in wastewater-associated Group A, with no evidence of difference for MRGs (`aOR = 1.31`, `p = 0.447`; power limited).
+
+## Pre-Registered Hypotheses & Analysis Provenance
+
+1. **H1 (Confirmatory)**: Plasmid-borne MRG carriage is associated with primary ARG presence after controlling for host bacterial family, plasmid size (`log2(length_bp)`), collection-year bin, and geographic region.
+2. **H2 (Pre-registered Secondary / Labelled Exploratory Interaction)**: Whether MRG–ARG co-occurrence differs between Group A and Group B via the `ARG * group_is_A` interaction term.
+3. **H3 / H3b (Confirmatory)**: `H3` pre-registered `intI1` linkage with dual MRG+ARG carriage; **Addendum 2** locked **H3b** (excluding integron-structural `sul1`/`qac` markers from non-integron ARGs), Firth model specifications, Holm–Bonferroni (`m = 4`), and locus-collapsed circular H4 distance rules prior to any Phase 3 inference.
+4. **H4 (Confirmatory)**: Among dual-carrier plasmids, minimum circular MRG–ARG distances are shorter than length-preserving uniform (Null 1) and CDS-start anchored (Null 2) permutation nulls (`10,000` replicates), with enrichment inside `<10 kb`.
+
+**Analysis Provenance (`docs/ANALYSIS_PLAN.md`, Addenda 1–5)**: Pre-screening deviations (`Moraxellaceae`/`Vibrionaceae` fallback with `Aeromonadaceae = 0` and `Vibrionaceae = 0` in the matched cohort, zero-CDS `pyrodigal` rescue, and circular-padded DIAMOND `blastx`) were locked in **Addenda 1a–b** before screening; primary confirmatory definitions and Holm (`m = 4`) adjustments were locked in **Addendum 2** before Phase 3 execution. After observing Phase 3 results, **Addendum 3 (Phase 3b)** added transparently labelled **post-hoc exploratory** analyses to diagnose why crude H1 collapsed upon multivariable adjustment (the 5-step H1 Firth size ladder), whether H3b reflected genuine metal co-selection (the `intI1 ~ non-integron ARG alone` vs. `MRG alone` decomposition), sensitivity to classical `Tn21`-like islands (matrix variants excluding the 22 flagged plasmids and adjusting for length + family), and adjusted ecological Group A vs. B contrasts. **Addendum 4** added non-statistical figure tables (`balance_table.csv`, `counts_by_region_and_group`, `plasmid_synteny_features.csv`, with dual-matching relaxase/transposase CDS recorded under both classes), and **Addendum 5** exported `tn21_flag_breakdown.csv`.
 
 ## Quickstart
 
 ```bash
-# Option A: Reproducible Conda/Bioconda environment (Linux/macOS/WSL)
+# Option A: Full end-to-end Snakemake execution (uses cached data under data/raw/ and data/ref/)
+snakemake -c4
+
+# Option B: Reproducible Conda/Bioconda environment
 conda env create -f environment.yml
 conda activate aquatic-metal-amr-coselection
 snakemake -c4
 
-# Option B: Local Python virtual environment + Phase 1 execution
+# Option C: Local Python virtual environment, unit/consistency tests, report & Technical Note
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-pytest -v --cov=src/amrlib
-python src/01_fetch_plasmids.py --config config/config.yaml
+pytest -v --cov=src/amrlib --cov-report=term-missing
+python src/06_build_report.py --config config/config.yaml
+python src/07_build_paper.py --config config/config.yaml
 ```
 
 ## Pipeline DAG
 
-`01_fetch_plasmids.py` → `02_screen_genes.py` & `02b_mobility_context.py` → `03_coselection.py` & `04_phylo_merA.py` → `05_make_figures.py` → `06_build_report.py`
+![Snakemake Pipeline DAG](results/pipeline_dag.png)
 
-*(DAG diagram `results/pipeline_dag.png` generated in Phase 5.)*
+Workflow rules: `01_fetch_plasmids.py` → `02_screen_genes.py` → `02b_mobility_context.py` → [`03_coselection.py` → `03b_exploratory.py`, `04_phylo_merA.py`] → `05_make_figures.py` → [`06_build_report.py`, `07_build_paper.py`].
 
 ### Figure Role Mapping (Technical Note, HTML Report, and Supplement)
 
@@ -50,21 +63,22 @@ python src/01_fetch_plasmids.py --config config/config.yaml
   - **Fig S6** (`fig6_plasmid_synteny_maps`): Linear maps of top 6 dual-carrier plasmids.
   - **Fig S7** (`figS7_arsC_phylogeny`): `arsC` secondary phylogeny with group/region/host strips and Grx/GSH motif conservation.
 
-See the interactive offline report at [docs/index.html](docs/index.html) (with downloadable CSVs packaged under `docs/data/` for GitHub Pages).
+See the interactive offline report at [docs/index.html](docs/index.html) (with downloadable CSVs packaged under `docs/data/` for GitHub Pages) and the compiled 4-page Technical Note at [paper/technical_note.pdf](paper/technical_note.pdf).
 
 ## Scientific Integrity & Limitations
 
-All analyses follow pre-registered statistical plans ([docs/ANALYSIS_PLAN.md](docs/ANALYSIS_PLAN.md)), preserve negative/null findings alongside positive associations, and distinguish **statistical co-occurrence / homology-based sequence prediction** from **phenotypic MIC resistance or causal experimental selection**.
+All analyses preserve negative/null results alongside positive associations and distinguish homology-based sequence detection from phenotypic resistance or causal selection. **Key limitations**:
+1. **Wastewater-dominated Group A (`88.0%` WWTP/sewage/sludge; `12.0%` river/aquatic sediment)**: Group A represents wastewater-associated reservoirs rather than general surface freshwater environments.
+2. **Geographic & temporal imbalance (`region` & `year_bin`)**: Matching balanced `(host_family, size_bin)` only (`|SMD| = 0.000`); East Asia (`61.2%` vs. `36.0%`) and `2016–2020` (`74.8%` vs. `36.0%`) remain imbalanced and required multivariable regression control.
+3. **South Asia Group A gap (`0` Group A vs. `6` Group B)**: Zero complete wastewater plasmids from South Asia survived eligibility and matching filters.
+4. **Post-hoc exploratory scope & low H2 power**: Addendum 3 / Phase 3b analyses were results-informed; H2 interaction had `80%` power only at `OR >= 7.73`.
+5. **Plasmid size confounding vs. structural mediation**: Cross-sectional observational data cannot separate confounding from mediation between `log2(length_bp)` and resistance accretion.
+6. **Low Events-Per-Variable (EPV)**: Full H1 (`EPV = 7.42`) and H3b (`EPV = 3.22` full; `2.00` `Tn21`-excluded) yield wide profile likelihood CIs.
+7. **Heuristic `Tn21/Tn402-like` flag audit (`results/tn21_flag_breakdown.csv`)**: Flags `22` plasmids (`14` Group A, `8` Group B); only `5` are `mer`-linked (`4` Group A [`2` both + `2` `mer`-only], `1` Group B [`0` both + `1` `mer`-only]) whereas `17` qualify via complete integron+IS alone (`10` Group A, `7` Group B).
+8. **Phylogenetic trimming**: `trimAl` was unavailable locally; trees reflect untrimmed `MAFFT --auto` alignments.
+9. **Sequence homology vs. phenotype**: DIAMOND calls (`>=80%` identity, `>=70%` subject coverage) predict genetic determinants, not expression or phenotypic MICs.
+10. **Database catalog & internal sensitivity check**: PLSDB `amr.tsv` comparisons reflect database version differences (same-catalog ARG `κ = 0.952`; cross-catalog MRG `κ = 0.842`), and `blastx` (`1,456` primary hits) vs. `blastp` (`1,458` annotated-CDS hits) compares against the identical reference DB as an internal sensitivity check rather than independent external confirmation.
 
-**Key Limitations (mandatory context for interpretation):**
-1. **NCBI/PLSDB sampling & geographic bias**: Public plasmid repositories disproportionately represent high-income countries and clinical/outbreak surveillance rather than systematic environmental monitoring.
-2. **Noisy free-text `isolation_source` metadata**: BioSample environmental descriptors vary in granularity, completeness, and reporting standards.
-3. **Proxy exposure vs. chemical measurement**: Wastewater/river/sediment labels serve as ecological proxies and do not prove measured heavy-metal or antibiotic concentrations at the sampling site.
-4. **Homology prediction vs. phenotype**: Sequence alignment against BacMet2 and AMRFinderPlus predicts genetic determinants, not expression levels or phenotypic minimum inhibitory concentrations (MICs).
-5. **Taxonomic enrichment in complete plasmids**: Long-read/hybrid circular assemblies enrich for well-studied Gammaproteobacteria (*Enterobacteriaceae*, *Pseudomonadaceae*, *Aeromonadaceae*).
-6. **Assembly/annotation artifacts**: Public complete plasmid assemblies may still harbor occasional chimeric joins, collapsed repeats, or truncated pseudogenes.
-7. **Database curation bias**: BacMet2 (experimentally confirmed metal resistance proteins) and AMRFinderPlus reflect historically studied determinants and may under-detect uncharacterized resistance families.
+## Citation & License
 
-## Citation
-
-See [CITATION.cff](CITATION.cff). Dual licensed: code under MIT, documentation/results under CC-BY-4.0 ([LICENSE](LICENSE)).
+See [CITATION.cff](CITATION.cff), [CHANGELOG.md](CHANGELOG.md), and [LICENSE](LICENSE) (dual licensed: code under MIT, documentation/manuscript/results under CC-BY-4.0).

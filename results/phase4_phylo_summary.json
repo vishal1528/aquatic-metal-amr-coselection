@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-17T19:31:46Z",
+  "generated_utc": "2026-12-18T16:04:56Z",
   "status": "ok",
   "tools": {
     "mafft": "C:\\Users\\Acer\\AppData\\Local\\bio_tools\\mafft\\mafft-win\\mafft.bat",
@@ -245,7 +245,7 @@
       "collapsed_map_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\merA_collapsed_map.csv",
       "tree_annotations_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\merA_tree_annotations.csv",
       "tree_nwk": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\merA_phylogeny.nwk",
-      "tree_nwk_sha256": "149529b103bdb60439cef50a9bfc83a1a2524012998eab130525fbee665ffc2e"
+      "tree_nwk_sha256": "04fae63ecba860a08ac4f439a9deaf138c60b2d386761183027a5858830b1049"
     }
   },
   "arsC_secondary": {
@@ -485,7 +485,7 @@
       "collapsed_map_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\arsC_collapsed_map.csv",
       "tree_annotations_csv": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\arsC_tree_annotations.csv",
       "tree_nwk": "C:\\Users\\Acer\\Downloads\\New folder (2)\\aquatic-metal-amr-coselection\\results\\arsC_phylogeny.nwk",
-      "tree_nwk_sha256": "2bce89fe26d179b9d417bc1931e2de75a0715e015487c6e97af069a84c6e4fe3"
+      "tree_nwk_sha256": "a8ae9994586c0ec7f73511c5ab3468d4567a90364c2310c4188a7c7058260e56"
     }
   }
 }

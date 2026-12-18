@@ -10,6 +10,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -262,22 +263,43 @@ def update_run_metadata(
     metadata_path: Path,
     section: str,
     payload: dict[str, Any],
+    *,
+    lock_timeout_sec: float = 30.0,
 ) -> dict[str, Any]:
-    """Atomically merge a phase section into results/run_metadata.json."""
+    """Atomically and process-safely merge a phase section into results/run_metadata.json."""
     metadata_path.parent.mkdir(parents=True, exist_ok=True)
-    current: dict[str, Any] = {}
-    if metadata_path.exists():
-        with metadata_path.open("r", encoding="utf-8") as handle:
-            loaded = json.load(handle)
-            if isinstance(loaded, dict):
-                current = loaded
+    lock_path = metadata_path.with_suffix(".lock")
+    lock_fd: int | None = None
+    deadline = time.monotonic() + lock_timeout_sec
+    while lock_fd is None:
+        try:
+            lock_fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            if time.monotonic() >= deadline:
+                # Reclaim stale lock if an earlier run aborted uncleanly
+                lock_path.unlink(missing_ok=True)
+                lock_fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            else:
+                time.sleep(0.05)
 
-    current["last_updated_utc"] = utc_now_iso()
-    current[section] = payload
+    try:
+        current: dict[str, Any] = {}
+        if metadata_path.exists():
+            with metadata_path.open("r", encoding="utf-8") as handle:
+                loaded = json.load(handle)
+                if isinstance(loaded, dict):
+                    current = loaded
 
-    tmp_path = metadata_path.with_suffix(".json.tmp")
-    with tmp_path.open("w", encoding="utf-8") as handle:
-        json.dump(current, handle, indent=2, sort_keys=False)
-        handle.write("\n")
-    tmp_path.replace(metadata_path)
-    return current
+        current["last_updated_utc"] = utc_now_iso()
+        current[section] = payload
+
+        tmp_path = metadata_path.with_name(f"{metadata_path.name}.{os.getpid()}.tmp")
+        with tmp_path.open("w", encoding="utf-8") as handle:
+            json.dump(current, handle, indent=2, sort_keys=False)
+            handle.write("\n")
+        tmp_path.replace(metadata_path)
+        return current
+    finally:
+        if lock_fd is not None:
+            os.close(lock_fd)
+        lock_path.unlink(missing_ok=True)

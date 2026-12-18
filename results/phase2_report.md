@@ -1,6 +1,6 @@
 # Phase 2 Report: Resistance Gene Screening, Concordance, and Plasmid Mobility Context
 
-- **Generated (UTC)**: 2026-12-18T14:47:54Z
+- **Generated (UTC)**: 2026-12-18T16:01:36Z
 - **Primary screen**: DIAMOND blastx on circular-padded .fna
 - **Sensitivity screen**: DIAMOND blastp on GenBank-annotated CDS .faa
 - **Total primary blastx hits**: 1456 (blastp CDS sensitivity: 1458)

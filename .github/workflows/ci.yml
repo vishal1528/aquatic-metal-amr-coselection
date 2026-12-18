@@ -22,12 +22,16 @@ jobs:
         run: |
           ruff check src tests
           black --check src tests
-      - name: Typecheck with mypy
+      - name: Strict mypy typecheck across all source modules
         run: |
-          mypy src/amrlib src/01_fetch_plasmids.py src/02_screen_genes.py src/02b_mobility_context.py
-      - name: Run pytest suite with coverage
+          mypy src
+      - name: Run pytest suite with coverage (>= 85%)
         run: |
           pytest -v -m "not network" --cov=src/amrlib --cov-report=term-missing
-      - name: Smoke test plasmid parser and distance helpers on fixture
+      - name: Smoke test plasmid parser, mobility helpers, report & paper CLI on fixture/results
         run: |
-          python -c "from pathlib import Path; from amrlib.genbank import extract_cds_from_genbank; recs = extract_cds_from_genbank(Path('tests/fixtures/sample_plasmid.gbk'), 'TEST_ACC.1'); assert len(recs) >= 1"
+          python -c "from pathlib import Path; from amrlib.genbank import extract_cds_from_genbank; from amrlib.figures import load_fig4_cohort_data; recs = extract_cds_from_genbank(Path('tests/fixtures/sample_plasmid.gbk'), 'TEST_ACC.1'); assert len(recs) >= 1; data = load_fig4_cohort_data(Path('results')); assert data.final_total == 500"
+          python src/06_build_report.py --config config/config.yaml --out-html /tmp/ci_report.html
+          python src/07_build_paper.py --config config/config.yaml --paper-dir /tmp/ci_paper --skip-compile
+          test -s /tmp/ci_report.html
+          test -s /tmp/ci_paper/macros.tex
